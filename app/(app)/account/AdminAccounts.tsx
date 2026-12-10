@@ -269,8 +269,11 @@ export default function AdminAccounts({
           {role === "user" ? (
             <>
               <label className={styles.field}>
-                <span className={styles.flabel}>Tên người dùng thuốc mới (tùy chọn)</span>
+                <span className={styles.flabel}>Tên người dùng thuốc</span>
                 <input className={styles.inp} value={newPerson} onChange={(e) => setNewPerson(e.target.value)} />
+                <span className={styles.hint}>
+                  Để trống và không gán ai bên dưới thì dùng chính tên hiển thị của tài khoản.
+                </span>
               </label>
               {unowned.length ? (
                 <div className={styles.field}>

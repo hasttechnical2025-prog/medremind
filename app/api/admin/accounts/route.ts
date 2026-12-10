@@ -61,10 +61,13 @@ export async function POST(req: Request) {
     if (pErr) throw pErr;
 
     if (role === "user") {
-      if (newPersonName) {
+      // Để trống tên người uống thuốc VÀ không gán ai -> tự tạo hồ sơ theo tên hiển thị
+      // (phương án A: ca phổ biến người này tự uống thuốc). Admin vẫn đổi/thêm sau được.
+      const personName = newPersonName || (personIds.length === 0 ? display_name : "");
+      if (personName) {
         const { error } = await admin
           .from("mr_people")
-          .insert({ display_name: newPersonName, owner_profile_id: userId });
+          .insert({ display_name: personName, owner_profile_id: userId });
         if (error) throw error;
       }
       if (personIds.length) {
