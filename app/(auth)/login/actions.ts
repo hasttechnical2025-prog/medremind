@@ -19,18 +19,21 @@ export async function login(
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({
+  const { data: signIn, error } = await supabase.auth.signInWithPassword({
     email: usernameToEmail(username),
     password,
   });
-  if (error) {
+  if (error || !signIn.user) {
     return { error: "Sai tên đăng nhập hoặc mật khẩu." };
   }
 
   // Tài khoản bị khóa (active=false): đẩy ra ngay và báo rõ.
+  // Lọc theo id người đăng nhập: admin có RLS xem MỌI hồ sơ nên không lọc sẽ trả nhiều dòng
+  // -> maybeSingle lỗi -> báo nhầm "chưa thiết lập".
   const { data } = await supabase
     .from("mr_profiles")
     .select("active")
+    .eq("id", signIn.user.id)
     .maybeSingle();
   if (!data) {
     await supabase.auth.signOut();
