@@ -45,7 +45,7 @@ Xác nhận trùng: `mr_confirm_doses` chỉ cập nhật liều `scheduled` ho�
 Giới hạn đã biết của `mr_confirm_doses`: nếu một lần gọi chứa 2 liều của CÙNG một thuốc thì tồn kho chỉ trừ một lần. Giao diện xác nhận theo khung giờ nên hiếm gặp; không cần xử lý ở v1.
 
 ## Auth và giữ đăng nhập
-- Supabase Auth email + mật khẩu. Tên đăng nhập ghép thành email `<username>@${USERNAME_EMAIL_DOMAIN}` (chuẩn hóa chữ thường, chỉ a-z 0-9 . _ -). Người dùng chỉ nhìn thấy tên đăng nhập. Tắt đăng ký công khai và xác nhận email trong cấu hình Supabase Auth. Nếu Supabase từ chối đuôi `.invalid`, đổi sang một tên miền thật của DK.
+- Supabase Auth email + mật khẩu. Tên đăng nhập ghép thành email `<username>@${USERNAME_EMAIL_DOMAIN}` (chuẩn hóa chữ thường, chỉ a-z 0-9 . _ -). Người dùng chỉ nhìn thấy tên đăng nhập. Tắt đăng ký công khai và xác nhận email trong cấu hình Supabase Auth. `USERNAME_EMAIL_DOMAIN` dùng tên miền thật `medremind.hasttech.app` (DK sở hữu hasttech.app); email chỉ là định danh nội bộ, không nhận thư.
 - Admin đầu tiên tạo bằng SQL (SETUP.md bước 7). Các tài khoản sau do admin tạo trong app bằng `auth.admin.createUser({ email, password, email_confirm: true })`, sau đó insert `mr_profiles` (và `mr_people` nếu role user). Làm trong một route; nếu bước sau lỗi phải xóa user vừa tạo (rollback thủ công).
 - Mật khẩu tạm sinh ngẫu nhiên >= 8 ký tự, bỏ ký tự dễ nhầm (0/O, 1/l). Chỉ trả về một lần trong response, không lưu, không log.
 - Khóa tài khoản: `mr_profiles.active=false` và `auth.admin.updateUserById(id, { ban_duration: '876000h' })`; mở khóa: `ban_duration: 'none'`. Helper RLS đã loại tài khoản `active=false`.

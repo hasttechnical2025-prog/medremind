@@ -35,7 +35,7 @@ Mở địa chỉ sau bằng trình duyệt điện thoại (thay giá trị tro
 2. SQL Editor chạy (đổi email nếu khác):
 ```sql
 insert into mr_profiles (id, username, display_name, role)
-select id, 'admin', 'Quản trị', 'admin' from auth.users where email = 'admin@medremind.invalid';
+select id, 'admin', 'Quản trị', 'admin' from auth.users where email = 'admin@medremind.hasttech.app';
 ```
 3. Mở app, đăng nhập `admin` cùng mật khẩu vừa đặt. Đổi mật khẩu ngay (admin tự đặt lại qua màn Tài khoản, hoặc tạo admin thứ hai rồi cấp lại).
 
