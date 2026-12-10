@@ -42,6 +42,44 @@ button {
   cursor: pointer;
 }
 
+/* Cổng chặn PC (app chỉ dùng trên điện thoại). Ẩn mặc định (điện thoại); hiện trên máy
+   có con trỏ chính xác + hover (PC/laptop). Che toàn màn, không cho dùng app trên PC. */
+.pcBlock {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pcBlock {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: var(--bg);
+    color: var(--ink);
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    text-align: center;
+  }
+}
+.pcBlockCard {
+  max-width: 24rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.875rem;
+  color: var(--acc);
+}
+.pcBlockCard h1 {
+  margin: 0;
+  font-size: 1.375rem;
+  color: var(--ink);
+}
+.pcBlockCard p {
+  margin: 0;
+  color: var(--mute);
+  line-height: 1.5;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

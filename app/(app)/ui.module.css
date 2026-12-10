@@ -337,6 +337,298 @@
   line-height: 1.5;
 }
 
+/* ===== Pha 2: form & quản trị ===== */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+.field2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+.flabel {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.hint {
+  font-size: 0.75rem;
+  color: var(--mute);
+}
+.inp {
+  min-height: 44px;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 1rem;
+  font-family: inherit;
+}
+textarea.inp {
+  min-height: 3rem;
+  resize: vertical;
+}
+.inline {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.inline .inp {
+  width: auto;
+  flex: 1;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.pill {
+  min-height: 44px;
+  padding: 0 0.875rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.pillOn {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: var(--onacc);
+  font-weight: 600;
+}
+.pillX {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1.125rem;
+  line-height: 1;
+  padding: 0 0.125rem;
+  cursor: pointer;
+}
+
+.preview {
+  background: var(--accbg);
+  color: var(--acc);
+  border-radius: 12px;
+  padding: 0.75rem 0.875rem;
+  font-size: 0.9375rem;
+}
+.preview p {
+  margin: 0 0 0.25rem;
+}
+.previewWarn {
+  color: var(--warn);
+}
+.linkBtn {
+  border: 0;
+  background: transparent;
+  color: var(--acc);
+  font-weight: 600;
+  text-decoration: underline;
+  padding: 0 0 0 0.375rem;
+  cursor: pointer;
+  font-size: inherit;
+}
+
+.safety {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.75rem 0.875rem;
+  background: var(--card);
+}
+.safety > summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.safety > *:not(summary) {
+  margin-top: 0.75rem;
+}
+
+.toggleRow {
+  display: flex;
+  gap: 0.625rem;
+  align-items: flex-start;
+}
+.toggleRow input {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  margin-top: 0.125rem;
+  accent-color: var(--acc);
+}
+
+.block {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.stopForm {
+  margin-top: 0.25rem;
+}
+
+/* danh sách thuốc */
+.listHead {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.groupHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 0.9375rem;
+  color: var(--ink);
+  padding: 0.5rem 0.25rem 0.125rem;
+  text-decoration: none;
+}
+.medCard {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.75rem 0.875rem;
+  text-decoration: none;
+  color: var(--ink);
+}
+.medCardMain {
+  flex: 1;
+  min-width: 0;
+}
+.medTimes {
+  font-size: 0.8125rem;
+  color: var(--acc);
+  font-weight: 600;
+  margin-top: 0.25rem;
+}
+.editLink {
+  font-size: 0.8125rem;
+  color: var(--acc);
+  font-weight: 600;
+  flex: none;
+}
+.critBadge {
+  margin-left: 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  padding: 0.125rem 0.4rem;
+  border-radius: 7px;
+  background: var(--badbg);
+  color: var(--bad);
+  white-space: nowrap;
+}
+
+.okRow {
+  color: var(--acc);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* quản trị tài khoản */
+.adminWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.875rem;
+}
+.sectionTitle {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.acc {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.75rem 0.875rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+.accTop {
+  display: flex;
+  justify-content: space-between;
+}
+.accActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.accActions .sec {
+  flex: none;
+}
+.subPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.75rem;
+  background: var(--bg);
+}
+.chks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.9375rem;
+  min-height: 44px;
+}
+.chk input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--acc);
+}
+
+.cred {
+  background: var(--accbg);
+  border: 1px solid var(--acc);
+  border-radius: 14px;
+  padding: 0.875rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.credTitle {
+  font-weight: 700;
+  color: var(--acc);
+}
+.credRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.9375rem;
+}
+
 /* màn khóa tài khoản */
 .locked {
   max-width: 480px;

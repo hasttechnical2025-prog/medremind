@@ -1,0 +1,327 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import type { AccountRow, Person, Role } from "@/lib/types";
+import styles from "../ui.module.css";
+
+type PersonRow = Person & { owner_profile_id: string | null };
+
+const ROLE_LABEL: Record<Role, string> = {
+  admin: "Quản trị",
+  user: "Người dùng thuốc",
+  follower: "Người theo dõi",
+};
+
+async function postJSON(url: string, body: unknown, method = "POST") {
+  const res = await fetch(url, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error ?? "Có lỗi xảy ra.");
+  return data;
+}
+
+function CredCard({
+  cred,
+  onDone,
+}: {
+  cred: { username: string; password: string };
+  onDone: () => void;
+}) {
+  return (
+    <div className={styles.cred}>
+      <div className={styles.credTitle}>Ghi lại mật khẩu tạm (chỉ hiện một lần)</div>
+      <div className={styles.credRow}>
+        <span>Tên đăng nhập</span>
+        <strong>{cred.username}</strong>
+      </div>
+      <div className={styles.credRow}>
+        <span>Mật khẩu tạm</span>
+        <strong>{cred.password}</strong>
+      </div>
+      <button type="button" className={styles.go} onClick={onDone}>
+        Đã ghi lại
+      </button>
+    </div>
+  );
+}
+
+export default function AdminAccounts({
+  accounts,
+  people,
+  callerId,
+}: {
+  accounts: AccountRow[];
+  people: PersonRow[];
+  callerId: string;
+}) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [cred, setCred] = useState<{ username: string; password: string } | null>(null);
+
+  // form tạo tài khoản
+  const [open, setOpen] = useState(false);
+  const [displayName, setDisplayName] = useState("");
+  const [username, setUsername] = useState("");
+  const [role, setRole] = useState<Role>("user");
+  const [newPerson, setNewPerson] = useState("");
+  const [picked, setPicked] = useState<string[]>([]);
+
+  // panel phụ theo dòng
+  const [viewersFor, setViewersFor] = useState<string | null>(null);
+  const [viewerPick, setViewerPick] = useState<string[]>([]);
+  const [addPersonFor, setAddPersonFor] = useState<string | null>(null);
+  const [addPersonName, setAddPersonName] = useState("");
+
+  function togglePick(list: string[], setList: (v: string[]) => void, id: string) {
+    setList(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
+  }
+
+  async function run(fn: () => Promise<void>) {
+    setBusy(true);
+    setError(null);
+    try {
+      await fn();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Có lỗi xảy ra.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function createAccount() {
+    await run(async () => {
+      const data = await postJSON("/api/admin/accounts", {
+        display_name: displayName,
+        username,
+        role,
+        new_person_name: role === "user" ? newPerson : "",
+        person_ids: role === "admin" ? [] : picked,
+      });
+      setCred({ username: data.username, password: data.password });
+      setOpen(false);
+      setDisplayName("");
+      setUsername("");
+      setRole("user");
+      setNewPerson("");
+      setPicked([]);
+      router.refresh();
+    });
+  }
+
+  async function lockToggle(a: AccountRow) {
+    await run(async () => {
+      await postJSON(`/api/admin/accounts/${a.id}`, { action: a.active ? "lock" : "unlock" }, "PATCH");
+      router.refresh();
+    });
+  }
+
+  async function resetPassword(a: AccountRow) {
+    await run(async () => {
+      const data = await postJSON(`/api/admin/accounts/${a.id}/reset-password`, {});
+      setCred({ username: a.username, password: data.password });
+      router.refresh();
+    });
+  }
+
+  async function saveViewers(a: AccountRow) {
+    await run(async () => {
+      await postJSON(`/api/admin/accounts/${a.id}`, { action: "set_viewers", person_ids: viewerPick }, "PATCH");
+      setViewersFor(null);
+      router.refresh();
+    });
+  }
+
+  async function addPerson(a: AccountRow) {
+    await run(async () => {
+      await postJSON(`/api/admin/accounts/${a.id}`, { action: "add_person", name: addPersonName }, "PATCH");
+      setAddPersonFor(null);
+      setAddPersonName("");
+      router.refresh();
+    });
+  }
+
+  const unowned = people.filter((p) => p.owner_profile_id === null);
+
+  return (
+    <div className={styles.adminWrap}>
+      <div className={styles.sectionTitle}>Tài khoản</div>
+
+      {cred ? <CredCard cred={cred} onDone={() => setCred(null)} /> : null}
+      {error ? <p className={styles.errRow}>{error}</p> : null}
+
+      {accounts.map((a) => (
+        <div key={a.id} className={styles.acc}>
+          <div className={styles.accTop}>
+            <div>
+              <div className={styles.mn}>{a.display_name}</div>
+              <div className={styles.md}>
+                {a.username} · {a.active ? ROLE_LABEL[a.role] : "Đã khóa"}
+              </div>
+              {a.owns.length ? (
+                <div className={styles.md}>Chủ của: {a.owns.map((o) => o.display_name).join(", ")}</div>
+              ) : null}
+              {a.views.length ? (
+                <div className={styles.md}>Theo dõi: {a.views.map((o) => o.display_name).join(", ")}</div>
+              ) : null}
+            </div>
+          </div>
+          <div className={styles.accActions}>
+            <button type="button" className={styles.sec} disabled={busy} onClick={() => resetPassword(a)}>
+              Cấp lại mật khẩu
+            </button>
+            {a.id === callerId ? null : (
+              <button
+                type="button"
+                className={a.active ? `${styles.sec} ${styles.secDng}` : styles.sec}
+                disabled={busy}
+                onClick={() => lockToggle(a)}
+              >
+                {a.active ? "Khóa" : "Mở khóa"}
+              </button>
+            )}
+            {a.role === "follower" ? (
+              <button
+                type="button"
+                className={styles.sec}
+                disabled={busy}
+                onClick={() => {
+                  setViewersFor(viewersFor === a.id ? null : a.id);
+                  setViewerPick(a.views.map((v) => v.id));
+                }}
+              >
+                Sửa quyền xem
+              </button>
+            ) : null}
+            {a.role === "user" ? (
+              <button
+                type="button"
+                className={styles.sec}
+                disabled={busy}
+                onClick={() => setAddPersonFor(addPersonFor === a.id ? null : a.id)}
+              >
+                + Thêm người dùng thuốc
+              </button>
+            ) : null}
+          </div>
+
+          {viewersFor === a.id ? (
+            <div className={styles.subPanel}>
+              <div className={styles.flabel}>Chọn người được xem:</div>
+              <div className={styles.chks}>
+                {people.map((p) => (
+                  <label key={p.id} className={styles.chk}>
+                    <input
+                      type="checkbox"
+                      checked={viewerPick.includes(p.id)}
+                      onChange={() => togglePick(viewerPick, setViewerPick, p.id)}
+                    />
+                    {p.display_name}
+                  </label>
+                ))}
+              </div>
+              <button type="button" className={styles.go} disabled={busy} onClick={() => saveViewers(a)}>
+                Lưu quyền xem
+              </button>
+            </div>
+          ) : null}
+
+          {addPersonFor === a.id ? (
+            <div className={styles.subPanel}>
+              <input
+                className={styles.inp}
+                placeholder="Tên người dùng thuốc"
+                value={addPersonName}
+                onChange={(e) => setAddPersonName(e.target.value)}
+              />
+              <button type="button" className={styles.go} disabled={busy} onClick={() => addPerson(a)}>
+                Thêm
+              </button>
+            </div>
+          ) : null}
+        </div>
+      ))}
+
+      {open ? (
+        <div className={styles.subPanel}>
+          <div className={styles.sectionTitle}>Tạo tài khoản</div>
+          <label className={styles.field}>
+            <span className={styles.flabel}>Tên hiển thị</span>
+            <input className={styles.inp} value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
+          </label>
+          <label className={styles.field}>
+            <span className={styles.flabel}>Tên đăng nhập</span>
+            <input className={styles.inp} value={username} onChange={(e) => setUsername(e.target.value)} autoCapitalize="none" />
+          </label>
+          <label className={styles.field}>
+            <span className={styles.flabel}>Vai trò</span>
+            <select className={styles.inp} value={role} onChange={(e) => setRole(e.target.value as Role)}>
+              <option value="user">Người dùng thuốc</option>
+              <option value="follower">Người theo dõi</option>
+              <option value="admin">Quản trị</option>
+            </select>
+          </label>
+
+          {role === "user" ? (
+            <>
+              <label className={styles.field}>
+                <span className={styles.flabel}>Tên người dùng thuốc mới (tùy chọn)</span>
+                <input className={styles.inp} value={newPerson} onChange={(e) => setNewPerson(e.target.value)} />
+              </label>
+              {unowned.length ? (
+                <div className={styles.field}>
+                  <span className={styles.flabel}>Hoặc gán người chưa có chủ:</span>
+                  <div className={styles.chks}>
+                    {unowned.map((p) => (
+                      <label key={p.id} className={styles.chk}>
+                        <input
+                          type="checkbox"
+                          checked={picked.includes(p.id)}
+                          onChange={() => togglePick(picked, setPicked, p.id)}
+                        />
+                        {p.display_name}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+            </>
+          ) : null}
+
+          {role === "follower" ? (
+            <div className={styles.field}>
+              <span className={styles.flabel}>Người được xem:</span>
+              <div className={styles.chks}>
+                {people.map((p) => (
+                  <label key={p.id} className={styles.chk}>
+                    <input
+                      type="checkbox"
+                      checked={picked.includes(p.id)}
+                      onChange={() => togglePick(picked, setPicked, p.id)}
+                    />
+                    {p.display_name}
+                  </label>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          <button type="button" className={styles.go} disabled={busy} onClick={createAccount}>
+            {busy ? "Đang tạo…" : "Tạo tài khoản"}
+          </button>
+          <button type="button" className={`${styles.sec} ${styles.block}`} onClick={() => setOpen(false)}>
+            Hủy
+          </button>
+        </div>
+      ) : (
+        <button type="button" className={`${styles.sec} ${styles.block}`} onClick={() => setOpen(true)}>
+          + Tạo tài khoản
+        </button>
+      )}
+    </div>
+  );
+}

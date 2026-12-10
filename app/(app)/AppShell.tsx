@@ -50,7 +50,9 @@ export default function AppShell({
   const title =
     pathname === "/" && profile.role === "follower"
       ? "Theo dõi"
-      : (TITLE[pathname] ?? "");
+      : pathname.startsWith("/meds")
+        ? "Thuốc"
+        : (TITLE[pathname] ?? "");
   const showChips =
     people.length > 1 &&
     (pathname === "/" || pathname === "/history" || pathname === "/meds");

@@ -50,7 +50,31 @@ export default function RootLayout({
       <head>
         {brandStyle ? <style id="brand-accent">{brandStyle}</style> : null}
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* Cổng chặn PC: app chỉ dùng trên điện thoại. Hiện cảnh báo trên máy có chuột
+            (hover + pointer chính xác); điện thoại cảm ứng thì ẩn. Thuần CSS, không JS. */}
+        <div className="pcBlock" role="alert">
+          <div className="pcBlockCard">
+            <svg
+              width="56"
+              height="56"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="7" y="2" width="10" height="20" rx="2.5" />
+              <line x1="11" y1="18" x2="13" y2="18" />
+            </svg>
+            <h1>Ứng dụng chỉ hoạt động trên điện thoại</h1>
+            <p>Vui lòng mở {brand.appName} trên điện thoại và thêm vào màn hình chính.</p>
+          </div>
+        </div>
+      </body>
     </html>
   );
 }

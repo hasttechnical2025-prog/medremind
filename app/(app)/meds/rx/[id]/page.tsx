@@ -1,0 +1,79 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { getMyProfile } from "@/lib/data/profile";
+import { getPrescription, getMedsForPerson } from "@/lib/data/meds";
+import { formatDate } from "@/lib/format";
+import { timeToHHmm } from "@/lib/schedule";
+import { vnToday } from "@/lib/time";
+import RxForm from "../../RxForm";
+import styles from "../../../ui.module.css";
+
+export const dynamic = "force-dynamic";
+
+export default async function EditRxPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const supabase = await createClient();
+  const profile = await getMyProfile(supabase);
+  if (!profile) return null;
+  if (profile.role !== "admin") redirect("/");
+
+  const { id } = await params;
+  const rx = await getPrescription(supabase, id);
+  if (!rx) redirect("/meds");
+
+  const allMeds = await getMedsForPerson(supabase, rx.person_id);
+  const meds = allMeds.filter((m) => m.prescription_id === rx.id);
+  const today = vnToday().iso;
+
+  return (
+    <>
+      <RxForm
+        personId={rx.person_id}
+        rx={rx}
+        defaultTitle={`Đơn ngày ${formatDate(today)}`}
+        defaultIssued={today}
+      />
+
+      <div className={styles.group}>
+        <div className={styles.groupHead}>
+          <span>Thuốc trong đơn</span>
+        </div>
+        {meds.length === 0 ? (
+          <p className={styles.note}>Chưa có thuốc trong đơn này.</p>
+        ) : (
+          meds.map((m) => {
+            const times = (m.schedules ?? [])
+              .filter((s) => s.active)
+              .map((s) => timeToHHmm(s.time_of_day))
+              .sort();
+            return (
+              <Link key={m.id} href={`/meds/${m.id}`} className={styles.medCard}>
+                <div className={styles.medCardMain}>
+                  <div className={styles.mn}>{m.name}</div>
+                  <div className={styles.md}>
+                    {m.dose_text}
+                    {m.end_date ? ` · đến ${formatDate(m.end_date)}` : " · dùng lâu dài"}
+                  </div>
+                  <div className={styles.medTimes}>
+                    {times.length ? times.join(" · ") : "Chưa có giờ nhắc"}
+                  </div>
+                </div>
+                <span className={styles.editLink}>Sửa</span>
+              </Link>
+            );
+          })
+        )}
+        <Link
+          href={`/meds/new?p=${rx.person_id}&rx=${rx.id}`}
+          className={`${styles.sec} ${styles.block}`}
+        >
+          + Thêm thuốc vào đơn
+        </Link>
+      </div>
+    </>
+  );
+}

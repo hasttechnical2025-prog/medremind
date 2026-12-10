@@ -35,3 +35,73 @@ export interface DoseEvent {
   confirmed_at: string | null;
   medication: MedInfo;
 }
+
+// ===== Pha 2: quản trị =====
+
+export type Instructions =
+  | "before_meal"
+  | "after_meal"
+  | "with_meal"
+  | "empty_stomach";
+
+export interface Schedule {
+  id: string;
+  time_of_day: string; // "HH:mm:ss" từ DB
+  days_of_week: number[]; // ISO 1..7
+  active: boolean;
+}
+
+export interface Medication {
+  id: string;
+  person_id: string;
+  prescription_id: string | null;
+  name: string;
+  dose_text: string;
+  dose_qty: number;
+  instructions: Instructions | null;
+  appearance: string | null;
+  missed_dose_note: string | null;
+  is_critical: boolean;
+  notes: string | null;
+  stock_qty: number | null;
+  start_date: string; // YYYY-MM-DD
+  end_date: string | null;
+  active: boolean;
+  schedules?: Schedule[];
+}
+
+export interface Prescription {
+  id: string;
+  person_id: string;
+  title: string;
+  issued_on: string; // YYYY-MM-DD
+  issuer: string | null;
+  notes: string | null;
+  active: boolean;
+}
+
+export interface Settings {
+  repeat_minutes: number;
+  max_repeats: number;
+  alert_after_minutes: number;
+  critical_alert_after_minutes: number;
+  missed_after_minutes: number;
+  confirm_window_hours: number;
+}
+
+/** Một dòng trong danh sách tài khoản (admin). */
+export interface AccountRow {
+  id: string;
+  username: string;
+  display_name: string;
+  role: Role;
+  active: boolean;
+  owns: { id: string; display_name: string }[]; // người dùng thuốc do tài khoản này làm chủ
+  views: { id: string; display_name: string }[]; // người mà follower này được xem
+}
+
+export interface SchemaStatus {
+  applied: string | null; // phiên bản migration mới nhất đã chạy
+  expected: string; // EXPECTED_SCHEMA_VERSION
+  behind: boolean; // applied < expected
+}

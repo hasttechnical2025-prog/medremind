@@ -1,6 +1,11 @@
 import { createClient } from "@/lib/supabase/server";
 import { getMyProfile } from "@/lib/data/profile";
+import { listAccounts, listAllPeople } from "@/lib/data/accounts";
+import { getSettings, getSchemaStatus } from "@/lib/data/settings";
+import { appVersion } from "@/lib/version";
 import LargeTextToggle from "./LargeTextToggle";
+import AdminAccounts from "./AdminAccounts";
+import ReminderSettings from "./ReminderSettings";
 import LogoutButton from "../LogoutButton";
 import styles from "../ui.module.css";
 
@@ -16,6 +21,17 @@ export default async function AccountPage() {
   const supabase = await createClient();
   const profile = await getMyProfile(supabase);
   if (!profile) return null;
+
+  const isAdmin = profile.role === "admin";
+  const [accounts, people, settings, schema, version] = isAdmin
+    ? await Promise.all([
+        listAccounts(supabase),
+        listAllPeople(supabase),
+        getSettings(supabase),
+        getSchemaStatus(supabase),
+        appVersion(),
+      ])
+    : [null, null, null, null, null];
 
   return (
     <>
@@ -39,22 +55,35 @@ export default async function AccountPage() {
 
       <LargeTextToggle initial={profile.large_text} />
 
-      {profile.role === "admin" ? (
-        <div className={styles.hrow}>
-          <div className={styles.hrowB}>
-            <div className={styles.mn}>Quản lý tài khoản & nhắc</div>
-            <div className={styles.md}>
-              Tạo tài khoản, cấp lại mật khẩu, khóa/mở khóa và cài đặt nhắc sẽ có
-              ở Pha 2.
-            </div>
-          </div>
+      {isAdmin && schema?.behind ? (
+        <div className={styles.ro}>
+          Cơ sở dữ liệu đang ở phiên bản {schema.applied ?? "chưa có"}, cũ hơn app (cần{" "}
+          {schema.expected}). Hãy chạy các migration mới trên Supabase trước khi dùng tính năng mới.
         </div>
+      ) : null}
+
+      {isAdmin && accounts && people ? (
+        <AdminAccounts accounts={accounts} people={people} callerId={profile.id} />
+      ) : null}
+
+      {isAdmin && settings ? (
+        <div className={styles.adminWrap}>
+          <div className={styles.sectionTitle}>Cài đặt nhắc</div>
+          <ReminderSettings settings={settings} />
+        </div>
+      ) : null}
+
+      {isAdmin ? (
+        <p className={styles.note}>Phiên bản app: {version}</p>
       ) : null}
 
       <div>
         <LogoutButton />
       </div>
 
+      <p className={styles.note}>
+        App chỉ nhắc và ghi lại. App không thay lời dặn của bác sĩ hoặc dược sĩ.
+      </p>
       <p className={styles.note}>
         Không có đăng ký công khai. Mọi tài khoản do quản trị viên cấp.
       </p>
