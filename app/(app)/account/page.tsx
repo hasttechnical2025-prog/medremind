@@ -19,7 +19,7 @@ const ROLE_LABEL = {
 
 export default async function AccountPage() {
   const supabase = await createClient();
-  const profile = await getMyProfile(supabase);
+  const profile = await getMyProfile();
   if (!profile) return null;
 
   const isAdmin = profile.role === "admin";

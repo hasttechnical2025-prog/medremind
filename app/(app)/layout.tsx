@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
 import { getMyProfile } from "@/lib/data/profile";
 import { getViewablePeople } from "@/lib/data/people";
 import AppShell from "./AppShell";
@@ -14,8 +13,7 @@ export default async function AppLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const supabase = await createClient();
-  const profile = await getMyProfile(supabase);
+  const profile = await getMyProfile();
   if (!profile) redirect("/login");
   if (!profile.active) {
     return (
@@ -26,7 +24,7 @@ export default async function AppLayout({
     );
   }
 
-  const people = await getViewablePeople(supabase);
+  const people = await getViewablePeople();
 
   return (
     <>

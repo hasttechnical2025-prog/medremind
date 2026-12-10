@@ -14,12 +14,12 @@ export default async function NewMedPage({
   searchParams: Promise<{ p?: string; rx?: string }>;
 }) {
   const supabase = await createClient();
-  const profile = await getMyProfile(supabase);
+  const profile = await getMyProfile();
   if (!profile) return null;
   if (profile.role !== "admin") redirect("/");
 
   const { p, rx } = await searchParams;
-  const people = await getViewablePeople(supabase);
+  const people = await getViewablePeople();
   const personId = p && people.some((x) => x.id === p) ? p : people[0]?.id;
   if (!personId) return <p className={styles.note}>Chưa có người dùng thuốc.</p>;
 

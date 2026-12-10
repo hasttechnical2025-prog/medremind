@@ -14,10 +14,10 @@ export default async function TodayPage({
 }) {
   const sp = await searchParams;
   const supabase = await createClient();
-  const profile = await getMyProfile(supabase);
+  const profile = await getMyProfile();
   if (!profile) return null;
 
-  const people = await getViewablePeople(supabase);
+  const people = await getViewablePeople();
   if (!people.length) {
     return (
       <p className={styles.note}>

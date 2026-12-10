@@ -42,6 +42,21 @@ button {
   cursor: pointer;
 }
 
+/* Phản hồi chạm tức thì trên điện thoại: bỏ trễ 300ms, bỏ ô sáng xanh mặc định,
+   và mờ nhẹ khi đang bấm để người dùng biết nút "ăn" tay ngay. */
+a,
+button,
+select,
+label,
+[role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+a:active,
+button:active:not([disabled]) {
+  opacity: 0.6;
+}
+
 /* Cổng chặn PC (app chỉ dùng trên điện thoại). Ẩn mặc định (điện thoại); hiện trên máy
    có con trỏ chính xác + hover (PC/laptop). Che toàn màn, không cho dùng app trên PC. */
 .pcBlock {

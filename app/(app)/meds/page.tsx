@@ -67,11 +67,11 @@ export default async function MedsPage({
   searchParams: Promise<{ p?: string }>;
 }) {
   const supabase = await createClient();
-  const profile = await getMyProfile(supabase);
+  const profile = await getMyProfile();
   if (!profile) return null;
   if (profile.role !== "admin") redirect("/");
 
-  const people = await getViewablePeople(supabase);
+  const people = await getViewablePeople();
   const { p } = await searchParams;
   const personId = p && people.some((x) => x.id === p) ? p : people[0]?.id;
 

@@ -19,7 +19,7 @@ export default async function EditRxPage({
   params: Promise<{ id: string }>;
 }) {
   const supabase = await createClient();
-  const profile = await getMyProfile(supabase);
+  const profile = await getMyProfile();
   if (!profile) return null;
   if (profile.role !== "admin") redirect("/");
 

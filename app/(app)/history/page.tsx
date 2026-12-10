@@ -24,10 +24,10 @@ export default async function HistoryPage({
 }) {
   const sp = await searchParams;
   const supabase = await createClient();
-  const profile = await getMyProfile(supabase);
+  const profile = await getMyProfile();
   if (!profile) return null;
 
-  const people = await getViewablePeople(supabase);
+  const people = await getViewablePeople();
   if (!people.length) {
     return <p className={styles.note}>Chưa có lần uống nào.</p>;
   }
