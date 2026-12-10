@@ -53,7 +53,7 @@ export default async function EditRxPage({
               .map((s) => timeToHHmm(s.time_of_day))
               .sort();
             return (
-              <Link key={m.id} href={`/meds/${m.id}`} className={styles.medCard}>
+              <Link key={m.id} href={`/meds/${m.id}`} prefetch className={styles.medCard}>
                 <div className={styles.medCardMain}>
                   <div className={styles.mn}>{m.name}</div>
                   <div className={styles.md}>
@@ -71,6 +71,7 @@ export default async function EditRxPage({
         )}
         <Link
           href={`/meds/new?p=${rx.person_id}&rx=${rx.id}`}
+          prefetch
           className={`${styles.sec} ${styles.block}`}
         >
           + Thêm thuốc vào đơn

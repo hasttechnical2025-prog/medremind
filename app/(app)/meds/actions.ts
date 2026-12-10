@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { assertAdmin } from "@/lib/auth";
 import { parseViNumber } from "@/lib/parse";
 import { endDateFor, hhmmToTime, type Duration } from "@/lib/schedule";
@@ -24,6 +25,13 @@ function readDuration(fd: FormData): Duration {
 
 async function regenerate(admin: Awaited<ReturnType<typeof assertAdmin>>["admin"]) {
   await admin.rpc("mr_generate_events", { p_days_ahead: 14 });
+}
+
+/** Sau khi ghi: xóa bộ đệm phía client (Router Cache) cho toàn app rồi chuyển trang,
+ *  để danh sách/Hôm nay không hiện bản cũ còn trong đệm (staleTimes). */
+function finishTo(path: string): never {
+  revalidatePath("/", "layout");
+  redirect(path);
 }
 
 /** Thêm/sửa thuốc + lịch, rồi sinh lại liều. */
@@ -96,7 +104,7 @@ export async function saveMed(_prev: FormState, fd: FormData): Promise<FormState
   if (sErr) return { error: "Lưu lịch nhắc thất bại." };
 
   await regenerate(admin);
-  redirect(`/meds?p=${personId}`);
+  finishTo(`/meds?p=${personId}`);
 }
 
 /** Ngừng thuốc (active=false), giữ lịch sử. Sinh lại để bỏ liều tương lai chưa nhắc. */
@@ -108,7 +116,7 @@ export async function stopMed(fd: FormData): Promise<void> {
     await admin.from("mr_medications").update({ active: false }).eq("id", id);
     await regenerate(admin);
   }
-  redirect(`/meds?p=${personId}`);
+  finishTo(`/meds?p=${personId}`);
 }
 
 /** Xóa HẲN thuốc — chỉ khi chưa có liều ĐÃ UỐNG. Nếu đã có lịch sử uống, chuyển sang Ngừng
@@ -131,7 +139,7 @@ export async function deleteMed(fd: FormData): Promise<void> {
     }
     await regenerate(admin);
   }
-  redirect(personId ? `/meds?p=${personId}` : "/meds");
+  finishTo(personId ? `/meds?p=${personId}` : "/meds");
 }
 
 /** Xóa đơn thuốc. Thuốc trong đơn KHÔNG mất — FK đặt prescription_id = NULL (chuyển "Không thuộc đơn"). */
@@ -142,7 +150,7 @@ export async function deletePrescription(fd: FormData): Promise<void> {
   if (id) {
     await admin.from("mr_prescriptions").delete().eq("id", id);
   }
-  redirect(personId ? `/meds?p=${personId}` : "/meds");
+  finishTo(personId ? `/meds?p=${personId}` : "/meds");
 }
 
 /** Xóa HẲN người uống thuốc + TOÀN BỘ thuốc, lịch, lịch sử uống (CASCADE). Rất nặng:
@@ -153,7 +161,7 @@ export async function deletePerson(fd: FormData): Promise<void> {
   if (id) {
     await admin.from("mr_people").delete().eq("id", id);
   }
-  redirect("/meds");
+  finishTo("/meds");
 }
 
 /** Tạo/sửa đơn thuốc (metadata + nhóm). */
@@ -187,5 +195,5 @@ export async function savePrescription(_prev: FormState, fd: FormData): Promise<
     if (error || !data) return { error: "Lưu đơn thất bại." };
     rxId = data.id as string;
   }
-  redirect(`/meds/rx/${rxId}`);
+  finishTo(`/meds/rx/${rxId}`);
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
 import { getDosesByIds } from "@/lib/data/doses";
 import { formatTime } from "@/lib/format";
@@ -63,6 +64,7 @@ export default function TodayView({
   const [busy, setBusy] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [names, setNames] = useState<Record<string, string>>({});
+  const router = useRouter();
 
   const defaultTime = useMemo(() => formatTime(new Date()), []);
   const isChecked = (id: string) => checked[id] ?? true;
@@ -111,6 +113,8 @@ export default function TodayView({
         const reloaded = await getDosesByIds(supabase, ids);
         const byId = new Map(reloaded.map((d) => [d.id, d]));
         setDoses((prev) => prev.map((d) => byId.get(d.id) ?? d));
+        // Làm mới bộ đệm trang (staleTimes): quay lại Hôm nay trong 30s vẫn thấy đã xác nhận.
+        router.refresh();
 
         const unknown = reloaded
           .map((d) => d.confirmed_by)
@@ -137,7 +141,7 @@ export default function TodayView({
       }
       setBusy(null);
     },
-    [checked, times, defaultTime, myId, names],
+    [checked, times, defaultTime, myId, names, router],
   );
 
   if (!total) {

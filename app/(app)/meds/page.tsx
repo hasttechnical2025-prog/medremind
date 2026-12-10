@@ -41,7 +41,7 @@ function MedCard({ med }: { med: Medication }) {
     .map((s) => timeToHHmm(s.time_of_day))
     .sort();
   return (
-    <Link href={`/meds/${med.id}`} className={styles.medCard}>
+    <Link href={`/meds/${med.id}`} prefetch className={styles.medCard}>
       <div className={styles.medCardMain}>
         <div className={styles.mn}>
           {med.name}
@@ -103,10 +103,14 @@ export default async function MedsPage({
       <PersonSelect people={people} selected={personId} />
 
       <div className={styles.listHead}>
-        <Link href={`/meds/new?p=${personId}`} className={styles.go}>
+        <Link href={`/meds/new?p=${personId}`} prefetch className={styles.go}>
           + Thêm thuốc
         </Link>
-        <Link href={`/meds/rx/new?p=${personId}`} className={`${styles.sec} ${styles.block}`}>
+        <Link
+          href={`/meds/rx/new?p=${personId}`}
+          prefetch
+          className={`${styles.sec} ${styles.block}`}
+        >
           + Tạo đơn thuốc
         </Link>
       </div>
@@ -119,7 +123,7 @@ export default async function MedsPage({
         const group = byRx.get(rx.id) ?? [];
         return (
           <section key={rx.id} className={styles.group}>
-            <Link href={`/meds/rx/${rx.id}`} className={styles.groupHead}>
+            <Link href={`/meds/rx/${rx.id}`} prefetch className={styles.groupHead}>
               <span>
                 {rx.title}
                 {group.length ? ` · ${groupDurationText(group)}` : " · chưa có thuốc"}
