@@ -1,0 +1,151 @@
+-- Smoke test for RLS + RPC. Run on a THROWAWAY database only (it inserts rows and rolls back).
+-- Requires the Supabase-like roles: anon, authenticated, service_role. Fails loudly via exceptions.
+begin;
+grant select, insert, update, delete on all tables in schema public to authenticated, service_role;
+grant select, insert on auth.users to authenticated, service_role;
+
+insert into auth.users(id) values
+ ('00000000-0000-0000-0000-0000000000a1'),('00000000-0000-0000-0000-0000000000b1'),
+ ('00000000-0000-0000-0000-0000000000b2'),('00000000-0000-0000-0000-0000000000c1');
+insert into mr_profiles(id,username,display_name,role) values
+ ('00000000-0000-0000-0000-0000000000a1','admin','Quản trị','admin'),
+ ('00000000-0000-0000-0000-0000000000b1','me','Mẹ','user'),
+ ('00000000-0000-0000-0000-0000000000b2','bo','Bố','user'),
+ ('00000000-0000-0000-0000-0000000000c1','theodoi','Theo dõi A','follower');
+insert into mr_people(id,display_name,owner_profile_id) values
+ ('10000000-0000-0000-0000-000000000001','Mẹ','00000000-0000-0000-0000-0000000000b1'),
+ ('10000000-0000-0000-0000-000000000002','Bố','00000000-0000-0000-0000-0000000000b2');
+insert into mr_person_access values ('10000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-0000000000c1');
+insert into mr_medications(id,person_id,name,stock_qty) values
+ ('20000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','Amlodipine 5mg',10),
+ ('20000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000002','Thuốc mẫu A',10);
+insert into mr_schedules(medication_id,time_of_day) values
+ ('20000000-0000-0000-0000-000000000001','12:30'),('20000000-0000-0000-0000-000000000002','08:00');
+
+-- 1. generation is idempotent
+do $$ declare a int; b int; begin
+  set local role service_role;
+  a := mr_generate_events(14); b := mr_generate_events(14);
+  reset role;
+  if a < 20 then raise exception 'expected >=20 events, got %', a; end if;
+  if b <> 0 then raise exception 'second generate must insert 0, got %', b; end if;
+end $$;
+
+-- make Mẹ's next event due 40 minutes ago
+update mr_dose_events set scheduled_at = now() - interval '40 minutes'
+ where id = (select id from mr_dose_events where person_id='10000000-0000-0000-0000-000000000001' order by scheduled_at limit 1);
+
+-- 2. claim reminders is atomic: first call returns 1 row, immediate second call returns 0
+do $$ declare a int; b int; begin
+  set local role service_role;
+  select count(*) into a from mr_claim_due_reminders();
+  select count(*) into b from mr_claim_due_reminders();
+  reset role;
+  if a <> 1 or b <> 0 then raise exception 'claim reminders: a=% b=%', a, b; end if;
+end $$;
+
+-- 3. follower alert fires once
+do $$ declare a int; b int; begin
+  set local role service_role;
+  select count(*) into a from mr_claim_follower_alerts();
+  select count(*) into b from mr_claim_follower_alerts();
+  reset role;
+  if a <> 1 or b <> 0 then raise exception 'follower alerts: a=% b=%', a, b; end if;
+end $$;
+
+-- 4. RLS visibility
+do $$ declare n int; begin
+  set local role authenticated; set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b1';
+  select count(distinct person_id) into n from mr_dose_events;
+  if n <> 1 then raise exception 'user Me must see only own person, saw %', n; end if;
+  set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c1';
+  select count(distinct person_id) into n from mr_dose_events;
+  if n <> 1 then raise exception 'follower must see only watched person, saw %', n; end if;
+  set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
+  select count(distinct person_id) into n from mr_dose_events;
+  if n <> 2 then raise exception 'admin must see all, saw %', n; end if;
+  reset role;
+end $$;
+
+-- 5. follower cannot write or confirm; user cannot confirm someone else's dose; user confirms own with stock decrement
+do $$ declare ev uuid; evb uuid; n int; st numeric; begin
+  select id into ev from mr_dose_events where person_id='10000000-0000-0000-0000-000000000001' order by scheduled_at limit 1;
+  select id into evb from mr_dose_events where person_id='10000000-0000-0000-0000-000000000002' order by scheduled_at limit 1;
+  set local role authenticated;
+  set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c1';
+  begin perform mr_confirm_doses(array[ev]); raise exception 'follower confirm should fail';
+  exception when others then if sqlerrm <> 'forbidden' then raise; end if; end;
+  update mr_dose_events set status='taken' where id=ev;  -- RLS: 0 rows
+  get diagnostics n = row_count; if n <> 0 then raise exception 'follower direct update must affect 0 rows'; end if;
+  set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b1';
+  n := mr_confirm_doses(array[evb]);  if n <> 0 then raise exception 'user must not confirm others'; end if;
+  begin perform mr_confirm_doses(array[ev], now() + interval '1 hour'); raise exception 'future should fail';
+  exception when others then if sqlerrm <> 'taken_at_in_future' then raise; end if; end;
+  n := mr_confirm_doses(array[ev], now() - interval '5 minutes'); if n <> 1 then raise exception 'own confirm failed'; end if;
+  reset role;
+  select stock_qty into st from mr_medications where id='20000000-0000-0000-0000-000000000001';
+  if st <> 9 then raise exception 'stock must be 9, got %', st; end if;
+end $$;
+
+-- 6. anon sees nothing
+do $$ begin
+  set local role anon;
+  begin perform 1 from mr_dose_events limit 1; raise exception 'anon must be denied';
+  exception when insufficient_privilege then null; end;
+  reset role;
+end $$;
+-- 7. push subscriptions: own only
+do $$ declare n int; begin
+  set local role authenticated; set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b1';
+  insert into mr_push_subscriptions(profile_id,endpoint,p256dh,auth) values ('00000000-0000-0000-0000-0000000000b1','https://push.example/me','k','a');
+  begin insert into mr_push_subscriptions(profile_id,endpoint,p256dh,auth) values ('00000000-0000-0000-0000-0000000000b2','https://push.example/bo','k','a');
+    raise exception 'must not insert for another profile';
+  exception when insufficient_privilege then null; end;
+  reset role;
+  insert into mr_push_subscriptions(profile_id,endpoint,p256dh,auth) values ('00000000-0000-0000-0000-0000000000b2','https://push.example/bo2','k','a');
+  set local role authenticated; set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b1';
+  select count(*) into n from mr_push_subscriptions;
+  if n <> 1 then raise exception 'user must see only own subscriptions, saw %', n; end if;
+  reset role;
+end $$;
+-- 8. v1 clinical: prescriptions RLS, prefs RPC, critical alert earlier, one account owning 2 people
+do $$ declare n int; begin
+  insert into mr_people(id,display_name,owner_profile_id) values ('10000000-0000-0000-0000-000000000003','Bé mẫu','00000000-0000-0000-0000-0000000000b1');
+  insert into mr_prescriptions(id,person_id,title) values ('30000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','Đơn ngày 10/12/2026');
+  update mr_medications set prescription_id='30000000-0000-0000-0000-000000000001', is_critical=true where id='20000000-0000-0000-0000-000000000001';
+  -- user owning 2 people sees both persons
+  set local role authenticated; set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b1';
+  select count(*) into n from mr_people; if n <> 2 then raise exception 'user must see 2 owned people, saw %', n; end if;
+  -- prefs RPC works for user, direct update does not
+  perform mr_set_my_prefs(true, false, null);
+  update mr_profiles set role='admin' where id='00000000-0000-0000-0000-0000000000b1';
+  get diagnostics n = row_count; if n <> 0 then raise exception 'user must not self-promote'; end if;
+  reset role;
+  if (select large_text from mr_profiles where id='00000000-0000-0000-0000-0000000000b1') is not true then raise exception 'large_text not set'; end if;
+  if (select notify_push from mr_profiles where id='00000000-0000-0000-0000-0000000000b1') is not false then raise exception 'notify_push not set'; end if;
+  -- follower reads prescription but cannot write
+  set local role authenticated; set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c1';
+  select count(*) into n from mr_prescriptions; if n <> 1 then raise exception 'follower must read watched prescription'; end if;
+  update mr_prescriptions set title='x'; get diagnostics n = row_count; if n <> 0 then raise exception 'follower must not edit rx'; end if;
+  reset role;
+  -- critical medication alerts at 15 min, non-critical does not
+  update mr_dose_events set status='taken', taken_at=now() where person_id='10000000-0000-0000-0000-000000000001';
+  update mr_dose_events set status='scheduled', taken_at=null, scheduled_at=now()-interval '20 minutes', followers_alerted_at=null
+   where id=(select id from mr_dose_events where medication_id='20000000-0000-0000-0000-000000000001' order by scheduled_at limit 1);
+  update mr_dose_events set status='scheduled', taken_at=null, scheduled_at=now()-interval '20 minutes', followers_alerted_at=null
+   where id=(select id from mr_dose_events where medication_id='20000000-0000-0000-0000-000000000002' order by scheduled_at limit 1);
+  set local role service_role;
+  select count(*) into n from mr_claim_follower_alerts();
+  reset role;
+  if n <> 1 then raise exception 'only the critical med should alert at 20 min, got %', n; end if;
+end $$;
+-- 9. schema log: admin reads, others do not
+do $$ declare n int; begin
+  set local role authenticated; set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
+  select count(*) into n from mr_schema_log; if n < 3 then raise exception 'admin must see >=3 schema log rows, saw %', n; end if;
+  set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b1';
+  select count(*) into n from mr_schema_log; if n <> 0 then raise exception 'user must not see schema log'; end if;
+  reset role;
+end $$;
+rollback;
+select 'SMOKE TEST PASSED' as result;

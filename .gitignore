@@ -1,0 +1,27 @@
+# secrets and local env
+.env
+.env.*
+!.env.example
+
+# dependencies and builds
+node_modules/
+.next/
+out/
+.vercel/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# local Supabase / DB dumps
+supabase/.temp/
+*.dump
+*.sql.bak
+
+# Claude Code local settings
+.claude/settings.local.json

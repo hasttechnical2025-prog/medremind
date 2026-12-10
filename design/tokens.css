@@ -1,0 +1,14 @@
+/* Design tokens - nguồn: design/ui-prototype.html. Dùng làm CSS variables toàn app. */
+:root{
+  --bg:#F6F7F4; --card:#FFFFFF; --ink:#14201C; --mute:#4B5B55; --line:#E1E7E3;
+  --acc:#0F766E; --accbg:#D8F0EA; --onacc:#FFFFFF;
+  --warn:#8A3F06; --warnbg:#FDECD3; --due-border:#E9B26B;
+  --bad:#8E1F1F; --badbg:#F9DADA;
+  --radius-card:16px; --radius-btn:14px; --radius-chip:22px; --tap:44px;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0F1613; --card:#18211D; --ink:#EAF1EE; --mute:#A9B9B2; --line:#2A3731;
+  --acc:#4FC3B4; --accbg:#173A35; --onacc:#0F1613;
+  --warn:#F2B66B; --warnbg:#3B2A12; --bad:#F2A0A0; --badbg:#3F1B1B;
+}}
