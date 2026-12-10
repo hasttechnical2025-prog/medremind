@@ -1,0 +1,52 @@
+/* Design tokens là nguồn chân lý về màu/bo góc/font. */
+@import "../design/tokens.css";
+
+/*
+ * --scale: hệ số cỡ chữ cho chế độ "Chữ lớn" (A8). Mặc định 1; bật chữ lớn -> ~1.25.
+ * Đặt ở :root, áp dụng qua rem/calc, KHÔNG viết cứng px cho cỡ chữ/chiều cao nút (xem docs/03).
+ */
+:root {
+  --scale: 1;
+}
+html[data-large-text="true"] {
+  --scale: 1.25;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: calc(16px * var(--scale));
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  line-height: 1.4;
+  min-height: 100dvh;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
