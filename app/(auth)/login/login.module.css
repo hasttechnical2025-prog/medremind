@@ -1,0 +1,99 @@
+.login {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  padding: calc(3rem + env(safe-area-inset-top)) 1.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+}
+.logo {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 1rem;
+  background: var(--acc);
+  color: var(--onacc);
+  font-size: 1.75rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+.sub {
+  margin: 0;
+  color: var(--mute);
+  font-size: 0.9375rem;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+}
+.fld {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+.fld label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.fld input {
+  min-height: 3.25rem;
+  padding: 0 0.875rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  font-size: 1.0625rem;
+}
+.keep {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  font-size: 0.9375rem;
+}
+.keep input {
+  width: 26px;
+  height: 26px;
+  accent-color: var(--acc);
+}
+.go {
+  min-height: 3.25rem;
+  border: 0;
+  border-radius: 14px;
+  background: var(--acc);
+  color: var(--onacc);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  width: 100%;
+}
+.go[disabled] {
+  opacity: 0.45;
+}
+.err {
+  font-size: 0.875rem;
+  color: var(--bad);
+  min-height: 1.25rem;
+}
+.support {
+  font-size: 0.8125rem;
+  color: var(--mute);
+}
+.hint {
+  margin-top: 0.5rem;
+  padding: 0.875rem;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  font-size: 0.8125rem;
+  color: var(--mute);
+  line-height: 1.5;
+}
+.hint b {
+  color: var(--ink);
+}

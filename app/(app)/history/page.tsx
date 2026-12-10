@@ -1,0 +1,82 @@
+import { createClient } from "@/lib/supabase/server";
+import { getMyProfile } from "@/lib/data/profile";
+import { getViewablePeople } from "@/lib/data/people";
+import { getHistory } from "@/lib/data/doses";
+import { formatDate, formatLongDate, formatTime } from "@/lib/format";
+import { adherenceBadge, type BadgeKind } from "@/lib/doseStatus";
+import type { DoseEvent } from "@/lib/types";
+import styles from "../ui.module.css";
+
+export const dynamic = "force-dynamic";
+
+const KIND_CLASS: Record<BadgeKind, string> = {
+  ok: styles.ok,
+  late: styles.late,
+  due: styles.due,
+  bad: styles.late,
+  mute: "",
+};
+
+export default async function HistoryPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ p?: string }>;
+}) {
+  const sp = await searchParams;
+  const supabase = await createClient();
+  const profile = await getMyProfile(supabase);
+  if (!profile) return null;
+
+  const people = await getViewablePeople(supabase);
+  if (!people.length) {
+    return <p className={styles.note}>Chưa có lần uống nào.</p>;
+  }
+  const person = people.find((p) => p.id === sp.p) ?? people[0];
+  const rows = await getHistory(supabase, person.id);
+
+  if (!rows.length) {
+    return <p className={styles.note}>Chưa có lần uống nào.</p>;
+  }
+
+  // Nhóm theo ngày (giờ VN), giữ thứ tự mới nhất trước.
+  const groups: { key: string; header: string; rows: DoseEvent[] }[] = [];
+  for (const r of rows) {
+    const key = formatDate(r.scheduled_at);
+    let g = groups.find((x) => x.key === key);
+    if (!g) {
+      g = { key, header: formatLongDate(r.scheduled_at), rows: [] };
+      groups.push(g);
+    }
+    g.rows.push(r);
+  }
+
+  return (
+    <>
+      {groups.map((g) => (
+        <section key={g.key} style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+          <div className={styles.mn} style={{ padding: "0.25rem 0.125rem" }}>
+            {g.header}
+          </div>
+          {g.rows.map((r) => {
+            const badge = adherenceBadge(r.status, r.scheduled_at, r.taken_at);
+            const when = r.taken_at ? formatTime(r.taken_at) : "—";
+            return (
+              <div className={styles.hrow} key={r.id}>
+                <div className={styles.hrowT}>{when}</div>
+                <div className={styles.hrowB}>
+                  <div className={styles.mn}>{r.medication.name}</div>
+                  <div className={styles.md}>
+                    Lịch {formatTime(r.scheduled_at)}
+                  </div>
+                </div>
+                <span className={`${styles.badge} ${KIND_CLASS[badge.kind]}`}>
+                  {badge.label}
+                </span>
+              </div>
+            );
+          })}
+        </section>
+      ))}
+    </>
+  );
+}

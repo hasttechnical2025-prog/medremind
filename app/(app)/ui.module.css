@@ -1,0 +1,350 @@
+/* Lớp giao diện dùng chung cho các màn trong app. Màu/bo góc lấy từ design/tokens.css.
+   Cỡ chữ và chiều cao nút chính dùng rem để co theo "Chữ lớn" (--scale ở globals.css). */
+
+.shell {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top);
+}
+
+.header {
+  padding: 1.25rem 1.25rem 0.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+.date {
+  font-size: 0.8125rem;
+  color: var(--mute);
+}
+.ttl {
+  margin: 0;
+  font-size: 1.625rem;
+  line-height: 1.2;
+}
+.roleBadge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--mute);
+  text-align: right;
+  flex: none;
+}
+
+.who {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.25rem 1.25rem 0.75rem;
+  overflow-x: auto;
+}
+.chip {
+  min-height: 44px;
+  padding: 0 1.125rem;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.chipOn {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: var(--onacc);
+  font-weight: 600;
+}
+
+.main {
+  flex: 1;
+  padding: 0 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.nav {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  padding: 0.375rem 0.5rem calc(0.625rem + env(safe-area-inset-bottom));
+}
+.navBtn {
+  flex: 1;
+  min-height: 48px;
+  border: 0;
+  background: transparent;
+  font-size: 0.8125rem;
+  color: var(--mute);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.navOn {
+  color: var(--acc);
+  font-weight: 700;
+}
+
+/* ----- thẻ & phần tử chung ----- */
+.sum {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1rem;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+.big {
+  font-size: 2.125rem;
+  font-weight: 700;
+  color: var(--acc);
+  line-height: 1;
+}
+.sumBody {
+  flex: 1;
+}
+.sumLead {
+  font-weight: 600;
+}
+.bar {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line);
+  overflow: hidden;
+  margin-top: 0.5rem;
+}
+.barFill {
+  display: block;
+  height: 8px;
+  background: var(--acc);
+}
+
+.slot {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0.875rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+.slotDue {
+  border-color: var(--due-border);
+}
+.sh {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.st {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.sl {
+  font-size: 0.875rem;
+  color: var(--mute);
+}
+
+.badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
+  border-radius: 8px;
+  background: var(--line);
+  color: var(--mute);
+  white-space: nowrap;
+}
+.ok {
+  background: var(--accbg);
+  color: var(--acc);
+}
+.due {
+  background: var(--warnbg);
+  color: var(--warn);
+}
+.late {
+  background: var(--badbg);
+  color: var(--bad);
+}
+
+.med {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 52px;
+  padding: 0.25rem 0;
+  border-top: 1px solid var(--line);
+}
+.check {
+  width: 26px;
+  height: 26px;
+  accent-color: var(--acc);
+  flex: none;
+}
+.medBody {
+  flex: 1;
+}
+.mn {
+  font-weight: 600;
+}
+.md {
+  font-size: 0.875rem;
+  color: var(--mute);
+}
+.tk {
+  font-size: 0.8125rem;
+  color: var(--acc);
+  font-weight: 600;
+  text-align: right;
+}
+.confirmed {
+  font-size: 0.8125rem;
+  color: var(--mute);
+  text-align: right;
+}
+
+.fgWrap {
+  padding: 0 0 0.375rem 2.375rem;
+}
+.fgNote {
+  background: var(--warnbg);
+  color: var(--warn);
+  border-radius: 12px;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.875rem;
+  margin-top: 0.375rem;
+}
+
+.trow {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.trow label {
+  font-size: 0.875rem;
+  color: var(--mute);
+}
+.trow input {
+  min-height: 44px;
+  padding: 0 0.625rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 1rem;
+}
+
+.go {
+  min-height: 3.5rem;
+  border: 0;
+  border-radius: 14px;
+  background: var(--acc);
+  color: var(--onacc);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  width: 100%;
+}
+.go[disabled] {
+  opacity: 0.45;
+}
+
+.note {
+  font-size: 0.75rem;
+  color: var(--mute);
+  text-align: center;
+}
+.ro {
+  background: var(--warnbg);
+  color: var(--warn);
+  border-radius: 12px;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.875rem;
+}
+.errRow {
+  color: var(--bad);
+  font-size: 0.875rem;
+}
+
+.hrow {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.75rem 0.875rem;
+}
+.hrowT {
+  font-weight: 700;
+  min-width: 52px;
+}
+.hrowB {
+  flex: 1;
+}
+
+.sec {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 0.875rem;
+  padding: 0 0.75rem;
+}
+.secDng {
+  color: var(--bad);
+}
+
+/* màn giới thiệu lần đầu (A9) */
+.introBack {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  z-index: 20;
+}
+.introCard {
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 18px;
+  padding: 1.5rem;
+  max-width: 420px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.introCard h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.introCard p {
+  margin: 0;
+  color: var(--mute);
+  line-height: 1.5;
+}
+
+/* màn khóa tài khoản */
+.locked {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  justify-content: center;
+  padding: 1.5rem;
+}

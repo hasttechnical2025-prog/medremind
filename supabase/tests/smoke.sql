@@ -147,5 +147,13 @@ do $$ declare n int; begin
   select count(*) into n from mr_schema_log; if n <> 0 then raise exception 'user must not see schema log'; end if;
   reset role;
 end $$;
+-- 10. onboarding: tài khoản tự đánh dấu đã xem màn giới thiệu, đọc được của chính mình
+do $$ begin
+  set local role authenticated; set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b1';
+  perform mr_mark_onboarded();
+  if (select onboarded_at from mr_profiles where id='00000000-0000-0000-0000-0000000000b1') is null
+    then raise exception 'onboarded_at must be set after mr_mark_onboarded'; end if;
+  reset role;
+end $$;
 rollback;
 select 'SMOKE TEST PASSED' as result;
