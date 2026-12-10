@@ -8,6 +8,7 @@ import { formatTime } from "@/lib/format";
 import { vnTimeTodayToISO } from "@/lib/time";
 import { buoiLabel } from "@/lib/doseStatus";
 import type { DoseEvent } from "@/lib/types";
+import TimePicker from "./TimePicker";
 import styles from "./ui.module.css";
 
 type Slot = { key: string; scheduledAt: string; doses: DoseEvent[] };
@@ -295,14 +296,10 @@ export default function TodayView({
             {!dn && canConfirm ? (
               <>
                 <div className={styles.trow}>
-                  <label htmlFor={`t_${slot.key}`}>Giờ uống</label>
-                  <input
-                    type="time"
-                    id={`t_${slot.key}`}
+                  <span className={styles.trowLabel}>Giờ uống</span>
+                  <TimePicker
                     value={times[slot.key] ?? defaultTime}
-                    onChange={(e) =>
-                      setTimes((t) => ({ ...t, [slot.key]: e.target.value }))
-                    }
+                    onChange={(v) => setTimes((t) => ({ ...t, [slot.key]: v }))}
                   />
                 </div>
                 {errors[slot.key] ? (

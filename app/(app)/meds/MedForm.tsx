@@ -16,6 +16,7 @@ import { saveMed, stopMed, deleteMed, type FormState } from "./actions";
 import DangerAction from "./DangerAction";
 import Sheet from "../Sheet";
 import DatePicker from "../DatePicker";
+import TimePicker from "../TimePicker";
 import styles from "../ui.module.css";
 
 const DOW = [
@@ -405,12 +406,7 @@ export default function MedForm({
           )}
         </div>
         <div className={styles.addRow}>
-          <input
-            className={styles.inp}
-            type="time"
-            value={newTime}
-            onChange={(e) => setNewTime(e.target.value)}
-          />
+          <TimePicker value={newTime} onChange={setNewTime} />
           <button type="button" className={styles.addBtn} onClick={addTime} aria-label="Thêm giờ">
             +
           </button>
