@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { useRouter } from "next/navigation";
 import { savePrescription, type FormState } from "./actions";
 import type { Prescription } from "@/lib/types";
+import DatePicker from "../DatePicker";
 import styles from "../ui.module.css";
 
 export default function RxForm({
@@ -18,6 +19,7 @@ export default function RxForm({
   defaultIssued: string;
 }) {
   const router = useRouter();
+  const [issued, setIssued] = useState(rx?.issued_on ?? defaultIssued);
   const [state, formAction, pending] = useActionState<FormState, FormData>(
     savePrescription,
     { error: null },
@@ -39,15 +41,11 @@ export default function RxForm({
         <span className={styles.hint}>Không ghi tên bệnh.</span>
       </label>
 
-      <label className={styles.field}>
+      <div className={styles.field}>
         <span className={styles.flabel}>Ngày cấp</span>
-        <input
-          className={styles.inp}
-          type="date"
-          name="issued_on"
-          defaultValue={rx?.issued_on ?? defaultIssued}
-        />
-      </label>
+        <input type="hidden" name="issued_on" value={issued} />
+        <DatePicker value={issued} onChange={setIssued} title="Chọn ngày cấp đơn" />
+      </div>
 
       <label className={styles.field}>
         <span className={styles.flabel}>Nơi cấp / bác sĩ</span>

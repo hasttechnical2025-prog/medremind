@@ -479,6 +479,185 @@ textarea.inp {
   accent-color: var(--acc);
 }
 
+/* ===== Ô chọn mở popup + lịch (bộ thống nhất) ===== */
+.picker {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 1rem;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  text-align: left;
+}
+.pickerVal {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pickerArw {
+  color: var(--mute);
+  flex: none;
+}
+
+.sheetBack {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 40;
+}
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 41;
+  max-width: 480px;
+  margin: 0 auto;
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 18px 18px 0 0;
+  padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 85dvh;
+  overflow-y: auto;
+}
+.sheetTitle {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.opt {
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 1rem;
+  padding: 0 0.875rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+}
+.optOn {
+  border-color: var(--acc);
+  background: var(--accbg);
+  color: var(--acc);
+  font-weight: 600;
+}
+.sheetDays {
+  display: flex;
+  gap: 0.375rem;
+  margin-top: 0.25rem;
+}
+.sheetDay {
+  flex: 1;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.sheetDayOn {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: var(--onacc);
+}
+.addRow {
+  display: flex;
+  gap: 0.5rem;
+}
+.addRow .inp {
+  flex: 1;
+}
+.addBtn {
+  flex: none;
+  width: 52px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--acc);
+  font-size: 1.5rem;
+}
+.doneBtn {
+  min-height: 50px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--acc);
+  color: var(--onacc);
+  font-size: 1rem;
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+.extraRow {
+  margin-top: 0.25rem;
+}
+
+.calHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.calNav {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 1.25rem;
+}
+.calTitle {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.calGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.calDow {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--mute);
+  font-weight: 600;
+  padding: 2px 0;
+}
+.calDay {
+  text-align: center;
+  padding: 0.625rem 0;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid transparent;
+  color: var(--ink);
+  font-size: 0.9375rem;
+}
+.calDayOn {
+  background: var(--acc);
+  color: var(--onacc);
+  font-weight: 700;
+}
+.calDay[disabled] {
+  color: var(--mute);
+  opacity: 0.4;
+}
+.calBlank {
+  visibility: hidden;
+}
+
 .block {
   width: 100%;
   display: flex;

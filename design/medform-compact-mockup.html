@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Bản phác: form thêm thuốc gọn (popup + lịch + nâng cao)</title>
+<style>
+  :root {
+    --acc: #0F6E56; --acc-bg: #E1F5EE; --acc-ink: #085041;
+    --ink: #1a1a1a; --mute: #6b7280; --line: #e5e7eb; --card: #fff; --bg: #f5f5f4;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--ink); line-height: 1.5; padding: 16px; }
+  .wrap { max-width: 460px; margin: 0 auto; }
+  .banner { font-size: 13px; color: var(--mute); margin: 0 0 16px; }
+  .banner b { color: var(--ink); }
+  h1 { font-size: 19px; margin: 0 0 2px; }
+  .sub { color: var(--mute); font-size: 14px; margin: 0 0 18px; }
+  .sub b { color: var(--ink); }
+
+  .flabel { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+  .inp, textarea.inp {
+    width: 100%; min-height: 48px; padding: 10px 12px; border-radius: 12px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink); font-size: 16px;
+    font-family: inherit; -webkit-appearance: none; appearance: none;
+  }
+  textarea.inp { min-height: 64px; resize: vertical; }
+  select.inp {
+    padding: 0 32px 0 12px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>");
+    background-repeat: no-repeat; background-position: right 10px center;
+  }
+  .picker { width: 100%; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line);
+    background: #fff; color: var(--ink); font-size: 16px; text-align: left; display: flex; align-items: center;
+    justify-content: space-between; gap: 8px; font-family: inherit; }
+  .picker .val { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .picker .arw { color: var(--mute); flex: none; }
+
+  .field { margin-bottom: 14px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+
+  .preview { background: var(--acc-bg); color: var(--acc-ink); border-radius: 12px; padding: 12px 14px;
+    font-size: 15px; margin-bottom: 14px; }
+
+  details.adv { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; background:#fff; }
+  details.adv > summary { font-weight: 600; cursor: pointer; list-style: none; }
+  details.adv > summary::-webkit-details-marker { display: none; }
+  details.adv .advbody { margin-top: 14px; display: flex; flex-direction: column; gap: 14px; }
+  .toggle { display: flex; gap: 10px; align-items: flex-start; }
+  .toggle input { width: 24px; height: 24px; flex: none; margin-top: 2px; accent-color: var(--acc); }
+  .toggle .tdesc { font-size: 13px; color: var(--mute); }
+
+  .save { width: 100%; min-height: 56px; border: 0; border-radius: 14px; background: var(--acc); color: #fff;
+    font-size: 17px; font-weight: 600; margin-bottom: 10px; }
+  .cancel { width: 100%; min-height: 48px; border: 1px solid var(--line); border-radius: 14px; background:#fff;
+    font-size: 15px; }
+
+  /* ---- popup trượt ---- */
+  .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: none; z-index: 50; }
+  .backdrop.on { display: block; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 18px 18px 0 0;
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); z-index: 51; display: none;
+    max-width: 460px; margin: 0 auto; }
+  .sheet.on { display: block; }
+  .sheetTitle { font-size: 17px; font-weight: 700; margin: 0 0 12px; }
+  .optList { display: flex; flex-direction: column; gap: 8px; }
+  .opt { min-height: 48px; border: 1px solid var(--line); border-radius: 12px; background: #fff; text-align: left;
+    padding: 0 14px; font-size: 16px; display: flex; align-items: center; justify-content: space-between; }
+  .opt.on { border-color: var(--acc); background: var(--acc-bg); color: var(--acc-ink); font-weight: 600; }
+  .opt .tick { color: var(--acc); display: none; }
+  .opt.on .tick { display: inline; }
+
+  .days { display: flex; gap: 6px; margin-top: 12px; }
+  .day { flex: 1; text-align: center; border: 1px solid var(--line); border-radius: 10px; padding: 10px 0;
+    font-size: 14px; font-weight: 600; background: #fff; }
+  .day.on { background: var(--acc); color: #fff; border-color: var(--acc); }
+
+  .timeList { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .tchip { display: inline-flex; align-items: center; gap: 6px; background: var(--acc); color: #fff;
+    border-radius: 12px; padding: 8px 12px; font-size: 15px; font-weight: 600; }
+  .tchip b { cursor: pointer; font-weight: 700; }
+  .addRow { display: flex; gap: 8px; }
+  .addRow input { flex: 1; }
+  .addBtn { flex: none; width: 52px; border: 1px solid var(--line); border-radius: 12px; background:#fff;
+    font-size: 24px; color: var(--acc); }
+  .extraRow { margin-top: 12px; }
+  .hidden { display: none; }
+  .doneBtn { width: 100%; min-height: 50px; border: 0; border-radius: 12px; background: var(--acc); color:#fff;
+    font-size: 16px; font-weight: 600; margin-top: 14px; }
+
+  /* ---- lịch ---- */
+  .calHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .calNav { width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 10px; background: #fff;
+    font-size: 20px; color: var(--ink); }
+  .calTitle { font-size: 16px; font-weight: 700; }
+  .calGrid { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; }
+  .calDow { text-align: center; font-size: 12px; color: var(--mute); font-weight: 600; padding: 2px 0; }
+  .calDay { text-align: center; padding: 11px 0; border-radius: 10px; font-size: 15px; background: #fff;
+    border: 1px solid transparent; }
+  .calDay.sel { background: var(--acc); color: #fff; font-weight: 700; }
+  .calDay.today { border-color: var(--acc); color: var(--acc); font-weight: 700; }
+  .calDay.blank { visibility: hidden; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="banner"><b>Bản phác — đủ popup + lịch + nâng cao</b>. Bấm Giờ nhắc / Lặp lại / Bắt đầu / Thời gian dùng để mở bảng chọn. Ô Bắt đầu mở lịch, luôn DD/MM/YYYY.</p>
+
+  <h1>Thêm thuốc</h1>
+  <p class="sub">Thêm thuốc cho <b>Minh Anh</b></p>
+
+  <div class="field">
+    <label class="flabel">Tên thuốc</label>
+    <input class="inp" placeholder="vd: Amlodipine 5mg" />
+  </div>
+
+  <div class="grid">
+    <div>
+      <label class="flabel">Liều mỗi lần</label>
+      <input class="inp" value="1 viên" />
+    </div>
+    <div>
+      <label class="flabel">Cách dùng</label>
+      <select class="inp">
+        <option>Không ghi</option><option>Trước ăn</option><option>Sau ăn</option>
+        <option>Cùng bữa</option><option>Lúc đói</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <label class="flabel">Giờ nhắc</label>
+      <button type="button" class="picker" onclick="openSheet('time')">
+        <span class="val" id="sumTime">08:00</span><span class="arw">›</span>
+      </button>
+    </div>
+    <div>
+      <label class="flabel">Lặp lại</label>
+      <button type="button" class="picker" onclick="openSheet('rep')">
+        <span class="val" id="sumRep">Mỗi ngày</span><span class="arw">›</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <label class="flabel">Bắt đầu</label>
+      <button type="button" class="picker" onclick="openCal('start')">
+        <span class="val" id="sumStart">10/12/2026</span><span class="arw">›</span>
+      </button>
+    </div>
+    <div>
+      <label class="flabel">Thời gian dùng</label>
+      <button type="button" class="picker" onclick="openSheet('dur')">
+        <span class="val" id="sumDur">Dùng lâu dài</span><span class="arw">›</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="preview" id="preview"></div>
+
+  <details class="adv" open>
+    <summary>▾ Thông tin an toàn &amp; nâng cao</summary>
+    <div class="advbody">
+      <label class="toggle">
+        <input type="checkbox" />
+        <span>
+          <b>Thuốc quan trọng</b><br />
+          <span class="tdesc">Quên liều này có thể nguy hiểm. Người theo dõi được báo sớm hơn.</span>
+        </span>
+      </label>
+
+      <div class="grid" style="margin-bottom:0">
+        <div>
+          <label class="flabel">Trừ kho mỗi lần</label>
+          <input class="inp" inputmode="decimal" value="1" />
+        </div>
+        <div>
+          <label class="flabel">Số viên còn lại</label>
+          <input class="inp" inputmode="decimal" placeholder="(không bắt buộc)" />
+        </div>
+      </div>
+
+      <div>
+        <label class="flabel">Thuộc đơn nào</label>
+        <select class="inp">
+          <option>Không thuộc đơn</option>
+          <option>Đơn tim mạch (10/2026)</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="flabel">Mô tả viên thuốc</label>
+        <input class="inp" placeholder="viên tròn trắng, vỉ xanh" />
+      </div>
+
+      <div>
+        <label class="flabel">Nếu quên liều</label>
+        <textarea class="inp" placeholder="Chép theo lời dặn của bác sĩ hoặc dược sĩ"></textarea>
+      </div>
+
+      <div>
+        <label class="flabel">Ghi chú</label>
+        <textarea class="inp" placeholder="Không ghi tên bệnh"></textarea>
+      </div>
+    </div>
+  </details>
+
+  <button class="save">Lưu và bật nhắc</button>
+  <button class="cancel">Hủy</button>
+</div>
+
+<!-- backdrop + sheets -->
+<div class="backdrop" id="backdrop" onclick="closeSheets()"></div>
+
+<div class="sheet" id="sheet-time">
+  <p class="sheetTitle">Giờ nhắc</p>
+  <div class="timeList" id="timeList"></div>
+  <div class="addRow">
+    <input class="inp" type="time" id="newTime" value="08:00" />
+    <button type="button" class="addBtn" onclick="addTime()">+</button>
+  </div>
+  <button type="button" class="doneBtn" onclick="closeSheets()">Xong</button>
+</div>
+
+<div class="sheet" id="sheet-rep">
+  <p class="sheetTitle">Lặp lại</p>
+  <div class="optList">
+    <button type="button" class="opt" data-rep="all" onclick="setRep('all')"><span>Mỗi ngày</span><span class="tick">✓</span></button>
+    <button type="button" class="opt" data-rep="custom" onclick="setRep('custom')"><span>Ngày cụ thể trong tuần</span><span class="tick">✓</span></button>
+  </div>
+  <div class="days hidden" id="daysPick"></div>
+  <button type="button" class="doneBtn" onclick="closeSheets()">Xong</button>
+</div>
+
+<div class="sheet" id="sheet-dur">
+  <p class="sheetTitle">Thời gian dùng</p>
+  <div class="optList" id="durList"></div>
+  <input class="inp extraRow hidden" type="number" id="durN" placeholder="Số ngày" oninput="render()" />
+  <button type="button" class="doneBtn" onclick="closeSheets()">Xong</button>
+</div>
+
+<div class="sheet" id="sheet-cal">
+  <p class="sheetTitle" id="calLabel">Chọn ngày</p>
+  <div class="calHead">
+    <button type="button" class="calNav" onclick="calMove(-1)">‹</button>
+    <span class="calTitle" id="calTitle"></span>
+    <button type="button" class="calNav" onclick="calMove(1)">›</button>
+  </div>
+  <div class="calGrid" id="calDow"></div>
+  <div class="calGrid" id="calGrid" style="margin-top:4px"></div>
+</div>
+
+<script>
+  const DOW = [[1,"T2"],[2,"T3"],[3,"T4"],[4,"T5"],[5,"T6"],[6,"T7"],[7,"CN"]];
+  const DURS = [["long","Dùng lâu dài"],["3","3 ngày"],["5","5 ngày"],["7","7 ngày"],
+    ["10","10 ngày"],["14","14 ngày"],["custom","Số ngày khác"],["until","Đến ngày cụ thể"]];
+  const TODAY = "2026-12-10";
+  const state = { times:["08:00"], repMode:"all", days:[1,2,3,4,5,6,7],
+    durMode:"long", durN:"", durEnd:"", start:"2026-12-10" };
+
+  const pad = n => String(n).padStart(2,"0");
+  const fmt = iso => { const [y,m,d]=iso.split("-"); return `${d}/${m}/${y}`; };
+
+  function openSheet(id){
+    showSheet(id);
+    if(id==="dur") buildDurList();
+    if(id==="rep") buildRep();
+    if(id==="time") buildTimeList();
+  }
+  function showSheet(id){
+    document.getElementById("backdrop").classList.add("on");
+    document.querySelectorAll(".sheet").forEach(s=>s.classList.remove("on"));
+    document.getElementById("sheet-"+id).classList.add("on");
+  }
+  function closeSheets(){
+    document.getElementById("backdrop").classList.remove("on");
+    document.querySelectorAll(".sheet").forEach(s=>s.classList.remove("on"));
+  }
+
+  /* Giờ nhắc */
+  function buildTimeList(){
+    const el=document.getElementById("timeList");
+    el.innerHTML = state.times.length
+      ? state.times.map(t=>`<span class="tchip">${t} <b onclick="removeTime('${t}')">×</b></span>`).join("")
+      : `<span style="color:var(--mute);font-size:14px">Chưa có giờ nào.</span>`;
+  }
+  function addTime(){ const v=document.getElementById("newTime").value;
+    if(v && !state.times.includes(v)){ state.times.push(v); state.times.sort(); buildTimeList(); render(); } }
+  function removeTime(t){ state.times=state.times.filter(x=>x!==t); buildTimeList(); render(); }
+
+  /* Lặp lại */
+  function buildRep(){
+    document.querySelectorAll("#sheet-rep .opt").forEach(o=>o.classList.toggle("on", o.dataset.rep===state.repMode));
+    const dp=document.getElementById("daysPick");
+    dp.classList.toggle("hidden", state.repMode!=="custom");
+    dp.innerHTML = DOW.map(([d,l])=>`<button type="button" class="day ${state.days.includes(d)?'on':''}" onclick="toggleDay(${d})">${l}</button>`).join("");
+  }
+  function setRep(m){ state.repMode=m; if(m==="all") state.days=[1,2,3,4,5,6,7]; buildRep(); render(); }
+  function toggleDay(d){ state.days = state.days.includes(d)?state.days.filter(x=>x!==d):[...state.days,d].sort((a,b)=>a-b); buildRep(); render(); }
+
+  /* Thời gian dùng */
+  function buildDurList(){
+    document.getElementById("durList").innerHTML = DURS.map(([k,l])=>
+      `<button type="button" class="opt ${state.durMode===k?'on':''}" onclick="setDur('${k}')"><span>${l}</span><span class="tick">✓</span></button>`).join("");
+    document.getElementById("durN").classList.toggle("hidden", state.durMode!=="custom");
+  }
+  function setDur(k){
+    if(k==="until"){ openCal("until"); return; }       // "Đến ngày" -> mở lịch
+    state.durMode=k; state.durN=document.getElementById("durN").value; buildDurList(); render();
+  }
+
+  /* Lịch (tự vẽ, luôn DD/MM/YYYY) */
+  let calTarget="start", calY=2026, calM=11; // M: 0-based
+  function openCal(target){
+    calTarget=target;
+    const cur = target==="start" ? state.start : (state.durEnd || TODAY);
+    const [y,m]=cur.split("-").map(Number); calY=y; calM=m-1;
+    document.getElementById("calLabel").textContent = target==="start" ? "Chọn ngày bắt đầu" : "Chọn ngày kết thúc";
+    document.getElementById("calDow").innerHTML = DOW.map(([,l])=>`<div class="calDow">${l}</div>`).join("");
+    renderCal(); showSheet("cal");
+  }
+  function calMove(step){ calM+=step; if(calM<0){calM=11;calY--;} if(calM>11){calM=0;calY++;} renderCal(); }
+  function renderCal(){
+    document.getElementById("calTitle").textContent = `Tháng ${calM+1}/${calY}`;
+    const offset=(new Date(calY,calM,1).getDay()+6)%7;   // 0=T2
+    const dim=new Date(calY,calM+1,0).getDate();
+    const sel = calTarget==="start" ? state.start : state.durEnd;
+    let cells="";
+    for(let i=0;i<offset;i++) cells+=`<div class="calDay blank">0</div>`;
+    for(let d=1;d<=dim;d++){
+      const iso=`${calY}-${pad(calM+1)}-${pad(d)}`;
+      const cls=["calDay"]; if(iso===sel)cls.push("sel"); if(iso===TODAY)cls.push("today");
+      cells+=`<button type="button" class="${cls.join(' ')}" onclick="pickDay('${iso}')">${d}</button>`;
+    }
+    document.getElementById("calGrid").innerHTML=cells;
+  }
+  function pickDay(iso){
+    if(calTarget==="start") state.start=iso;
+    else { state.durEnd=iso; state.durMode="until"; }
+    closeSheets(); render();
+  }
+
+  /* tóm tắt + preview */
+  function repSummary(){ if(state.repMode==="all")return"Mỗi ngày"; if(!state.days.length)return"Chưa chọn ngày";
+    return state.days.map(d=>DOW.find(x=>x[0]===d)[1]).join(", "); }
+  function durSummary(){
+    const n=document.getElementById("durN")?.value||state.durN;
+    if(state.durMode==="long")return"Dùng lâu dài";
+    if(state.durMode==="custom")return n?n+" ngày":"Số ngày…";
+    if(state.durMode==="until")return state.durEnd?"Đến "+fmt(state.durEnd):"Chọn ngày…";
+    return state.durMode+" ngày";
+  }
+  function render(){
+    const nt=state.times.length;
+    document.getElementById("sumTime").textContent = nt===0?"Chưa có giờ": nt<=2?state.times.join(", "): nt+" giờ/ngày";
+    document.getElementById("sumRep").textContent = repSummary();
+    document.getElementById("sumDur").textContent = durSummary();
+    document.getElementById("sumStart").textContent = fmt(state.start);
+
+    const daysPhrase = state.repMode==="all"?"":" các ngày "+repSummary();
+    let durPhrase="dùng lâu dài";
+    const nd = state.durMode==="custom"?Number(document.getElementById("durN")?.value||state.durN)
+      :(["3","5","7","10","14"].includes(state.durMode)?Number(state.durMode):null);
+    if(nd){ const end=new Date(Date.parse(state.start+"T12:00:00Z")+(nd-1)*86400000).toISOString().slice(0,10);
+      durPhrase=`dùng ${nd} ngày (đến ${fmt(end)})`; }
+    if(state.durMode==="until") durPhrase = state.durEnd?"đến "+fmt(state.durEnd):"đến ngày bạn chọn";
+    document.getElementById("preview").textContent =
+      nt?`Uống ${nt} lần mỗi ngày${daysPhrase}, ${durPhrase}, bắt đầu ${fmt(state.start)}.`:"Thêm ít nhất một giờ nhắc.";
+  }
+  render();
+</script>
+</body>
+</html>
