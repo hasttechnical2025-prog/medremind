@@ -24,7 +24,14 @@ export default async function NewMedPage({
   if (!personId) return <p className={styles.note}>Chưa có người dùng thuốc.</p>;
 
   const prescriptions = await getPrescriptionsForPerson(supabase, personId);
+  const personName = people.find((x) => x.id === personId)?.display_name;
   return (
-    <MedForm personId={personId} med={null} prescriptions={prescriptions} defaultRxId={rx} />
+    <MedForm
+      personId={personId}
+      personName={personName}
+      med={null}
+      prescriptions={prescriptions}
+      defaultRxId={rx}
+    />
   );
 }

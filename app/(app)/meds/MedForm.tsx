@@ -12,7 +12,8 @@ import {
 } from "@/lib/schedule";
 import { vnToday } from "@/lib/time";
 import type { Medication, Prescription } from "@/lib/types";
-import { saveMed, stopMed, type FormState } from "./actions";
+import { saveMed, stopMed, deleteMed, type FormState } from "./actions";
+import DangerAction from "./DangerAction";
 import styles from "../ui.module.css";
 
 const DOW = [
@@ -55,14 +56,18 @@ function toDuration(key: DurKey, n: string, end: string): Duration {
 
 export default function MedForm({
   personId,
+  personName,
   med,
   prescriptions,
   defaultRxId,
+  canHardDelete,
 }: {
   personId: string;
+  personName?: string;
   med: Medication | null;
   prescriptions: Prescription[];
   defaultRxId?: string;
+  canHardDelete?: boolean;
 }) {
   const router = useRouter();
   const [state, formAction, pending] = useActionState<FormState, FormData>(saveMed, {
@@ -113,6 +118,11 @@ export default function MedForm({
 
   return (
     <>
+    {personName ? (
+      <p className={styles.forPerson}>
+        {med ? "Sửa thuốc cho" : "Thêm thuốc cho"} <strong>{personName}</strong>
+      </p>
+    ) : null}
     <form action={formAction} className={styles.form}>
       {med ? <input type="hidden" name="id" value={med.id} /> : null}
       <input type="hidden" name="person_id" value={personId} />
@@ -424,6 +434,16 @@ export default function MedForm({
           Ngừng thuốc này
         </button>
       </form>
+    ) : null}
+
+    {med && canHardDelete ? (
+      <DangerAction
+        action={deleteMed}
+        fields={{ id: med.id, person_id: personId }}
+        trigger="Xóa hẳn thuốc này"
+        message="Thuốc này chưa có lần uống nào. Xóa hẳn sẽ gỡ bỏ thuốc và lịch nhắc khỏi hệ thống. Không thể hoàn tác. Nếu muốn giữ lịch sử, hãy chọn “Ngừng thuốc”."
+        confirmLabel="Xóa hẳn"
+      />
     ) : null}
     </>
   );

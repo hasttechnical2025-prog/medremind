@@ -54,8 +54,7 @@ export default function AppShell({
         ? "Thuốc"
         : (TITLE[pathname] ?? "");
   const showChips =
-    people.length > 1 &&
-    (pathname === "/" || pathname === "/history" || pathname === "/meds");
+    people.length > 1 && (pathname === "/" || pathname === "/history");
   const pq = selected ? `?p=${selected}` : "";
 
   return (
@@ -92,7 +91,7 @@ export default function AppShell({
 
       <nav className={styles.nav}>
         {tabsFor(profile.role).map((t) => {
-          const on = pathname === t.href;
+          const on = t.href === "/" ? pathname === "/" : pathname.startsWith(t.href);
           const href = t.href === "/account" ? t.href : `${t.href}${pq}`;
           return (
             <Link

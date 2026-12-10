@@ -7,6 +7,8 @@ import { formatDate } from "@/lib/format";
 import { timeToHHmm } from "@/lib/schedule";
 import { vnToday } from "@/lib/time";
 import RxForm from "../../RxForm";
+import DangerAction from "../../DangerAction";
+import { deletePrescription } from "../../actions";
 import styles from "../../../ui.module.css";
 
 export const dynamic = "force-dynamic";
@@ -73,6 +75,21 @@ export default async function EditRxPage({
         >
           + Thêm thuốc vào đơn
         </Link>
+      </div>
+
+      <div className={styles.adminWrap}>
+        <div className={styles.sectionTitle}>Xóa đơn thuốc</div>
+        <p className={styles.hint}>
+          Xóa đơn này. {meds.length > 0 ? "Thuốc trong đơn không bị mất" : "Đơn đang trống"} — chúng
+          chuyển sang nhóm “Không thuộc đơn”.
+        </p>
+        <DangerAction
+          action={deletePrescription}
+          fields={{ id: rx.id, person_id: rx.person_id }}
+          trigger="Xóa đơn thuốc"
+          message={`Xóa đơn “${rx.title}”? Thuốc trong đơn sẽ được giữ lại và chuyển sang “Không thuộc đơn”.`}
+          confirmLabel="Xóa đơn"
+        />
       </div>
     </>
   );

@@ -76,6 +76,8 @@ export default function AdminAccounts({
   const [viewerPick, setViewerPick] = useState<string[]>([]);
   const [addPersonFor, setAddPersonFor] = useState<string | null>(null);
   const [addPersonName, setAddPersonName] = useState("");
+  const [deleteFor, setDeleteFor] = useState<string | null>(null);
+  const [deleteTyped, setDeleteTyped] = useState("");
 
   function togglePick(list: string[], setList: (v: string[]) => void, id: string) {
     setList(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
@@ -145,6 +147,15 @@ export default function AdminAccounts({
     });
   }
 
+  async function deleteAccount(a: AccountRow) {
+    await run(async () => {
+      await postJSON(`/api/admin/accounts/${a.id}`, {}, "DELETE");
+      setDeleteFor(null);
+      setDeleteTyped("");
+      router.refresh();
+    });
+  }
+
   const unowned = people.filter((p) => p.owner_profile_id === null);
 
   return (
@@ -207,6 +218,19 @@ export default function AdminAccounts({
                 + Thêm người dùng thuốc
               </button>
             ) : null}
+            {a.id === callerId ? null : (
+              <button
+                type="button"
+                className={`${styles.sec} ${styles.secDng}`}
+                disabled={busy}
+                onClick={() => {
+                  setDeleteFor(deleteFor === a.id ? null : a.id);
+                  setDeleteTyped("");
+                }}
+              >
+                Xóa
+              </button>
+            )}
           </div>
 
           {viewersFor === a.id ? (
@@ -241,6 +265,45 @@ export default function AdminAccounts({
               <button type="button" className={styles.go} disabled={busy} onClick={() => addPerson(a)}>
                 Thêm
               </button>
+            </div>
+          ) : null}
+
+          {deleteFor === a.id ? (
+            <div className={styles.dngBox}>
+              <div className={styles.dngMsg}>
+                Xóa hẳn tài khoản “{a.username}”? Tài khoản sẽ không đăng nhập được nữa.
+                {a.owns.length
+                  ? " Người họ đang quản sẽ thành “chưa có chủ” (không bị xóa)."
+                  : ""}{" "}
+                Không thể hoàn tác. Gõ đúng tên đăng nhập để xác nhận.
+              </div>
+              <input
+                className={styles.inp}
+                placeholder={`Gõ đúng: ${a.username}`}
+                value={deleteTyped}
+                onChange={(e) => setDeleteTyped(e.target.value)}
+                autoCapitalize="none"
+              />
+              <div className={styles.dngRow}>
+                <button
+                  type="button"
+                  className={styles.dngGo}
+                  disabled={busy || deleteTyped.trim() !== a.username}
+                  onClick={() => deleteAccount(a)}
+                >
+                  {busy ? "Đang xóa…" : "Xóa hẳn tài khoản"}
+                </button>
+                <button
+                  type="button"
+                  className={styles.sec}
+                  onClick={() => {
+                    setDeleteFor(null);
+                    setDeleteTyped("");
+                  }}
+                >
+                  Hủy
+                </button>
+              </div>
             </div>
           ) : null}
         </div>

@@ -8,6 +8,9 @@ import { formatDate, formatNumber } from "@/lib/format";
 import { timeToHHmm } from "@/lib/schedule";
 import { vnToday } from "@/lib/time";
 import type { Medication } from "@/lib/types";
+import PersonSelect from "./PersonSelect";
+import DangerAction from "./DangerAction";
+import { deletePerson } from "./actions";
 import styles from "../ui.module.css";
 
 export const dynamic = "force-dynamic";
@@ -94,8 +97,11 @@ export default async function MedsPage({
       loose.push(m);
     }
   }
+  const person = people.find((x) => x.id === personId);
   return (
     <>
+      <PersonSelect people={people} selected={personId} />
+
       <div className={styles.listHead}>
         <Link href={`/meds/new?p=${personId}`} className={styles.go}>
           + Thêm thuốc
@@ -139,6 +145,24 @@ export default async function MedsPage({
       ) : null}
 
       <p className={styles.note}>Chỉ quản trị viên được thêm, sửa, ngừng thuốc.</p>
+
+      {person ? (
+        <div className={styles.adminWrap}>
+          <div className={styles.sectionTitle}>Xóa người uống thuốc</div>
+          <p className={styles.hint}>
+            Xóa “{person.display_name}” sẽ xóa luôn toàn bộ thuốc và lịch sử uống của người này.
+            Không khôi phục được. Thường chỉ dùng để dọn dữ liệu thử.
+          </p>
+          <DangerAction
+            action={deletePerson}
+            fields={{ id: person.id }}
+            trigger={`Xóa người “${person.display_name}”`}
+            message={`Xóa hẳn “${person.display_name}” cùng mọi thuốc và lịch sử uống? Không thể hoàn tác. Gõ đúng tên bên dưới để xác nhận.`}
+            confirmLabel="Xóa hẳn người này"
+            requireType={person.display_name}
+          />
+        </div>
+      ) : null}
     </>
   );
 }

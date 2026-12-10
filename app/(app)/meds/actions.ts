@@ -111,6 +111,51 @@ export async function stopMed(fd: FormData): Promise<void> {
   redirect(`/meds?p=${personId}`);
 }
 
+/** Xóa HẲN thuốc — chỉ khi chưa có liều ĐÃ UỐNG. Nếu đã có lịch sử uống, chuyển sang Ngừng
+ *  (an toàn lâm sàng: không bao giờ xóa lịch sử uống). UI chỉ hiện nút này khi an toàn. */
+export async function deleteMed(fd: FormData): Promise<void> {
+  const { admin } = await assertAdmin();
+  const id = String(fd.get("id") ?? "").trim();
+  const personId = String(fd.get("person_id") ?? "").trim();
+  if (id) {
+    const { count } = await admin
+      .from("mr_dose_events")
+      .select("id", { count: "exact", head: true })
+      .eq("medication_id", id)
+      .eq("status", "taken");
+    if (count && count > 0) {
+      await admin.from("mr_medications").update({ active: false }).eq("id", id);
+    } else {
+      // CASCADE tự xóa lịch + các liều chưa uống của thuốc này.
+      await admin.from("mr_medications").delete().eq("id", id);
+    }
+    await regenerate(admin);
+  }
+  redirect(personId ? `/meds?p=${personId}` : "/meds");
+}
+
+/** Xóa đơn thuốc. Thuốc trong đơn KHÔNG mất — FK đặt prescription_id = NULL (chuyển "Không thuộc đơn"). */
+export async function deletePrescription(fd: FormData): Promise<void> {
+  const { admin } = await assertAdmin();
+  const id = String(fd.get("id") ?? "").trim();
+  const personId = String(fd.get("person_id") ?? "").trim();
+  if (id) {
+    await admin.from("mr_prescriptions").delete().eq("id", id);
+  }
+  redirect(personId ? `/meds?p=${personId}` : "/meds");
+}
+
+/** Xóa HẲN người uống thuốc + TOÀN BỘ thuốc, lịch, lịch sử uống (CASCADE). Rất nặng:
+ *  UI bắt gõ đúng tên để xác nhận. */
+export async function deletePerson(fd: FormData): Promise<void> {
+  const { admin } = await assertAdmin();
+  const id = String(fd.get("id") ?? "").trim();
+  if (id) {
+    await admin.from("mr_people").delete().eq("id", id);
+  }
+  redirect("/meds");
+}
+
 /** Tạo/sửa đơn thuốc (metadata + nhóm). */
 export async function savePrescription(_prev: FormState, fd: FormData): Promise<FormState> {
   const { admin } = await assertAdmin();

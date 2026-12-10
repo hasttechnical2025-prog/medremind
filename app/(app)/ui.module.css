@@ -87,10 +87,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  border-radius: 12px;
+  margin: 0 0.125rem;
 }
 .navOn {
   color: var(--acc);
   font-weight: 700;
+  background: var(--accbg);
+  box-shadow: inset 0 3px 0 var(--acc);
 }
 
 /* ----- thẻ & phần tử chung ----- */
@@ -253,6 +257,10 @@
   font-size: 1.0625rem;
   font-weight: 600;
   width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
 }
 .go[disabled] {
   opacity: 0.45;
@@ -627,6 +635,142 @@ textarea.inp {
   justify-content: space-between;
   gap: 0.75rem;
   font-size: 0.9375rem;
+}
+
+/* ===== Pha 2 (bổ sung): khung chờ, chọn người, nút xóa ===== */
+
+/* khung chờ (skeleton) khi chuyển tab */
+.skWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding: 0.5rem 0;
+}
+.skCard {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+.skLine {
+  height: 0.9rem;
+  border-radius: 6px;
+  background: var(--line);
+  animation: skPulse 1.2s ease-in-out infinite;
+}
+.skW40 {
+  width: 40%;
+}
+.skW60 {
+  width: 60%;
+}
+.skW80 {
+  width: 80%;
+}
+@keyframes skPulse {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skLine {
+    animation: none;
+  }
+}
+
+/* chọn người uống thuốc ở đầu tab Thuốc */
+.personBar {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.625rem 0.875rem;
+}
+.personBarLabel {
+  font-size: 0.8125rem;
+  color: var(--mute);
+  flex: none;
+}
+.personSelect {
+  flex: 1;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 0 0.625rem;
+  font-family: inherit;
+}
+.personName {
+  flex: 1;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* tên người ở đầu form thêm/sửa thuốc */
+.forPerson {
+  font-size: 0.875rem;
+  color: var(--mute);
+}
+.forPerson strong {
+  color: var(--ink);
+}
+
+/* nút xóa nguy hiểm + ô xác nhận */
+.dngBtn {
+  min-height: 44px;
+  border: 1px solid var(--bad);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--bad);
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0 0.75rem;
+  cursor: pointer;
+}
+.dngGo {
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bad);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  padding: 0 1rem;
+  cursor: pointer;
+}
+.dngGo[disabled] {
+  opacity: 0.4;
+}
+.dngBox {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  border: 1px solid var(--bad);
+  border-radius: 12px;
+  padding: 0.75rem;
+  background: var(--badbg);
+}
+.dngMsg {
+  font-size: 0.875rem;
+  color: var(--ink);
+  line-height: 1.5;
+}
+.dngRow {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
 }
 
 /* màn khóa tài khoản */

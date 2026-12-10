@@ -84,3 +84,26 @@ export async function PATCH(
 
   return NextResponse.json({ error: "Hành động không hợp lệ." }, { status: 400 });
 }
+
+// DELETE: xóa hẳn một tài khoản đăng nhập. mr_profiles cascade theo auth.users;
+// người do tài khoản này quản (owner_profile_id) trở thành "chưa có chủ" (SET NULL), không bị xóa.
+export async function DELETE(
+  _req: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const guard = await requireAdmin();
+  if (!guard.ok) return guard.res;
+  const { admin, callerId } = guard.ctx;
+  const { id } = await params;
+
+  if (id === callerId) {
+    return NextResponse.json(
+      { error: "Không thể xóa tài khoản của chính mình." },
+      { status: 400 },
+    );
+  }
+
+  const { error } = await admin.auth.admin.deleteUser(id);
+  if (error) return NextResponse.json({ error: "Xóa tài khoản thất bại." }, { status: 500 });
+  return NextResponse.json({ ok: true });
+}
