@@ -2,14 +2,20 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getMyProfile } from "@/lib/data/profile";
-import { getViewablePeople } from "@/lib/data/people";
+import {
+  getViewablePeople,
+  getPeopleOverview,
+  getPersonCare,
+  getCareCandidates,
+} from "@/lib/data/people";
 import { getMedsForPerson, getPrescriptionsForPerson } from "@/lib/data/meds";
-import { formatDate, formatNumber } from "@/lib/format";
+import { formatNumber } from "@/lib/format";
 import { timeToHHmm } from "@/lib/schedule";
 import { vnToday } from "@/lib/time";
-import type { Medication } from "@/lib/types";
-import PersonSelect from "./PersonSelect";
+import type { Medication, PersonOverview } from "@/lib/types";
 import DangerAction from "./DangerAction";
+import CareSection from "./CareSection";
+import AddPerson from "./AddPerson";
 import { deletePerson } from "./actions";
 import styles from "../ui.module.css";
 
@@ -61,29 +67,64 @@ function MedCard({ med }: { med: Medication }) {
   );
 }
 
-export default async function MedsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ p?: string }>;
-}) {
-  const supabase = await createClient();
-  const profile = await getMyProfile();
-  if (!profile) return null;
-  if (profile.role !== "admin") redirect("/");
-
-  const people = await getViewablePeople();
-  const { p } = await searchParams;
-  const personId = p && people.some((x) => x.id === p) ? p : people[0]?.id;
-
-  if (!personId) {
-    return (
-      <p className={styles.note}>Chưa có người dùng thuốc. Tạo tài khoản ở tab Tài khoản.</p>
+function careText(p: PersonOverview): string {
+  const parts: string[] = [`${formatNumber(p.med_count)} thuốc`];
+  if (p.owner) {
+    parts.push(
+      p.owner.display_name === p.display_name
+        ? "tự đăng nhập"
+        : `${p.owner.display_name} xác nhận`,
     );
+  } else {
+    parts.push("chưa có tài khoản");
   }
+  if (p.follower_count > 0) parts.push(`${formatNumber(p.follower_count)} theo dõi`);
+  return parts.join(" · ");
+}
 
-  const [meds, prescriptions] = await Promise.all([
+/** Màn hub: danh sách người uống thuốc. */
+async function HubView({ supabase }: { supabase: Awaited<ReturnType<typeof createClient>> }) {
+  const people = await getPeopleOverview(supabase);
+  return (
+    <>
+      {people.length === 0 ? (
+        <p className={styles.note}>
+          Chưa có người uống thuốc. Bấm “+ Thêm người uống thuốc” để bắt đầu.
+        </p>
+      ) : (
+        people.map((p) => (
+          <Link key={p.id} href={`/meds?p=${p.id}`} prefetch className={styles.medCard}>
+            <div className={styles.medCardMain}>
+              <div className={styles.mn}>{p.display_name}</div>
+              <div className={styles.md}>{careText(p)}</div>
+            </div>
+            <span className={styles.editLink}>Mở</span>
+          </Link>
+        ))
+      )}
+      <AddPerson />
+      <p className={styles.note}>
+        Mỗi người uống thuốc có trang riêng: thêm thuốc, giờ nhắc và chọn ai lo thuốc cho họ.
+      </p>
+    </>
+  );
+}
+
+/** Màn chi tiết một người: thuốc + ai lo thuốc. */
+async function PersonView({
+  supabase,
+  personId,
+  personName,
+}: {
+  supabase: Awaited<ReturnType<typeof createClient>>;
+  personId: string;
+  personName: string;
+}) {
+  const [meds, prescriptions, care, candidates] = await Promise.all([
     getMedsForPerson(supabase, personId),
     getPrescriptionsForPerson(supabase, personId),
+    getPersonCare(supabase, personId),
+    getCareCandidates(supabase),
   ]);
 
   // Nhóm theo đơn, giữ thứ tự đơn (mới nhất trước), đơn rỗng vẫn hiện.
@@ -97,10 +138,13 @@ export default async function MedsPage({
       loose.push(m);
     }
   }
-  const person = people.find((x) => x.id === personId);
+
   return (
     <>
-      <PersonSelect people={people} selected={personId} />
+      <Link href="/meds" prefetch className={styles.forPerson}>
+        ‹ Người uống thuốc
+      </Link>
+      <h2 className={styles.sectionTitle}>{personName}</h2>
 
       <div className={styles.listHead}>
         <Link href={`/meds/new?p=${personId}`} prefetch className={styles.go}>
@@ -148,25 +192,50 @@ export default async function MedsPage({
         </section>
       ) : null}
 
-      <p className={styles.note}>Chỉ quản trị viên được thêm, sửa, ngừng thuốc.</p>
+      <CareSection
+        personId={personId}
+        personName={personName}
+        care={care}
+        candidates={candidates}
+      />
 
-      {person ? (
-        <div className={styles.adminWrap}>
-          <div className={styles.sectionTitle}>Xóa người uống thuốc</div>
-          <p className={styles.hint}>
-            Xóa “{person.display_name}” sẽ xóa luôn toàn bộ thuốc và lịch sử uống của người này.
-            Không khôi phục được. Thường chỉ dùng để dọn dữ liệu thử.
-          </p>
-          <DangerAction
-            action={deletePerson}
-            fields={{ id: person.id }}
-            trigger={`Xóa người “${person.display_name}”`}
-            message={`Xóa hẳn “${person.display_name}” cùng mọi thuốc và lịch sử uống? Không thể hoàn tác. Gõ đúng tên bên dưới để xác nhận.`}
-            confirmLabel="Xóa hẳn người này"
-            requireType={person.display_name}
-          />
-        </div>
-      ) : null}
+      <div className={styles.adminWrap}>
+        <div className={styles.sectionTitle}>Xóa người uống thuốc</div>
+        <p className={styles.hint}>
+          Xóa “{personName}” sẽ xóa luôn toàn bộ thuốc và lịch sử uống của người này. Không khôi
+          phục được. Thường chỉ dùng để dọn dữ liệu thử.
+        </p>
+        <DangerAction
+          action={deletePerson}
+          fields={{ id: personId }}
+          trigger={`Xóa người “${personName}”`}
+          message={`Xóa hẳn “${personName}” cùng mọi thuốc và lịch sử uống? Không thể hoàn tác. Gõ đúng tên bên dưới để xác nhận.`}
+          confirmLabel="Xóa hẳn người này"
+          requireType={personName}
+        />
+      </div>
     </>
+  );
+}
+
+export default async function MedsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ p?: string }>;
+}) {
+  const supabase = await createClient();
+  const profile = await getMyProfile();
+  if (!profile) return null;
+  if (profile.role !== "admin") redirect("/");
+
+  const { p } = await searchParams;
+  if (!p) return <HubView supabase={supabase} />;
+
+  const people = await getViewablePeople();
+  const person = people.find((x) => x.id === p);
+  if (!person) redirect("/meds");
+
+  return (
+    <PersonView supabase={supabase} personId={person.id} personName={person.display_name} />
   );
 }

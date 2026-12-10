@@ -100,6 +100,30 @@ export interface AccountRow {
   views: { id: string; display_name: string }[]; // người mà follower này được xem
 }
 
+/** Một tài khoản đăng nhập gắn với người uống thuốc (chủ xác nhận hoặc người theo dõi). */
+export interface CareAccount {
+  id: string;
+  username: string;
+  display_name: string;
+  active: boolean;
+  role: Role;
+}
+
+/** Một dòng ở màn hub "Người uống thuốc": tên + số thuốc + ai lo. */
+export interface PersonOverview {
+  id: string;
+  display_name: string;
+  med_count: number;
+  owner: CareAccount | null; // tài khoản xác nhận (tự đăng nhập / người nhà)
+  follower_count: number;
+}
+
+/** Chi tiết "Ai lo thuốc cho X": chủ xác nhận + danh sách người theo dõi. */
+export interface PersonCare {
+  owner: CareAccount | null;
+  followers: CareAccount[];
+}
+
 export interface SchemaStatus {
   applied: string | null; // phiên bản migration mới nhất đã chạy
   expected: string; // EXPECTED_SCHEMA_VERSION

@@ -16,7 +16,7 @@ function tabsFor(role: Role): { href: string; label: string }[] {
   if (role === "admin") {
     return [
       { href: "/", label: "Hôm nay" },
-      { href: "/meds", label: "Thuốc" },
+      { href: "/meds", label: "Người uống" },
       { href: "/account", label: "Tài khoản" },
       { href: "/history", label: "Lịch sử" },
     ];
@@ -32,7 +32,7 @@ const TITLE: Record<string, string> = {
   "/": "Hôm nay",
   "/history": "Lịch sử",
   "/account": "Tài khoản",
-  "/meds": "Thuốc",
+  "/meds": "Người uống thuốc",
 };
 
 export default function AppShell({
@@ -51,7 +51,7 @@ export default function AppShell({
     pathname === "/" && profile.role === "follower"
       ? "Theo dõi"
       : pathname.startsWith("/meds")
-        ? "Thuốc"
+        ? "Người uống thuốc"
         : (TITLE[pathname] ?? "");
   const showChips =
     people.length > 1 && (pathname === "/" || pathname === "/history");
@@ -92,7 +92,8 @@ export default function AppShell({
       <nav className={styles.nav}>
         {tabsFor(profile.role).map((t) => {
           const on = t.href === "/" ? pathname === "/" : pathname.startsWith(t.href);
-          const href = t.href === "/account" ? t.href : `${t.href}${pq}`;
+          const href =
+            t.href === "/account" || t.href === "/meds" ? t.href : `${t.href}${pq}`;
           return (
             <Link
               key={t.href}

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Bản phác: luồng quản trị lấy người uống thuốc làm trung tâm</title>
+<style>
+  :root {
+    --acc: #0F6E56;
+    --acc-bg: #E1F5EE;
+    --acc-ink: #085041;
+    --ink: #1a1a1a;
+    --mute: #6b7280;
+    --line: #e5e7eb;
+    --card: #ffffff;
+    --bg: #f5f5f4;
+    --bad: #b91c1c;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    padding: 16px;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; }
+  h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+  .lead { color: var(--mute); font-size: 14px; margin: 0 0 20px; }
+
+  .flow { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+  .step { display: flex; align-items: center; gap: 10px; }
+  .num { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--acc); color: #fff;
+         display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; }
+  .num.opt { background: #cbd5e1; color: #334155; }
+  .step .t { font-size: 15px; }
+  .step .opt-tag { color: var(--mute); font-size: 13px; }
+
+  .screen { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 16px; margin-bottom: 18px; }
+  .screen-cap { font-size: 12px; color: var(--mute); margin-bottom: 2px; }
+  .screen-title { font-size: 20px; font-weight: 600; margin-bottom: 14px; }
+  .back { color: var(--mute); font-size: 14px; margin-bottom: 10px; }
+
+  .row { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex;
+         justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .row .name { font-weight: 600; }
+  .row .sub { font-size: 13px; color: var(--mute); }
+  .chev { color: #cbd5e1; font-size: 20px; }
+  .link { color: var(--acc); font-size: 14px; font-weight: 600; }
+
+  .btn-primary { background: var(--acc); color: #fff; text-align: center; padding: 14px; border-radius: 14px;
+                 font-weight: 600; margin-top: 10px; }
+  .btn-ghost { border: 1px solid var(--line); border-radius: 14px; padding: 11px; text-align: center;
+               font-size: 14px; margin-bottom: 14px; }
+
+  .section-label { font-size: 12px; color: var(--mute); margin: 4px 0 8px; }
+  .badge { background: var(--acc-bg); color: var(--acc-ink); font-size: 12px; padding: 3px 10px; border-radius: 999px; }
+  .danger { color: var(--bad); font-size: 14px; margin-top: 14px; }
+
+  .note { font-size: 13px; color: var(--mute); border-top: 1px solid var(--line); padding-top: 14px; }
+  .note code { background: #eef2f0; padding: 1px 5px; border-radius: 5px; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Luồng quản trị mới</h1>
+  <p class="lead">Admin chỉ nghĩ một mạch: người uống thuốc → thuốc → (tùy chọn) cho tự đăng nhập / thêm người theo dõi. Không còn chọn "vai trò" trừu tượng.</p>
+
+  <div class="flow">
+    <div class="step"><span class="num">1</span><span class="t">Thêm người uống thuốc</span></div>
+    <div class="step"><span class="num">2</span><span class="t">Gắn thuốc, liều, giờ</span></div>
+    <div class="step"><span class="num opt">3</span><span class="t">Cho tự đăng nhập <span class="opt-tag">(tùy chọn)</span></span></div>
+    <div class="step"><span class="num opt">4</span><span class="t">Thêm người theo dõi <span class="opt-tag">(tùy chọn)</span></span></div>
+  </div>
+
+  <div class="screen">
+    <div class="screen-cap">Màn trung tâm của admin</div>
+    <div class="screen-title">Người uống thuốc</div>
+
+    <div class="row">
+      <div><div class="name">Mẹ</div><div class="sub">3 thuốc · tự đăng nhập</div></div>
+      <span class="chev">›</span>
+    </div>
+    <div class="row">
+      <div><div class="name">Bố</div><div class="sub">1 thuốc · tự đăng nhập</div></div>
+      <span class="chev">›</span>
+    </div>
+    <div class="row">
+      <div><div class="name">Bé Na</div><div class="sub">2 thuốc · mẹ xác nhận giúp</div></div>
+      <span class="chev">›</span>
+    </div>
+
+    <div class="btn-primary">+ Thêm người uống thuốc</div>
+  </div>
+
+  <div class="screen">
+    <div class="back">‹ Người uống thuốc</div>
+    <div class="screen-title">Mẹ</div>
+
+    <div class="section-label">Thuốc</div>
+    <div class="row">
+      <div><div class="name">Amlodipine 5mg</div><div class="sub">08:00 · Quan trọng</div></div>
+      <span class="link">Sửa</span>
+    </div>
+    <div class="row">
+      <div><div class="name">Omega-3</div><div class="sub">08:00</div></div>
+      <span class="link">Sửa</span>
+    </div>
+    <div class="btn-ghost">+ Thêm thuốc</div>
+
+    <div class="section-label">Ai lo thuốc cho Mẹ</div>
+    <div class="row">
+      <div class="name" style="font-weight:400">Mẹ tự đăng nhập xác nhận</div>
+      <span class="badge">Đã bật</span>
+    </div>
+    <div class="row">
+      <div><div class="name" style="font-weight:400">Người theo dõi</div><div class="sub">Kiên, Lan</div></div>
+      <span class="link">+ Thêm</span>
+    </div>
+
+    <div class="danger">Xóa người uống thuốc</div>
+  </div>
+
+  <p class="note">Dưới nền vẫn là 3 vai trò cũ (<code>admin</code> / <code>user</code> / <code>follower</code>) — nhưng admin không chọn "vai trò" thô nữa. "Cho tự đăng nhập" tạo tài khoản <code>user</code> gắn với người này; "Thêm người theo dõi" tạo/gán <code>follower</code>. Người không tự đăng nhập (Bé Na) thì người khác xác nhận giúp. Không đổi database.</p>
+</div>
+</body>
+</html>

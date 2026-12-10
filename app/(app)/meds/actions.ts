@@ -5,9 +5,17 @@ import { revalidatePath } from "next/cache";
 import { assertAdmin } from "@/lib/auth";
 import { parseViNumber } from "@/lib/parse";
 import { endDateFor, hhmmToTime, type Duration } from "@/lib/schedule";
-import type { Instructions } from "@/lib/types";
+import { generateTempPassword } from "@/lib/password";
+import { normalizeUsername, usernameToEmail } from "@/lib/username";
+import type { Instructions, Role } from "@/lib/types";
 
 export type FormState = { error: string | null };
+
+/** Kết quả tạo tài khoản ngay trong trang người uống thuốc: lỗi, hoặc thông tin đăng nhập hiện MỘT LẦN. */
+export type CareState = {
+  error: string | null;
+  cred?: { username: string; password: string } | null;
+};
 
 const INSTR: Instructions[] = ["before_meal", "after_meal", "with_meal", "empty_stomach"];
 
@@ -162,6 +170,148 @@ export async function deletePerson(fd: FormData): Promise<void> {
     await admin.from("mr_people").delete().eq("id", id);
   }
   finishTo("/meds");
+}
+
+/** Thêm người uống thuốc mới (chỉ tên). Chủ/người theo dõi gán sau ở trang chi tiết. */
+export async function addPerson(_prev: FormState, fd: FormData): Promise<FormState> {
+  const { admin } = await assertAdmin();
+  const name = String(fd.get("name") ?? "").trim();
+  if (!name) return { error: "Nhập tên người uống thuốc." };
+  const { data, error } = await admin
+    .from("mr_people")
+    .insert({ display_name: name })
+    .select("id")
+    .single();
+  if (error || !data) return { error: "Thêm người thất bại." };
+  finishTo(`/meds?p=${data.id}`);
+}
+
+/**
+ * Tạo tài khoản đăng nhập NGAY trong trang người uống thuốc và gắn luôn:
+ * relation="owner"  -> vai trò user, đặt làm chủ xác nhận của người này (tự đăng nhập);
+ * relation="follower" -> vai trò follower, cấp quyền xem người này.
+ * Trả mật khẩu tạm MỘT LẦN để admin đưa cho họ. Không chuyển trang (còn phải hiện mật khẩu).
+ */
+export async function addCareAccount(_prev: CareState, fd: FormData): Promise<CareState> {
+  const { admin } = await assertAdmin();
+  const personId = String(fd.get("person_id") ?? "").trim();
+  const relation = String(fd.get("relation") ?? "");
+  const displayName = String(fd.get("display_name") ?? "").trim();
+  const username = normalizeUsername(String(fd.get("username") ?? ""));
+
+  if (!personId) return { error: "Thiếu người uống thuốc." };
+  if (relation !== "owner" && relation !== "follower") return { error: "Quan hệ không hợp lệ." };
+  if (!displayName) return { error: "Nhập tên hiển thị." };
+  if (!username) return { error: "Nhập tên đăng nhập." };
+
+  const { data: existing } = await admin
+    .from("mr_profiles")
+    .select("id")
+    .eq("username", username)
+    .maybeSingle();
+  if (existing) return { error: "Tên đăng nhập đã tồn tại." };
+
+  // Cấp làm chủ: người này phải chưa có chủ (tránh ghi đè nhầm).
+  if (relation === "owner") {
+    const { data: person } = await admin
+      .from("mr_people")
+      .select("owner_profile_id")
+      .eq("id", personId)
+      .maybeSingle();
+    if ((person as { owner_profile_id: string | null } | null)?.owner_profile_id) {
+      return { error: "Người này đã có tài khoản xác nhận. Gỡ trước khi cấp mới." };
+    }
+  }
+
+  const role: Role = relation === "owner" ? "user" : "follower";
+  const password = generateTempPassword();
+  const { data: created, error: cErr } = await admin.auth.admin.createUser({
+    email: usernameToEmail(username),
+    password,
+    email_confirm: true,
+  });
+  if (cErr || !created?.user) return { error: "Không tạo được tài khoản." };
+  const uid = created.user.id;
+
+  try {
+    const { error: pErr } = await admin
+      .from("mr_profiles")
+      .insert({ id: uid, username, display_name: displayName, role, active: true });
+    if (pErr) throw pErr;
+    if (relation === "owner") {
+      const { error } = await admin
+        .from("mr_people")
+        .update({ owner_profile_id: uid })
+        .eq("id", personId);
+      if (error) throw error;
+    } else {
+      const { error } = await admin
+        .from("mr_person_access")
+        .insert({ person_id: personId, profile_id: uid });
+      if (error) throw error;
+    }
+  } catch {
+    await admin.auth.admin.deleteUser(uid); // hoàn tác, không để lại tài khoản hỏng
+    return { error: "Tạo tài khoản thất bại, đã hoàn tác." };
+  }
+
+  revalidatePath("/", "layout");
+  return { error: null, cred: { username, password } };
+}
+
+/** Gỡ tài khoản xác nhận khỏi người này (owner_profile_id = NULL). Tài khoản KHÔNG bị xóa. */
+export async function unlinkOwner(fd: FormData): Promise<void> {
+  const { admin } = await assertAdmin();
+  const personId = String(fd.get("person_id") ?? "").trim();
+  if (personId) {
+    await admin.from("mr_people").update({ owner_profile_id: null }).eq("id", personId);
+  }
+  finishTo(`/meds?p=${personId}`);
+}
+
+/** Đặt một tài khoản CÓ SẴN làm chủ xác nhận của người này. */
+export async function setOwnerExisting(fd: FormData): Promise<void> {
+  const { admin } = await assertAdmin();
+  const personId = String(fd.get("person_id") ?? "").trim();
+  const profileId = String(fd.get("profile_id") ?? "").trim();
+  if (personId && profileId) {
+    await admin.from("mr_people").update({ owner_profile_id: profileId }).eq("id", personId);
+  }
+  finishTo(`/meds?p=${personId}`);
+}
+
+/** Cho một tài khoản CÓ SẴN theo dõi người này (thêm quyền xem, bỏ qua nếu đã có). */
+export async function addFollowerExisting(fd: FormData): Promise<void> {
+  const { admin } = await assertAdmin();
+  const personId = String(fd.get("person_id") ?? "").trim();
+  const profileId = String(fd.get("profile_id") ?? "").trim();
+  if (personId && profileId) {
+    const { data: existing } = await admin
+      .from("mr_person_access")
+      .select("person_id")
+      .eq("person_id", personId)
+      .eq("profile_id", profileId)
+      .maybeSingle();
+    if (!existing) {
+      await admin.from("mr_person_access").insert({ person_id: personId, profile_id: profileId });
+    }
+  }
+  finishTo(`/meds?p=${personId}`);
+}
+
+/** Bỏ một người theo dõi khỏi người này (xóa quyền xem). Tài khoản KHÔNG bị xóa. */
+export async function removeFollower(fd: FormData): Promise<void> {
+  const { admin } = await assertAdmin();
+  const personId = String(fd.get("person_id") ?? "").trim();
+  const profileId = String(fd.get("profile_id") ?? "").trim();
+  if (personId && profileId) {
+    await admin
+      .from("mr_person_access")
+      .delete()
+      .eq("person_id", personId)
+      .eq("profile_id", profileId);
+  }
+  finishTo(`/meds?p=${personId}`);
 }
 
 /** Tạo/sửa đơn thuốc (metadata + nhóm). */
