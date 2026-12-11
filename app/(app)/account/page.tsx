@@ -7,6 +7,7 @@ import LargeTextToggle from "./LargeTextToggle";
 import AdminAccounts from "./AdminAccounts";
 import ReminderSettings from "./ReminderSettings";
 import LogoutButton from "../LogoutButton";
+import Icon from "../Icon";
 import styles from "../ui.module.css";
 
 export const dynamic = "force-dynamic";
@@ -37,7 +38,10 @@ export default async function AccountPage() {
     <>
       <div className={styles.hrow}>
         <div className={styles.hrowB}>
-          <div className={styles.mn}>{profile.display_name}</div>
+          <div className={styles.mn}>
+            <Icon name="person" className={styles.icoAcc} />
+            {profile.display_name}
+          </div>
           <div className={styles.md}>
             Tên đăng nhập: {profile.username} · {ROLE_LABEL[profile.role]}
           </div>
@@ -46,7 +50,10 @@ export default async function AccountPage() {
 
       <div className={styles.hrow}>
         <div className={styles.hrowB}>
-          <div className={styles.mn}>Đăng nhập được giữ trên máy này</div>
+          <div className={styles.mn}>
+            <Icon name="lock" className={styles.icoAcc} />
+            Đăng nhập được giữ trên máy này
+          </div>
           <div className={styles.md}>
             Bạn không cần nhập lại mỗi lần mở app. Chỉ bấm Đăng xuất khi đổi máy.
           </div>
@@ -68,7 +75,10 @@ export default async function AccountPage() {
 
       {isAdmin && settings ? (
         <div className={styles.adminWrap}>
-          <div className={styles.sectionTitle}>Cài đặt nhắc</div>
+          <div className={styles.sectionTitle}>
+            <Icon name="bell" className={styles.icoAcc} />
+            Cài đặt nhắc
+          </div>
           <ReminderSettings settings={settings} />
         </div>
       ) : null}

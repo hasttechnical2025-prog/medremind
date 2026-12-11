@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { AccountRow, Person, Role } from "@/lib/types";
+import Icon from "../Icon";
 import styles from "../ui.module.css";
 
 type PersonRow = Person & { owner_profile_id: string | null };
@@ -33,7 +34,10 @@ function CredCard({
 }) {
   return (
     <div className={styles.cred}>
-      <div className={styles.credTitle}>Ghi lại mật khẩu tạm (chỉ hiện một lần)</div>
+      <div className={styles.credTitle}>
+        <Icon name="key" />
+        Ghi lại mật khẩu tạm (chỉ hiện một lần)
+      </div>
       <div className={styles.credRow}>
         <span>Tên đăng nhập</span>
         <strong>{cred.username}</strong>
@@ -43,6 +47,7 @@ function CredCard({
         <strong>{cred.password}</strong>
       </div>
       <button type="button" className={styles.go} onClick={onDone}>
+        <Icon name="check" />
         Đã ghi lại
       </button>
     </div>
@@ -160,7 +165,10 @@ export default function AdminAccounts({
 
   return (
     <div className={styles.adminWrap}>
-      <div className={styles.sectionTitle}>Tài khoản</div>
+      <div className={styles.sectionTitle}>
+        <Icon name="person" className={styles.icoAcc} />
+        Tài khoản
+      </div>
 
       {cred ? <CredCard cred={cred} onDone={() => setCred(null)} /> : null}
       {error ? <p className={styles.errRow}>{error}</p> : null}
@@ -169,10 +177,20 @@ export default function AdminAccounts({
         <div key={a.id} className={styles.acc}>
           <div className={styles.accTop}>
             <div>
-              <div className={styles.mn}>{a.display_name}</div>
-              <div className={styles.md}>
-                {a.username} · {a.active ? ROLE_LABEL[a.role] : "Đã khóa"}
+              <div className={styles.mn}>
+                <Icon
+                  name={a.role === "admin" ? "shield" : a.role === "follower" ? "eye" : "person"}
+                  className={styles.icoAcc}
+                />
+                {a.display_name}
+                <span
+                  className={a.active ? `${styles.badge} ${styles.ok}` : styles.badge}
+                  style={{ marginLeft: "0.5rem" }}
+                >
+                  {a.active ? ROLE_LABEL[a.role] : "Đã khóa"}
+                </span>
               </div>
+              <div className={styles.md}>Đăng nhập: {a.username}</div>
               {a.owns.length ? (
                 <div className={styles.md}>Chủ của: {a.owns.map((o) => o.display_name).join(", ")}</div>
               ) : null}
@@ -183,18 +201,9 @@ export default function AdminAccounts({
           </div>
           <div className={styles.accActions}>
             <button type="button" className={styles.sec} disabled={busy} onClick={() => resetPassword(a)}>
+              <Icon name="key" />
               Cấp lại mật khẩu
             </button>
-            {a.id === callerId ? null : (
-              <button
-                type="button"
-                className={a.active ? `${styles.sec} ${styles.secDng}` : styles.sec}
-                disabled={busy}
-                onClick={() => lockToggle(a)}
-              >
-                {a.active ? "Khóa" : "Mở khóa"}
-              </button>
-            )}
             {a.role === "follower" ? (
               <button
                 type="button"
@@ -205,6 +214,7 @@ export default function AdminAccounts({
                   setViewerPick(a.views.map((v) => v.id));
                 }}
               >
+                <Icon name="eye" />
                 Sửa quyền xem
               </button>
             ) : null}
@@ -215,9 +225,21 @@ export default function AdminAccounts({
                 disabled={busy}
                 onClick={() => setAddPersonFor(addPersonFor === a.id ? null : a.id)}
               >
-                + Thêm người dùng thuốc
+                <Icon name="personPlus" />
+                Thêm người dùng thuốc
               </button>
             ) : null}
+            {a.id === callerId ? null : (
+              <button
+                type="button"
+                className={a.active ? `${styles.sec} ${styles.secDng}` : styles.sec}
+                disabled={busy}
+                onClick={() => lockToggle(a)}
+              >
+                <Icon name="lock" />
+                {a.active ? "Khóa" : "Mở khóa"}
+              </button>
+            )}
             {a.id === callerId ? null : (
               <button
                 type="button"
@@ -228,6 +250,7 @@ export default function AdminAccounts({
                   setDeleteTyped("");
                 }}
               >
+                <Icon name="trash" />
                 Xóa
               </button>
             )}
@@ -311,7 +334,10 @@ export default function AdminAccounts({
 
       {open ? (
         <div className={styles.subPanel}>
-          <div className={styles.sectionTitle}>Tạo tài khoản</div>
+          <div className={styles.sectionTitle}>
+            <Icon name="personPlus" className={styles.icoAcc} />
+            Tạo tài khoản
+          </div>
           <label className={styles.field}>
             <span className={styles.flabel}>Tên hiển thị</span>
             <input className={styles.inp} value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
@@ -376,16 +402,20 @@ export default function AdminAccounts({
             </div>
           ) : null}
 
-          <button type="button" className={styles.go} disabled={busy} onClick={createAccount}>
-            {busy ? "Đang tạo…" : "Tạo tài khoản"}
-          </button>
-          <button type="button" className={`${styles.sec} ${styles.block}`} onClick={() => setOpen(false)}>
-            Hủy
-          </button>
+          <div className={styles.btnRow}>
+            <button type="button" className={styles.sec} onClick={() => setOpen(false)}>
+              Hủy
+            </button>
+            <button type="button" className={styles.go} disabled={busy} onClick={createAccount}>
+              <Icon name="personPlus" />
+              {busy ? "Đang tạo…" : "Tạo tài khoản"}
+            </button>
+          </div>
         </div>
       ) : (
         <button type="button" className={`${styles.sec} ${styles.block}`} onClick={() => setOpen(true)}>
-          + Tạo tài khoản
+          <Icon name="personPlus" />
+          Tạo tài khoản
         </button>
       )}
     </div>

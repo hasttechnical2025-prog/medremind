@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
+import Icon from "./Icon";
 import styles from "./ui.module.css";
 
 export default function LogoutButton() {
@@ -22,6 +23,7 @@ export default function LogoutButton() {
       onClick={out}
       disabled={busy}
     >
+      <Icon name="logout" />
       {busy ? "Đang đăng xuất…" : "Đăng xuất"}
     </button>
   );

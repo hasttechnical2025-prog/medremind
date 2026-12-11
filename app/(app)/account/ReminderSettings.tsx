@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { updateSettings, type SettingsState } from "./settings-actions";
 import type { Settings } from "@/lib/types";
+import Icon from "../Icon";
 import styles from "../ui.module.css";
 
 const FIELDS: { key: keyof Settings; label: string }[] = [
@@ -37,6 +38,7 @@ export default function ReminderSettings({ settings }: { settings: Settings }) {
       {state.error ? <p className={styles.errRow}>{state.error}</p> : null}
       {state.ok ? <p className={styles.okRow}>Đã lưu cài đặt.</p> : null}
       <button type="submit" className={styles.go} disabled={pending}>
+        <Icon name="check" />
         {pending ? "Đang lưu…" : "Lưu cài đặt"}
       </button>
     </form>

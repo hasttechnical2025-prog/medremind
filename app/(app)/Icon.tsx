@@ -64,6 +64,26 @@ const PATHS: Record<string, ReactNode> = {
     </>
   ),
   check: <path d="M5 12.5l4.5 4.5L19 7" />,
+  key: (
+    <>
+      <circle cx="8" cy="16" r="3.3" />
+      <path d="M10.4 13.6l6.8-6.8 2 2-1.6 1.6" />
+      <path d="M17.2 8.8l1.4 1.4" />
+    </>
+  ),
+  lock: (
+    <>
+      <rect x="5" y="11" width="14" height="9" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </>
+  ),
+  logout: (
+    <>
+      <path d="M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4" />
+      <path d="M4 12h11" />
+      <path d="M8 8l-4 4 4 4" />
+    </>
+  ),
 };
 
 export default function Icon({ name, className }: { name: keyof typeof PATHS | string; className?: string }) {
