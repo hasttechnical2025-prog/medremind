@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getMyProfile } from "@/lib/data/profile";
+import { getViewablePeople } from "@/lib/data/people";
 import { getPrescription, getMedsForPerson } from "@/lib/data/meds";
 import { formatDate } from "@/lib/format";
 import { timeToHHmm } from "@/lib/schedule";
@@ -27,12 +28,20 @@ export default async function EditRxPage({
   const rx = await getPrescription(supabase, id);
   if (!rx) redirect("/meds");
 
-  const allMeds = await getMedsForPerson(supabase, rx.person_id);
+  const [allMeds, people] = await Promise.all([
+    getMedsForPerson(supabase, rx.person_id),
+    getViewablePeople(),
+  ]);
   const meds = allMeds.filter((m) => m.prescription_id === rx.id);
+  const personName = people.find((x) => x.id === rx.person_id)?.display_name ?? "Người uống thuốc";
   const today = vnToday().iso;
 
   return (
     <>
+      <Link href={`/meds?p=${rx.person_id}`} prefetch className={styles.forPerson}>
+        ‹ {personName}
+      </Link>
+
       <RxForm
         personId={rx.person_id}
         rx={rx}
@@ -72,7 +81,7 @@ export default async function EditRxPage({
         <Link
           href={`/meds/new?p=${rx.person_id}&rx=${rx.id}`}
           prefetch
-          className={`${styles.sec} ${styles.block}`}
+          className={`${styles.go} ${styles.block}`}
         >
           + Thêm thuốc vào đơn
         </Link>

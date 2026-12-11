@@ -358,7 +358,7 @@ export default function MedForm({
         <button
           type="button"
           className={`${styles.sec} ${styles.block}`}
-          onClick={() => router.push(`/meds?p=${personId}`)}
+          onClick={() => router.push(rxId ? `/meds/rx/${rxId}` : `/meds?p=${personId}`)}
         >
           Hủy
         </button>

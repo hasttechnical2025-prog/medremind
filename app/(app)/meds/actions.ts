@@ -112,7 +112,8 @@ export async function saveMed(_prev: FormState, fd: FormData): Promise<FormState
   if (sErr) return { error: "Lưu lịch nhắc thất bại." };
 
   await regenerate(admin);
-  finishTo(`/meds?p=${personId}`);
+  // Thuốc thuộc đơn: ở lại trang đơn để thêm thuốc kế tiếp liền mạch.
+  finishTo(rxId ? `/meds/rx/${rxId}` : `/meds?p=${personId}`);
 }
 
 /** Ngừng thuốc (active=false), giữ lịch sử. Sinh lại để bỏ liều tương lai chưa nhắc. */
