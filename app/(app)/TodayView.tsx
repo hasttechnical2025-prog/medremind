@@ -9,6 +9,7 @@ import { vnTimeTodayToISO } from "@/lib/time";
 import { buoiLabel } from "@/lib/doseStatus";
 import type { DoseEvent } from "@/lib/types";
 import TimePicker from "./TimePicker";
+import Icon from "./Icon";
 import styles from "./ui.module.css";
 
 type Slot = { key: string; scheduledAt: string; doses: DoseEvent[] };
@@ -231,13 +232,9 @@ export default function TodayView({
                     <div
                       className={styles.check}
                       aria-hidden="true"
-                      style={{
-                        textAlign: "center",
-                        color: "var(--acc)",
-                        fontWeight: 700,
-                      }}
+                      style={{ textAlign: "center", color: "var(--acc)" }}
                     >
-                      ✓
+                      <Icon name="check" className={styles.icoPlain} />
                     </div>
                     <div className={styles.medBody}>
                       <div className={styles.mn}>{d.medication.name}</div>
@@ -312,6 +309,7 @@ export default function TodayView({
                   onClick={() => confirmSlot(slot)}
                   disabled={busy === slot.key || count === 0}
                 >
+                  <Icon name="check" />
                   {busy === slot.key
                     ? "Đang lưu…"
                     : `Xác nhận đã uống${count ? ` (${count})` : ""}`}

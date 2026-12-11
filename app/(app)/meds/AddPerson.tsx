@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { addPerson, type FormState } from "./actions";
+import Icon from "../Icon";
 import styles from "../ui.module.css";
 
 const INIT: FormState = { error: null };
@@ -14,7 +15,8 @@ export default function AddPerson() {
   if (!open) {
     return (
       <button type="button" className={styles.go} onClick={() => setOpen(true)}>
-        + Thêm người uống thuốc
+        <Icon name="personPlus" />
+        Thêm người uống thuốc
       </button>
     );
   }

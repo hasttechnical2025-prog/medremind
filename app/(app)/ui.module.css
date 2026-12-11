@@ -382,6 +382,19 @@
   transform: scale(0.99);
 }
 
+/* Icon nhỏ inline (trước nhãn nút, tiêu đề mục, tên thẻ) */
+.ico {
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.18em;
+  margin-right: 0.4em;
+  flex: none;
+}
+.icoAcc { color: var(--acc); }
+.icoBad { color: var(--bad); }
+.icoMute { color: var(--mute); }
+.icoPlain { margin-right: 0; }
+
 /* Mũi tên mở chi tiết trên hàng thẻ (thay chữ "Sửa"/"Mở") */
 .chev {
   font-size: 1.5rem;

@@ -13,6 +13,7 @@ import { formatNumber } from "@/lib/format";
 import { timeToHHmm } from "@/lib/schedule";
 import { vnToday } from "@/lib/time";
 import type { Medication, PersonOverview } from "@/lib/types";
+import Icon from "../Icon";
 import DangerAction from "./DangerAction";
 import CareSection from "./CareSection";
 import AddPerson from "./AddPerson";
@@ -50,6 +51,7 @@ function MedCard({ med }: { med: Medication }) {
     <Link href={`/meds/${med.id}`} prefetch className={styles.medCard}>
       <div className={styles.medCardMain}>
         <div className={styles.mn}>
+          <Icon name="pill" className={styles.icoAcc} />
           {med.name}
           {med.is_critical ? <span className={styles.critBadge}>Quan trọng</span> : null}
         </div>
@@ -95,7 +97,10 @@ async function HubView({ supabase }: { supabase: Awaited<ReturnType<typeof creat
         people.map((p) => (
           <Link key={p.id} href={`/meds?p=${p.id}`} prefetch className={styles.medCard}>
             <div className={styles.medCardMain}>
-              <div className={styles.mn}>{p.display_name}</div>
+              <div className={styles.mn}>
+              <Icon name="person" className={styles.icoAcc} />
+              {p.display_name}
+            </div>
               <div className={styles.md}>{careText(p)}</div>
             </div>
             <span className={styles.chev} aria-hidden>›</span>
@@ -144,14 +149,19 @@ async function PersonView({
       <Link href="/meds" prefetch className={styles.backBtn}>
         <span className={styles.c} aria-hidden>‹</span> Người uống thuốc
       </Link>
-      <h2 className={styles.sectionTitle}>{personName}</h2>
+      <h2 className={styles.sectionTitle}>
+        <Icon name="person" className={styles.icoAcc} />
+        {personName}
+      </h2>
 
       <div className={styles.listHead}>
         <Link href={`/meds/rx/new?p=${personId}`} prefetch className={styles.sec}>
-          + Tạo đơn thuốc
+          <Icon name="rx" />
+          Tạo đơn thuốc
         </Link>
         <Link href={`/meds/new?p=${personId}`} prefetch className={styles.go}>
-          + Thêm thuốc
+          <Icon name="pill" />
+          Thêm thuốc
         </Link>
       </div>
 
@@ -165,6 +175,7 @@ async function PersonView({
           <section key={rx.id} className={styles.group}>
             <Link href={`/meds/rx/${rx.id}`} prefetch className={styles.groupHead}>
               <span>
+                <Icon name="rx" className={styles.icoAcc} />
                 {rx.title}
                 {group.length ? ` · ${groupDurationText(group)}` : " · chưa có thuốc"}
               </span>
@@ -196,7 +207,10 @@ async function PersonView({
       />
 
       <div className={styles.adminWrap}>
-        <div className={styles.sectionTitle}>Xóa người uống thuốc</div>
+        <div className={styles.sectionTitle}>
+          <Icon name="trash" className={styles.icoBad} />
+          Xóa người uống thuốc
+        </div>
         <p className={styles.hint}>
           Xóa “{personName}” sẽ xóa luôn toàn bộ thuốc và lịch sử uống của người này. Không khôi
           phục được. Thường chỉ dùng để dọn dữ liệu thử.

@@ -17,6 +17,7 @@ import DangerAction from "./DangerAction";
 import Sheet from "../Sheet";
 import DatePicker from "../DatePicker";
 import TimePicker from "../TimePicker";
+import Icon from "../Icon";
 import styles from "../ui.module.css";
 
 const DOW = [
@@ -254,7 +255,12 @@ export default function MedForm({
         ) : null}
 
         <details className={styles.safety}>
-          <summary>Thông tin an toàn &amp; nâng cao</summary>
+          <summary>
+            <span>
+              <Icon name="shield" className={styles.icoAcc} />
+              Thông tin an toàn &amp; nâng cao
+            </span>
+          </summary>
 
           <label className={styles.toggleRow}>
             <input
@@ -359,6 +365,7 @@ export default function MedForm({
             Hủy
           </Link>
           <button type="submit" className={styles.go} disabled={pending}>
+            <Icon name="bell" />
             {pending ? "Đang lưu…" : "Lưu và bật nhắc"}
           </button>
         </div>

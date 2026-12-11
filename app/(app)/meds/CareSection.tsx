@@ -11,6 +11,7 @@ import {
   unlinkOwner,
   type CareState,
 } from "./actions";
+import Icon from "../Icon";
 import styles from "../ui.module.css";
 
 const INIT: CareState = { error: null, cred: null };
@@ -154,10 +155,16 @@ export default function CareSection({
 
   return (
     <div className={styles.adminWrap}>
-      <div className={styles.sectionTitle}>Ai lo thuốc cho {personName}</div>
+      <div className={styles.sectionTitle}>
+        <Icon name="heart" className={styles.icoAcc} />
+        Ai lo thuốc cho {personName}
+      </div>
 
       {/* Người xác nhận (chủ) */}
-      <div className={styles.flabel}>Người xác nhận đã uống</div>
+      <div className={styles.flabel}>
+        <Icon name="userCheck" className={styles.icoAcc} />
+        Người xác nhận đã uống
+      </div>
       {care.owner ? (
         <div className={styles.acc}>
           <div className={styles.accTop}>
@@ -186,10 +193,12 @@ export default function CareSection({
           {ownerMode === null ? (
             <div className={styles.accActions}>
               <button type="button" className={styles.sec} onClick={() => setOwnerMode("create")}>
+                <Icon name="personPlus" />
                 Cho {personName} tự đăng nhập
               </button>
               {ownerCandidates.length ? (
                 <button type="button" className={styles.sec} onClick={() => setOwnerMode("pick")}>
+                  <Icon name="person" />
                   Giao cho tài khoản có sẵn
                 </button>
               ) : null}
@@ -219,7 +228,10 @@ export default function CareSection({
       )}
 
       {/* Người theo dõi */}
-      <div className={styles.flabel}>Người theo dõi (chỉ xem + nhận nhắc)</div>
+      <div className={styles.flabel}>
+        <Icon name="eye" className={styles.icoAcc} />
+        Người theo dõi (chỉ xem + nhận nhắc)
+      </div>
       {care.followers.length ? (
         care.followers.map((f) => (
           <div key={f.id} className={styles.acc}>
@@ -248,11 +260,13 @@ export default function CareSection({
       {followerMode === null ? (
         <div className={styles.accActions}>
           <button type="button" className={styles.sec} onClick={() => setFollowerMode("create")}>
-            + Tạo người theo dõi mới
+            <Icon name="personPlus" />
+            Tạo người theo dõi mới
           </button>
           {followerCandidates.length ? (
             <button type="button" className={styles.sec} onClick={() => setFollowerMode("pick")}>
-              + Chọn người theo dõi có sẵn
+              <Icon name="eye" />
+              Chọn người theo dõi có sẵn
             </button>
           ) : null}
         </div>

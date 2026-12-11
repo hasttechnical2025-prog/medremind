@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getMyProfile } from "@/lib/data/profile";
 import { getViewablePeople } from "@/lib/data/people";
 import { getPrescription, getMedsForPerson } from "@/lib/data/meds";
+import Icon from "../../../Icon";
 import { formatDate } from "@/lib/format";
 import { timeToHHmm } from "@/lib/schedule";
 import { vnToday } from "@/lib/time";
@@ -41,11 +42,17 @@ export default async function EditRxPage({
       <Link href={`/meds?p=${rx.person_id}`} prefetch className={styles.backBtn}>
         <span className={styles.c} aria-hidden>‹</span> {personName}
       </Link>
-      <h2 className={styles.sectionTitle}>{rx.title}</h2>
+      <h2 className={styles.sectionTitle}>
+        <Icon name="rx" className={styles.icoAcc} />
+        {rx.title}
+      </h2>
 
       <div className={styles.group}>
         <div className={styles.groupHead}>
-          <span>Thuốc trong đơn</span>
+          <span>
+            <Icon name="pill" className={styles.icoAcc} />
+            Thuốc trong đơn
+          </span>
         </div>
         {meds.length === 0 ? (
           <p className={styles.note}>Chưa có thuốc trong đơn này.</p>
@@ -77,12 +84,18 @@ export default async function EditRxPage({
           prefetch
           className={`${styles.go} ${styles.block}`}
         >
-          + Thêm thuốc vào đơn
+          <Icon name="pill" />
+          Thêm thuốc vào đơn
         </Link>
       </div>
 
       <details className={styles.safety}>
-        <summary>Chi tiết đơn (tiêu đề, ngày cấp, nơi cấp, ghi chú)</summary>
+        <summary>
+          <span>
+            <Icon name="rx" className={styles.icoAcc} />
+            Chi tiết đơn (tiêu đề, ngày cấp, nơi cấp, ghi chú)
+          </span>
+        </summary>
         <RxForm
           personId={rx.person_id}
           rx={rx}
@@ -92,7 +105,10 @@ export default async function EditRxPage({
       </details>
 
       <div className={styles.adminWrap}>
-        <div className={styles.sectionTitle}>Xóa đơn thuốc</div>
+        <div className={styles.sectionTitle}>
+          <Icon name="trash" className={styles.icoBad} />
+          Xóa đơn thuốc
+        </div>
         <p className={styles.hint}>
           Xóa đơn này. {meds.length > 0 ? "Thuốc trong đơn không bị mất" : "Đơn đang trống"} — chúng
           chuyển sang nhóm “Không thuộc đơn”.
