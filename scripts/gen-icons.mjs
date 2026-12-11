@@ -1,4 +1,4 @@
-// Sinh biểu tượng PWA (chủ đề y học: lá + chữ thập màu nhấn trên nền trắng) ra PNG.
+// Sinh biểu tượng PWA (chủ đề y học: vòng tròn màu nhấn + chữ thập đỏ trên nền trắng) ra PNG.
 // Chạy: npm run gen:icons  (đọc màu từ NEXT_PUBLIC_ACCENT_COLOR, mặc định #0F766E).
 // Tạo lại khi đổi màu nhấn của một bản triển khai.
 import sharp from "sharp";
@@ -7,17 +7,19 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const accent = (process.env.NEXT_PUBLIC_ACCENT_COLOR || "#0F766E").trim();
+// Màu chữ thập (đỏ y tế): cố định theo thiết kế logo. Chỉ vòng tròn đổi theo màu nhấn (env).
+const cross = "#E23A3A";
 const outDir = join(dirname(fileURLToPath(import.meta.url)), "..", "public", "icons");
 
-// Nội dung icon: lá + chữ thập y học màu nhấn (phẳng), canvas 512. Dùng trên nền trắng.
+// Nội dung icon: vòng tròn (nét hở, bo tròn hai đầu như nét cọ) màu nhấn + chữ thập đỏ
+// căn giữa chính xác. Canvas 512, tâm (256,256). Dùng trên nền trắng.
 function content(color) {
   return `
-    <g transform="translate(62,196) scale(2.15) rotate(-8)">
-      <path d="M50 92 C22 78 14 44 30 14 C58 26 86 56 70 86 C64 90 57 92 50 92 Z" fill="${color}"/>
-      <path d="M41 82 C48 60 56 44 62 32" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
-    </g>
-    <rect x="282" y="146" width="78" height="232" rx="39" fill="${color}"/>
-    <rect x="205" y="223" width="232" height="78" rx="39" fill="${color}"/>`;
+    <circle cx="256" cy="256" r="168" fill="none" stroke="${color}" stroke-width="34"
+            stroke-linecap="round" stroke-dasharray="905 151"
+            transform="rotate(128 256 256)"/>
+    <rect x="212" y="156" width="88" height="200" rx="22" fill="${cross}"/>
+    <rect x="156" y="212" width="200" height="88" rx="22" fill="${cross}"/>`;
 }
 
 // "any": nền trắng bo góc + viền nhạt, lá + thập màu nhấn.
