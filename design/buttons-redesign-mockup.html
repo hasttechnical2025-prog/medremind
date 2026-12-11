@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Thiết kế lại hệ nút</title>
+<style>
+  :root{
+    --bg:#F6F7F4; --card:#FFFFFF; --ink:#14201C; --mute:#4B5B55; --line:#E1E7E3;
+    --acc:#0F766E; --accbg:#D8F0EA; --onacc:#FFFFFF; --bad:#8E1F1F; --badbg:#F9DADA;
+    /* nút phụ MỚI: nền + viền rõ hơn */
+    --sec-bg:#EDF1EF; --sec-bd:#C2CDC8;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{margin:0;font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    background:var(--bg);color:var(--ink);padding:16px;line-height:1.5;}
+  .wrap{max-width:420px;margin:0 auto;}
+  h1{font-size:18px;margin:0 0 4px;}
+  .lead{color:var(--mute);font-size:13px;margin:0 0 18px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:16px;}
+  .card h2{font-size:14px;margin:0 0 10px;}
+  .card .cap{font-size:12px;color:var(--mute);margin:-6px 0 12px;}
+  .stack{display:flex;flex-direction:column;gap:10px;}
+
+  /* ===== HỆ NÚT MỚI ===== */
+  button,a.btn{font-family:inherit;cursor:pointer;}
+  .btn{display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;
+    border-radius:14px;font-weight:600;width:100%;transition:transform .06s ease, filter .06s ease;
+    touch-action:manipulation;}
+  .btn:active{transform:scale(.975);filter:brightness(.95);}
+  /* chính */
+  .primary{min-height:54px;border:0;background:var(--acc);color:var(--onacc);font-size:17px;}
+  /* phụ (RÕ hơn: có nền + viền đậm) */
+  .secondary{min-height:50px;border:1.5px solid var(--sec-bd);background:var(--sec-bg);color:var(--ink);font-size:16px;}
+  /* nguy hiểm */
+  .danger{min-height:50px;border:1.5px solid var(--bad);background:var(--card);color:var(--bad);font-size:16px;}
+
+  .row{display:grid;grid-template-columns:1fr 2fr;gap:10px;}
+
+  /* hàng thẻ (thuốc / người) — cả hàng bấm được + mũi tên rõ */
+  .listcard{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:12px 14px;text-decoration:none;color:inherit;transition:transform .06s, background .1s;}
+  .listcard:active{transform:scale(.99);background:#F3F6F4;}
+  .listcard .main{flex:1;min-width:0;}
+  .listcard .mn{font-weight:700;}
+  .listcard .mdt{font-size:13px;color:var(--mute);}
+  .listcard .chev{font-size:22px;color:var(--acc);flex:none;font-weight:700;}
+
+  /* mục gập kiểu nút rõ */
+  details.sect{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;}
+  details.sect>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;
+    min-height:50px;padding:0 14px;font-weight:600;cursor:pointer;}
+  details.sect>summary::-webkit-details-marker{display:none;}
+  details.sect>summary .tw{color:var(--mute);transition:transform .15s;font-size:18px;}
+  details.sect[open]>summary .tw{transform:rotate(90deg);}
+  details.sect .body{padding:0 14px 14px;font-size:14px;color:var(--mute);}
+
+  /* nút quay lại rõ hơn */
+  .back{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px 0 8px;
+    border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);
+    font-size:14px;font-weight:600;text-decoration:none;}
+  .back .c{color:var(--acc);font-size:18px;}
+
+  .old{opacity:.95;}
+  .oldlink{color:var(--acc);font-weight:600;font-size:13px;background:none;border:0;}
+  .oldsec{min-height:44px;border:1px solid #E1E7E3;background:#fff;color:#14201C;font-size:14px;
+    border-radius:12px;width:100%;}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-bottom:8px;}
+  .tagOld{background:#F1E3D3;color:#8A3F06;}
+  .tagNew{background:var(--accbg);color:var(--acc);}
+  .note{font-size:12px;color:var(--mute);margin-top:8px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Thiết kế lại hệ nút</h1>
+  <p class="lead">Nút trông rõ là nút (có nền/viền đủ đậm), chạm là lún nhẹ (phản hồi tức thì). Chạm thử từng nút để thấy hiệu ứng nhấn.</p>
+
+  <div class="card">
+    <h2>1. Ba loại nút</h2>
+    <p class="cap">Chính (việc chính) · Phụ (Hủy, lựa chọn) · Nguy hiểm (xóa, ngừng)</p>
+    <div class="stack">
+      <button class="btn primary">Lưu và bật nhắc</button>
+      <button class="btn secondary">Hủy</button>
+      <button class="btn danger">Ngừng thuốc này</button>
+    </div>
+    <p class="note">Nút phụ giờ có nền xám nhạt + viền đậm hơn → thấy rõ là nút, không còn giống chữ.</p>
+  </div>
+
+  <div class="card">
+    <h2>2. Cặp nút một hàng</h2>
+    <div class="row">
+      <button class="btn secondary">Hủy</button>
+      <button class="btn primary">Lưu đơn</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3. Hàng thẻ (thuốc / người)</h2>
+    <span class="tag tagNew">MỚI</span>
+    <a class="listcard" href="#" onclick="return false">
+      <span class="main"><span class="mn">Amlodipine 5mg</span><br><span class="mdt">1 viên · 08:00 · dùng lâu dài</span></span>
+      <span class="chev">›</span>
+    </a>
+    <div style="height:10px"></div>
+    <span class="tag tagOld">CŨ</span>
+    <div class="listcard old" style="cursor:default">
+      <span class="main"><span class="mn">Amlodipine 5mg</span><br><span class="mdt">1 viên · 08:00 · dùng lâu dài</span></span>
+      <button class="oldlink">Sửa</button>
+    </div>
+    <p class="note">Cả hàng bấm được, mũi tên “›” to rõ thay cho chữ “Sửa” nhỏ. Vùng chạm rộng hơn nhiều.</p>
+  </div>
+
+  <div class="card">
+    <h2>4. Mục gập (Chi tiết đơn / Nâng cao)</h2>
+    <details class="sect">
+      <summary><span>Chi tiết đơn</span><span class="tw">›</span></summary>
+      <div class="body">Tiêu đề, ngày cấp, nơi cấp, ghi chú… (bung ra khi cần sửa)</div>
+    </details>
+    <p class="note">Nhìn rõ là một hàng bấm được, có mũi tên xoay khi mở.</p>
+  </div>
+
+  <div class="card">
+    <h2>5. Nút quay lại</h2>
+    <span class="tag tagNew">MỚI</span>
+    <a class="back" href="#" onclick="return false"><span class="c">‹</span> Mẹ</a>
+    <div style="height:10px"></div>
+    <span class="tag tagOld">CŨ</span><br>
+    <button class="oldlink" style="font-size:14px">‹ Mẹ</button>
+    <p class="note">Kiểu viên bo tròn, to hơn, dễ thấy và dễ bấm hơn chữ trơn.</p>
+  </div>
+
+  <div class="card">
+    <h2>6. Bấm nhanh hơn</h2>
+    <p class="cap" style="margin-top:0">Giảm cảm giác chậm</p>
+    <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--mute)">
+      <li>Mọi nút <b>lún nhẹ khi chạm</b> (phản hồi tức thì, không chờ server).</li>
+      <li>Nút <b>Hủy</b> ở form toàn trang sẽ quay lại <b>ngay</b> (không tải lại trang nặng).</li>
+      <li>Nút <b>Lưu</b> vẫn mất chút thời gian vì ghi lên server + sinh lịch — hiện “Đang lưu…” và khóa nút để biết đang chạy. (Nếu còn chậm, mình xem tối ưu bước sinh lịch sau.)</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>

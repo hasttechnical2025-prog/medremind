@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { formatDate } from "@/lib/format";
 import {
   schedulePreview,
@@ -82,7 +82,6 @@ export default function MedForm({
   defaultRxId?: string;
   canHardDelete?: boolean;
 }) {
-  const router = useRouter();
   const [state, formAction, pending] = useActionState<FormState, FormData>(saveMed, {
     error: null,
   });
@@ -352,13 +351,13 @@ export default function MedForm({
         {state.error ? <p className={styles.errRow}>{state.error}</p> : null}
 
         <div className={styles.btnRow}>
-          <button
-            type="button"
+          <Link
+            href={rxId ? `/meds/rx/${rxId}` : `/meds?p=${personId}`}
+            prefetch
             className={styles.sec}
-            onClick={() => router.push(rxId ? `/meds/rx/${rxId}` : `/meds?p=${personId}`)}
           >
             Hủy
-          </button>
+          </Link>
           <button type="submit" className={styles.go} disabled={pending}>
             {pending ? "Đang lưu…" : "Lưu và bật nhắc"}
           </button>

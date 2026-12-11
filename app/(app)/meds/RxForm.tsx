@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { savePrescription, type FormState } from "./actions";
 import type { Prescription } from "@/lib/types";
 import DatePicker from "../DatePicker";
@@ -18,7 +18,6 @@ export default function RxForm({
   defaultTitle: string;
   defaultIssued: string;
 }) {
-  const router = useRouter();
   const [issued, setIssued] = useState(rx?.issued_on ?? defaultIssued);
   const [state, formAction, pending] = useActionState<FormState, FormData>(
     savePrescription,
@@ -71,13 +70,9 @@ export default function RxForm({
       {state.error ? <p className={styles.errRow}>{state.error}</p> : null}
 
       <div className={styles.btnRow}>
-        <button
-          type="button"
-          className={styles.sec}
-          onClick={() => router.push(`/meds?p=${personId}`)}
-        >
+        <Link href={`/meds?p=${personId}`} prefetch className={styles.sec}>
           Hủy
-        </button>
+        </Link>
         <button type="submit" className={styles.go} disabled={pending}>
           {pending ? "Đang lưu…" : rx ? "Lưu đơn" : "Tạo đơn"}
         </button>

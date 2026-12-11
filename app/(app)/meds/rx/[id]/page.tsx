@@ -38,8 +38,8 @@ export default async function EditRxPage({
 
   return (
     <>
-      <Link href={`/meds?p=${rx.person_id}`} prefetch className={styles.forPerson}>
-        ‹ {personName}
+      <Link href={`/meds?p=${rx.person_id}`} prefetch className={styles.backBtn}>
+        <span className={styles.c} aria-hidden>‹</span> {personName}
       </Link>
       <h2 className={styles.sectionTitle}>{rx.title}</h2>
 
@@ -67,7 +67,7 @@ export default async function EditRxPage({
                     {times.length ? times.join(" · ") : "Chưa có giờ nhắc"}
                   </div>
                 </div>
-                <span className={styles.editLink}>Sửa</span>
+                <span className={styles.chev} aria-hidden>›</span>
               </Link>
             );
           })

@@ -62,7 +62,7 @@ function MedCard({ med }: { med: Medication }) {
           {times.length ? times.join(" · ") : "Chưa có giờ nhắc"}
         </div>
       </div>
-      <span className={styles.editLink}>Sửa</span>
+      <span className={styles.chev} aria-hidden>›</span>
     </Link>
   );
 }
@@ -98,7 +98,7 @@ async function HubView({ supabase }: { supabase: Awaited<ReturnType<typeof creat
               <div className={styles.mn}>{p.display_name}</div>
               <div className={styles.md}>{careText(p)}</div>
             </div>
-            <span className={styles.editLink}>Mở</span>
+            <span className={styles.chev} aria-hidden>›</span>
           </Link>
         ))
       )}
@@ -141,8 +141,8 @@ async function PersonView({
 
   return (
     <>
-      <Link href="/meds" prefetch className={styles.forPerson}>
-        ‹ Người uống thuốc
+      <Link href="/meds" prefetch className={styles.backBtn}>
+        <span className={styles.c} aria-hidden>‹</span> Người uống thuốc
       </Link>
       <h2 className={styles.sectionTitle}>{personName}</h2>
 
@@ -168,7 +168,7 @@ async function PersonView({
                 {rx.title}
                 {group.length ? ` · ${groupDurationText(group)}` : " · chưa có thuốc"}
               </span>
-              <span className={styles.editLink}>Sửa đơn</span>
+              <span className={styles.chev} aria-hidden>›</span>
             </Link>
             {group.map((m) => (
               <MedCard key={m.id} med={m} />
