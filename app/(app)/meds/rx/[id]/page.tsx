@@ -41,13 +41,7 @@ export default async function EditRxPage({
       <Link href={`/meds?p=${rx.person_id}`} prefetch className={styles.forPerson}>
         ‹ {personName}
       </Link>
-
-      <RxForm
-        personId={rx.person_id}
-        rx={rx}
-        defaultTitle={`Đơn ngày ${formatDate(today)}`}
-        defaultIssued={today}
-      />
+      <h2 className={styles.sectionTitle}>{rx.title}</h2>
 
       <div className={styles.group}>
         <div className={styles.groupHead}>
@@ -86,6 +80,16 @@ export default async function EditRxPage({
           + Thêm thuốc vào đơn
         </Link>
       </div>
+
+      <details className={styles.safety}>
+        <summary>Chi tiết đơn (tiêu đề, ngày cấp, nơi cấp, ghi chú)</summary>
+        <RxForm
+          personId={rx.person_id}
+          rx={rx}
+          defaultTitle={`Đơn ngày ${formatDate(today)}`}
+          defaultIssued={today}
+        />
+      </details>
 
       <div className={styles.adminWrap}>
         <div className={styles.sectionTitle}>Xóa đơn thuốc</div>

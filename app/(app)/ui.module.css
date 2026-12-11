@@ -689,15 +689,44 @@ textarea.inp {
   justify-content: center;
   text-decoration: none;
 }
+
+/* Cặp nút một hàng: phụ (trái) + chính (phải, rộng hơn). */
+.btnRow {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 0.625rem;
+  align-items: stretch;
+}
+.btnRow > * {
+  width: 100%;
+  margin: 0;
+}
+.btnRow .sec {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
 .stopForm {
   margin-top: 0.25rem;
 }
 
 /* danh sách thuốc */
 .listHead {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.625rem;
+  align-items: stretch;
+}
+.listHead > * {
+  width: 100%;
+  margin: 0;
+}
+.listHead .sec {
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 .group {
   display: flex;

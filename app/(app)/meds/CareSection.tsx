@@ -68,12 +68,14 @@ function CreateAccountForm({
         <input className={styles.inp} name="username" autoCapitalize="none" placeholder="vd: me, bo, kien" />
       </label>
       {state.error ? <p className={styles.errRow}>{state.error}</p> : null}
-      <button type="submit" className={styles.go} disabled={pending}>
-        {pending ? "Đang tạo…" : "Tạo tài khoản"}
-      </button>
-      <button type="button" className={`${styles.sec} ${styles.block}`} onClick={onDone}>
-        Hủy
-      </button>
+      <div className={styles.btnRow}>
+        <button type="button" className={styles.sec} onClick={onDone}>
+          Hủy
+        </button>
+        <button type="submit" className={styles.go} disabled={pending}>
+          {pending ? "Đang tạo…" : "Tạo tài khoản"}
+        </button>
+      </div>
     </form>
   );
 }
@@ -115,12 +117,14 @@ function PickExistingForm({
           ))}
         </select>
       </label>
-      <button type="submit" className={styles.go}>
-        {submitLabel}
-      </button>
-      <button type="button" className={`${styles.sec} ${styles.block}`} onClick={onDone}>
-        Hủy
-      </button>
+      <div className={styles.btnRow}>
+        <button type="button" className={styles.sec} onClick={onDone}>
+          Hủy
+        </button>
+        <button type="submit" className={styles.go}>
+          {submitLabel}
+        </button>
+      </div>
     </form>
   );
 }

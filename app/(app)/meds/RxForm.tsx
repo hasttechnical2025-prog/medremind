@@ -70,16 +70,18 @@ export default function RxForm({
 
       {state.error ? <p className={styles.errRow}>{state.error}</p> : null}
 
-      <button type="submit" className={styles.go} disabled={pending}>
-        {pending ? "Đang lưu…" : rx ? "Lưu đơn" : "Tạo đơn"}
-      </button>
-      <button
-        type="button"
-        className={`${styles.sec} ${styles.block}`}
-        onClick={() => router.push(`/meds?p=${personId}`)}
-      >
-        Hủy
-      </button>
+      <div className={styles.btnRow}>
+        <button
+          type="button"
+          className={styles.sec}
+          onClick={() => router.push(`/meds?p=${personId}`)}
+        >
+          Hủy
+        </button>
+        <button type="submit" className={styles.go} disabled={pending}>
+          {pending ? "Đang lưu…" : rx ? "Lưu đơn" : "Tạo đơn"}
+        </button>
+      </div>
     </form>
   );
 }

@@ -147,15 +147,11 @@ async function PersonView({
       <h2 className={styles.sectionTitle}>{personName}</h2>
 
       <div className={styles.listHead}>
+        <Link href={`/meds/rx/new?p=${personId}`} prefetch className={styles.sec}>
+          + Tạo đơn thuốc
+        </Link>
         <Link href={`/meds/new?p=${personId}`} prefetch className={styles.go}>
           + Thêm thuốc
-        </Link>
-        <Link
-          href={`/meds/rx/new?p=${personId}`}
-          prefetch
-          className={`${styles.sec} ${styles.block}`}
-        >
-          + Tạo đơn thuốc
         </Link>
       </div>
 

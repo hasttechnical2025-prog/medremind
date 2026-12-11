@@ -351,17 +351,18 @@ export default function MedForm({
 
         {state.error ? <p className={styles.errRow}>{state.error}</p> : null}
 
-        <button type="submit" className={styles.go} disabled={pending}>
-          {pending ? "Đang lưu…" : "Lưu và bật nhắc"}
-        </button>
-
-        <button
-          type="button"
-          className={`${styles.sec} ${styles.block}`}
-          onClick={() => router.push(rxId ? `/meds/rx/${rxId}` : `/meds?p=${personId}`)}
-        >
-          Hủy
-        </button>
+        <div className={styles.btnRow}>
+          <button
+            type="button"
+            className={styles.sec}
+            onClick={() => router.push(rxId ? `/meds/rx/${rxId}` : `/meds?p=${personId}`)}
+          >
+            Hủy
+          </button>
+          <button type="submit" className={styles.go} disabled={pending}>
+            {pending ? "Đang lưu…" : "Lưu và bật nhắc"}
+          </button>
+        </div>
       </form>
 
       {med ? (

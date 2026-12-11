@@ -26,12 +26,14 @@ export default function AddPerson() {
         <input className={styles.inp} name="name" placeholder="vd: Mẹ, Bố, Bé Na" autoFocus />
       </label>
       {state.error ? <p className={styles.errRow}>{state.error}</p> : null}
-      <button type="submit" className={styles.go} disabled={pending}>
-        {pending ? "Đang thêm…" : "Thêm và mở"}
-      </button>
-      <button type="button" className={`${styles.sec} ${styles.block}`} onClick={() => setOpen(false)}>
-        Hủy
-      </button>
+      <div className={styles.btnRow}>
+        <button type="button" className={styles.sec} onClick={() => setOpen(false)}>
+          Hủy
+        </button>
+        <button type="submit" className={styles.go} disabled={pending}>
+          {pending ? "Đang thêm…" : "Thêm và mở"}
+        </button>
+      </div>
     </form>
   );
 }
