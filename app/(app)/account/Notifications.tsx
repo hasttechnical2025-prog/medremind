@@ -169,7 +169,7 @@ export default function Notifications({ initial }: { initial: NotifyPrefs }) {
         )}
 
         {perm === "granted" && subscribed ? (
-          <button type="button" className={styles.sec} onClick={sendTest} disabled={busy}>
+          <button type="button" className={styles.textBtn} onClick={sendTest} disabled={busy}>
             Gửi thử thông báo
           </button>
         ) : null}
@@ -180,7 +180,8 @@ export default function Notifications({ initial }: { initial: NotifyPrefs }) {
       {/* Hai công tắc kênh */}
       <div className={styles.hrow} style={{ flexDirection: "column", gap: "0.5rem" }}>
         <div className={styles.mn}>Kênh nhận nhắc</div>
-        <label className={styles.chk}>
+        <label className={styles.switchLbl}>
+          <span>Thông báo đẩy</span>
           <input
             type="checkbox"
             checked={push}
@@ -189,9 +190,13 @@ export default function Notifications({ initial }: { initial: NotifyPrefs }) {
               setPref({ push: e.target.checked });
             }}
           />
-          Thông báo đẩy
+          <span
+            className={push ? `${styles.switch} ${styles.switchOn}` : styles.switch}
+            aria-hidden="true"
+          />
         </label>
-        <label className={styles.chk}>
+        <label className={styles.switchLbl}>
+          <span>Telegram</span>
           <input
             type="checkbox"
             checked={telegram}
@@ -200,7 +205,10 @@ export default function Notifications({ initial }: { initial: NotifyPrefs }) {
               setPref({ telegram: e.target.checked });
             }}
           />
-          Telegram
+          <span
+            className={telegram ? `${styles.switch} ${styles.switchOn}` : styles.switch}
+            aria-hidden="true"
+          />
         </label>
         <div className={styles.md}>
           Tắt một kênh thì bạn không nhận nhắc qua kênh đó. Thông báo chỉ để nhắc; xác nhận đã uống làm trong app.
@@ -226,7 +234,7 @@ export default function Notifications({ initial }: { initial: NotifyPrefs }) {
         ) : (
           <>
             <div className={styles.md}>Chưa kết nối. Tạo mã rồi gửi cho bot trong Telegram.</div>
-            <button type="button" className={styles.sec} onClick={createLinkCode} disabled={busy}>
+            <button type="button" className={styles.ghostBtn} style={{ alignSelf: "flex-start" }} onClick={createLinkCode} disabled={busy}>
               Tạo mã kết nối
             </button>
           </>

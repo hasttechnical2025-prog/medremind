@@ -83,6 +83,7 @@ export default function AdminAccounts({
   const [addPersonName, setAddPersonName] = useState("");
   const [deleteFor, setDeleteFor] = useState<string | null>(null);
   const [deleteTyped, setDeleteTyped] = useState("");
+  const [resetFor, setResetFor] = useState<string | null>(null);
 
   function togglePick(list: string[], setList: (v: string[]) => void, id: string) {
     setList(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
@@ -131,6 +132,7 @@ export default function AdminAccounts({
     await run(async () => {
       const data = await postJSON(`/api/admin/accounts/${a.id}/reset-password`, {});
       setCred({ username: a.username, password: data.password });
+      setResetFor(null);
       router.refresh();
     });
   }
@@ -199,15 +201,15 @@ export default function AdminAccounts({
               ) : null}
             </div>
           </div>
-          <div className={styles.accActions}>
-            <button type="button" className={styles.sec} disabled={busy} onClick={() => resetPassword(a)}>
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+            <button type="button" className={styles.ghostBtn} disabled={busy} onClick={() => setResetFor(resetFor === a.id ? null : a.id)}>
               <Icon name="key" />
               Cấp lại mật khẩu
             </button>
             {a.role === "follower" ? (
               <button
                 type="button"
-                className={styles.sec}
+                className={styles.ghostBtn}
                 disabled={busy}
                 onClick={() => {
                   setViewersFor(viewersFor === a.id ? null : a.id);
@@ -221,7 +223,7 @@ export default function AdminAccounts({
             {a.role === "user" ? (
               <button
                 type="button"
-                className={styles.sec}
+                className={styles.ghostBtn}
                 disabled={busy}
                 onClick={() => setAddPersonFor(addPersonFor === a.id ? null : a.id)}
               >
@@ -229,32 +231,55 @@ export default function AdminAccounts({
                 Thêm người dùng thuốc
               </button>
             ) : null}
-            {a.id === callerId ? null : (
-              <button
-                type="button"
-                className={a.active ? `${styles.sec} ${styles.secDng}` : styles.sec}
-                disabled={busy}
-                onClick={() => lockToggle(a)}
-              >
-                <Icon name="lock" />
-                {a.active ? "Khóa" : "Mở khóa"}
-              </button>
-            )}
-            {a.id === callerId ? null : (
-              <button
-                type="button"
-                className={`${styles.sec} ${styles.secDng}`}
-                disabled={busy}
-                onClick={() => {
-                  setDeleteFor(deleteFor === a.id ? null : a.id);
-                  setDeleteTyped("");
-                }}
-              >
-                <Icon name="trash" />
-                Xóa
-              </button>
-            )}
           </div>
+          {a.id === callerId ? null : (
+            <>
+              <div className={styles.dangerDiv}>Nguy hiểm</div>
+              <div className={styles.dangerRow}>
+                <button
+                  type="button"
+                  className={`${styles.textBtn} ${styles.textBad}`}
+                  disabled={busy}
+                  onClick={() => lockToggle(a)}
+                >
+                  <Icon name="lock" />
+                  {a.active ? "Khóa" : "Mở khóa"}
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.textBtn} ${styles.textBad}`}
+                  disabled={busy}
+                  onClick={() => {
+                    setDeleteFor(deleteFor === a.id ? null : a.id);
+                    setDeleteTyped("");
+                  }}
+                >
+                  <Icon name="trash" />
+                  Xóa
+                </button>
+              </div>
+            </>
+          )}
+
+          {resetFor === a.id ? (
+            <div className={styles.dngBox}>
+              <div className={styles.dngMsg}>
+                Cấp lại mật khẩu cho “{a.username}”? Mật khẩu cũ sẽ hết hiệu lực ngay. Mật khẩu mới chỉ
+                hiện MỘT LẦN — hãy ghi lại ngay.
+                {a.id === callerId
+                  ? " Đây là tài khoản bạn đang đăng nhập: lần mở app sau bạn phải nhập mật khẩu mới này."
+                  : ""}
+              </div>
+              <div className={styles.dngRow}>
+                <button type="button" className={styles.dngGo} disabled={busy} onClick={() => resetPassword(a)}>
+                  {busy ? "Đang cấp…" : "Cấp lại mật khẩu"}
+                </button>
+                <button type="button" className={styles.sec} onClick={() => setResetFor(null)}>
+                  Không
+                </button>
+              </div>
+            </div>
+          ) : null}
 
           {viewersFor === a.id ? (
             <div className={styles.subPanel}>
@@ -413,7 +438,7 @@ export default function AdminAccounts({
           </div>
         </div>
       ) : (
-        <button type="button" className={`${styles.sec} ${styles.block}`} onClick={() => setOpen(true)}>
+        <button type="button" className={styles.ghostBtn} style={{ width: "100%" }} onClick={() => setOpen(true)}>
           <Icon name="personPlus" />
           Tạo tài khoản
         </button>

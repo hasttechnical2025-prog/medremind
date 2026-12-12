@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rà soát UI — Hiện tại vs Đề xuất</title>
+<style>
+  :root{
+    --bg:#F6F7F4; --card:#FFFFFF; --ink:#14201C; --mute:#4B5B55; --line:#E1E7E3;
+    --acc:#0F766E; --accbg:#D8F0EA; --onacc:#FFFFFF; --sec-bg:#EDF1EF; --sec-bd:#C2CDC8;
+    --warn:#8A3F06; --warnbg:#FDECD3; --due-border:#E9B26B;
+    --bad:#8E1F1F; --badbg:#F9DADA;
+    --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#eceee9;color:var(--ink);font-family:var(--font);padding:28px 18px 60px;}
+  h1{font-size:1.5rem;margin:0 0 4px;}
+  .sub{color:var(--mute);margin:0 0 28px;font-size:.95rem;max-width:760px}
+  .block{max-width:880px;margin:0 auto 40px;}
+  .blockHead{font-size:1.15rem;font-weight:700;margin:0 0 4px;}
+  .blockWhy{color:var(--mute);font-size:.9rem;margin:0 0 16px;}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  @media (max-width:720px){.pair{grid-template-columns:1fr}}
+  .col{display:flex;flex-direction:column;gap:8px;}
+  .tag{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:999px;width:max-content;}
+  .tagBad{background:var(--badbg);color:var(--bad);}
+  .tagGood{background:var(--accbg);color:var(--acc);}
+  /* khung điện thoại */
+  .phone{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:14px;width:100%;max-width:360px;margin:0 auto;}
+  .note{font-size:.8rem;color:var(--mute);margin-top:6px;line-height:1.45}
+  /* ---- component thật của app ---- */
+  .slot{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;}
+  .sh{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+  .st{font-size:1.125rem;font-weight:700;} .sl{font-size:.875rem;color:var(--mute);}
+  .badge{font-size:.75rem;font-weight:600;padding:4px 8px;border-radius:8px;background:var(--line);color:var(--mute);white-space:nowrap;}
+  .ok{background:var(--accbg);color:var(--acc);} .due{background:var(--warnbg);color:var(--warn);} .late{background:var(--badbg);color:var(--bad);}
+  .mn{font-weight:600;} .md{font-size:.875rem;color:var(--mute);}
+  .tk{font-size:.8125rem;color:var(--acc);font-weight:600;}
+  .crit{margin-left:.4rem;font-size:.6875rem;font-weight:700;padding:2px 6px;border-radius:7px;background:var(--badbg);color:var(--bad);white-space:nowrap;}
+  .chk{width:24px;height:24px;border-radius:6px;border:2px solid var(--acc);flex:none;display:grid;place-items:center;color:var(--acc);font-weight:800;}
+  .chkOn{background:var(--acc);color:#fff;}
+  /* nút */
+  .go{min-height:48px;border:0;border-radius:14px;background:var(--acc);color:var(--onacc);font-size:1rem;font-weight:600;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;}
+  .sec{min-height:46px;border:1.5px solid var(--sec-bd);border-radius:12px;background:var(--sec-bg);color:var(--ink);font-size:.95rem;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;}
+  .dng{min-height:40px;border:1px solid var(--bad);border-radius:10px;background:var(--card);color:var(--bad);font-size:.85rem;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;}
+  .dngQuiet{border:none;background:transparent;color:var(--bad);min-height:38px;font-size:.85rem;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;}
+  .nowrap{white-space:nowrap;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  /* hàng thuốc hiện tại (bị ép 2 cột) */
+  .medBad{display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line);padding-top:10px;}
+  .medBad .body{flex:1;min-width:0;} .medBad .right{width:92px;text-align:right;flex:none;}
+  /* hàng thuốc đề xuất */
+  .medGood{display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line);padding-top:10px;}
+  .medGood .body{flex:1;min-width:0;}
+  /* ô nếu quên liều */
+  .fgBadWrap{padding-left:36px;}
+  .fgBadSum{background:var(--sec-bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:700;}
+  .fgBadNote{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 14px;font-size:.875rem;margin-top:6px;}
+  .fgGoodSum{display:inline-flex;align-items:center;gap:6px;color:var(--acc);font-weight:600;font-size:.9rem;margin-left:36px;}
+  .fgGoodNote{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:9px 13px;font-size:.875rem;margin:6px 0 0 36px;}
+  /* thẻ tài khoản */
+  .acc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;}
+  .accHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .rolechip{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accbg);color:var(--acc);}
+  .accWrapBad{display:flex;flex-wrap:wrap;gap:8px;}
+  .accWrapBad .sec,.accWrapBad .dng{flex:none;}
+  .divider{height:1px;background:var(--line);margin:2px 0;}
+  .dangerLabel{font-size:.72rem;color:var(--mute);font-weight:600;}
+  /* lịch sử */
+  .hrow{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;}
+  .hT{font-weight:700;flex:none;} .hB{flex:1;min-width:0;}
+  .hrowBad .acts{display:flex;gap:8px;margin-top:8px;} .hrowBad .acts .sec,.hrowBad .acts .dng{padding:0 8px;min-height:40px;}
+  .hGoodActs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+  .legendDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-right:6px;vertical-align:middle;}
+  .caption{font-size:.78rem;color:var(--mute);margin:10px 0 0;}
+</style>
+</head>
+<body>
+  <h1>Rà soát giao diện — Hiện tại → Đề xuất</h1>
+  <p class="sub">Dựng từ ảnh thật trên khung điện thoại 375px và CSS thật của app (design/tokens.css). Mỗi mục: bên trái là hiện trạng tôi vừa xem tận mắt, bên phải là bản đề xuất. Chưa đụng code.</p>
+
+  <!-- 1. HÔM NAY: hàng thuốc đã uống -->
+  <section class="block">
+    <div class="blockHead">1 · Tab Hôm nay — hàng thuốc đã xác nhận</div>
+    <p class="blockWhy">Hiện tại hàng bị ép thành 2 cột: cột phải chứa "Uống lúc 17:07" ăn hết chỗ, tên thuốc bị bóp hẹp nên gãy 2–3 dòng. Đề xuất: bỏ cột phải, cho tên thuốc chiếm trọn chiều ngang, giờ uống xuống dòng dưới.</p>
+    <div class="pair">
+      <div class="col">
+        <span class="tag tagBad">Hiện tại</span>
+        <div class="phone"><div class="slot">
+          <div class="sh"><div><div class="st">07:00</div><div class="sl">Sáng</div></div><span class="badge ok">Đã xác nhận</span></div>
+          <div class="medBad">
+            <div class="chk chkOn">✓</div>
+            <div class="body"><div class="mn">Levetiracetam (LERACET) 500mg</div><div class="md">1 viên · Viên nén oval màu vàng sẫm</div><div><span class="crit">Quan trọng</span></div></div>
+            <div class="right"><div class="tk">Uống lúc 17:07</div></div>
+          </div>
+        </div></div>
+        <p class="note">Tên gãy 3 dòng, "Uống lúc 17:07" chen cột phải.</p>
+      </div>
+      <div class="col">
+        <span class="tag tagGood">Đề xuất</span>
+        <div class="phone"><div class="slot">
+          <div class="sh"><div><div class="st">07:00</div><div class="sl">Sáng</div></div><span class="badge ok">Đã xác nhận</span></div>
+          <div class="medGood">
+            <div class="chk chkOn">✓</div>
+            <div class="body">
+              <div class="mn">Levetiracetam (LERACET) 500mg</div>
+              <div class="md">1 viên · Viên nén oval màu vàng sẫm <span class="crit">Quan trọng</span></div>
+              <div class="tk" style="margin-top:4px">Đã uống lúc 17:07</div>
+            </div>
+          </div>
+        </div></div>
+        <p class="note">Tên trọn 1 dòng, giờ uống nằm dưới — dễ đọc, gọn hơn.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. HÔM NAY: nếu quên liều -->
+  <section class="block">
+    <div class="blockHead">2 · Tab Hôm nay — ô "Nếu quên liều"</div>
+    <p class="blockWhy">Hiện tại là 2 hộp lồng nhau (hộp xám bọc tiêu đề + hộp vàng nội dung), trông như một ô nhập trống và chiếm nhiều chỗ. Đề xuất: một dòng bấm mở nhẹ nhàng, mở ra chỉ một hộp nội dung.</p>
+    <div class="pair">
+      <div class="col">
+        <span class="tag tagBad">Hiện tại</span>
+        <div class="phone"><div class="slot">
+          <div class="medGood"><div class="chk">✓</div><div class="body"><div class="mn">Levetiracetam (LERACET) 500mg</div><div class="md">1 viên · Viên nén oval màu vàng sẫm</div></div></div>
+          <div class="fgBadWrap">
+            <div class="fgBadSum">▼ Nếu quên liều</div>
+            <div class="fgBadNote">Không uống bù</div>
+          </div>
+        </div></div>
+        <p class="note">Hộp xám bọc ngoài thừa, nhìn nặng nề.</p>
+      </div>
+      <div class="col">
+        <span class="tag tagGood">Đề xuất</span>
+        <div class="phone"><div class="slot">
+          <div class="medGood"><div class="chk">✓</div><div class="body"><div class="mn">Levetiracetam (LERACET) 500mg</div><div class="md">1 viên · Viên nén oval màu vàng sẫm</div></div></div>
+          <div class="fgGoodSum">▾ Nếu quên liều</div>
+          <div class="fgGoodNote">Không uống bù</div>
+        </div></div>
+        <p class="note">Một dòng bấm + một hộp nội dung, bỏ hộp xám thừa.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. LỊCH SỬ -->
+  <section class="block">
+    <div class="blockHead">3 · Tab Lịch sử — nút admin trên mỗi dòng</div>
+    <p class="blockWhy">Hiện tại 2 nút bị nhồi vào cột giữa hẹp giữa giờ và badge nên gãy chữ: "Sửa giờ" 2 dòng, "Gỡ xác nhận" 3 dòng. Đề xuất: tên thuốc chiếm trọn chiều ngang, 2 nút đưa xuống một hàng riêng bên dưới, chia đều, không gãy chữ.</p>
+    <div class="pair">
+      <div class="col">
+        <span class="tag tagBad">Hiện tại</span>
+        <div class="phone"><div class="hrow hrowBad">
+          <div class="hT">17:07</div>
+          <div class="hB">
+            <div class="mn">Levetiracetam (LERACET) 500mg</div>
+            <div class="md">Lịch 07:00</div>
+            <div class="acts"><button class="sec" style="width:70px">Sửa giờ</button><button class="dng" style="width:70px">Gỡ xác nhận</button></div>
+          </div>
+          <span class="badge late">Trễ 607 phút</span>
+        </div></div>
+        <p class="note">Nút hẹp → chữ vỡ thành cột.</p>
+      </div>
+      <div class="col">
+        <span class="tag tagGood">Đề xuất</span>
+        <div class="phone"><div class="hrow" style="flex-direction:column;gap:0">
+          <div style="display:flex;gap:12px;align-items:flex-start;width:100%">
+            <div class="hT">17:07</div>
+            <div class="hB"><div class="mn">Levetiracetam (LERACET) 500mg</div><div class="md">Lịch 07:00</div></div>
+            <span class="badge late">Trễ 607 phút</span>
+          </div>
+          <div class="hGoodActs">
+            <button class="sec nowrap">Sửa giờ</button>
+            <button class="dng nowrap">Gỡ xác nhận</button>
+          </div>
+        </div></div>
+        <p class="note">Nút đủ rộng, một hàng, không gãy. (Có thể ẩn sau nút "Chỉnh sửa" để danh sách dài đỡ rối.)</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. TÀI KHOẢN: thẻ tài khoản -->
+  <section class="block">
+    <div class="blockHead">4 · Tab Tài khoản — cụm nút trong thẻ tài khoản</div>
+    <p class="blockWhy">Hiện tại các nút tự xuống dòng loạn: 3 cỡ khác nhau, "Xóa" rớt một mình, nút đỏ nguy hiểm trộn chung nút lành. Đề xuất: theo đúng mẫu "Ai lo thuốc" đã có sẵn trong app — nút quản lý chia đều ở trên, một vạch ngăn, rồi Khóa/Xóa tách xuống dưới và làm nhạt đi.</p>
+    <div class="pair">
+      <div class="col">
+        <span class="tag tagBad">Hiện tại</span>
+        <div class="phone"><div class="acc">
+          <div class="accHead"><span>👁</span><strong>Trần Kiên</strong><span class="rolechip">Người theo dõi</span></div>
+          <div class="md">Đăng nhập: trankien · Theo dõi: Minh Anh</div>
+          <div class="accWrapBad">
+            <button class="sec">Cấp lại mật khẩu</button>
+            <button class="sec">Sửa quyền xem</button>
+            <button class="dng">Khóa</button>
+            <button class="dng">Xóa</button>
+          </div>
+        </div></div>
+        <p class="note">Ragged, nút đỏ nằm xen giữa.</p>
+      </div>
+      <div class="col">
+        <span class="tag tagGood">Đề xuất</span>
+        <div class="phone"><div class="acc">
+          <div class="accHead"><span>👁</span><strong>Trần Kiên</strong><span class="rolechip">Người theo dõi</span></div>
+          <div class="md">Đăng nhập: trankien · Theo dõi: Minh Anh</div>
+          <div class="row2">
+            <button class="sec nowrap">Cấp lại mật khẩu</button>
+            <button class="sec nowrap">Sửa quyền xem</button>
+          </div>
+          <div class="divider"></div>
+          <div class="row2">
+            <button class="dngQuiet"><span class="legendDot"></span>Khóa</button>
+            <button class="dngQuiet"><span class="legendDot"></span>Xóa</button>
+          </div>
+        </div></div>
+        <p class="note">Việc quản lý ở trên; Khóa/Xóa tách dưới vạch, nhạt hơn — khó bấm nhầm.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. NGƯỜI UỐNG -->
+  <section class="block">
+    <div class="blockHead">5 · Tab Người uống — cặp nút "Tạo đơn thuốc / Thêm thuốc"</div>
+    <p class="blockWhy">Hiện tại chia 50/50 nên "Tạo đơn thuốc" không đủ rộng, gãy 2 dòng. Đề xuất: đưa "Thêm thuốc" (việc hay dùng) thành nút chính full-width ở trên, "Tạo đơn thuốc" là nút phụ full-width bên dưới — không gãy chữ, rõ việc chính.</p>
+    <div class="pair">
+      <div class="col">
+        <span class="tag tagBad">Hiện tại</span>
+        <div class="phone"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <button class="sec" style="height:60px">Tạo đơn thuốc</button>
+          <button class="go" style="height:60px">Thêm thuốc</button>
+        </div></div>
+        <p class="note">"Tạo đơn thuốc" gãy 2 dòng.</p>
+      </div>
+      <div class="col">
+        <span class="tag tagGood">Đề xuất</span>
+        <div class="phone"><div style="display:flex;flex-direction:column;gap:10px">
+          <button class="go nowrap">+ Thêm thuốc</button>
+          <button class="sec nowrap">Tạo đơn thuốc</button>
+        </div></div>
+        <p class="note">Nút chính nổi bật, cả hai 1 dòng.</p>
+      </div>
+    </div>
+  </section>
+
+  <p class="caption">Ghi chú thêm (ngoài nút): tiêu đề mỗi tab khi dài (vd "Người uống thuốc") bị chip "Quản trị · Quản trị" chen vào góc và lặp chữ — nên cho vai trò xuống một chip riêng dưới tiêu đề, hiển thị một lần. Ba kiểu nút nguy hiểm đang dùng lẫn lộn (viền đỏ / nền đỏ / chữ đỏ) nên gộp về một chuẩn.</p>
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng thiết kế mới — nhẹ & rõ phân cấp</title>
+<style>
+  :root{
+    --bg:#F6F7F4; --card:#FFFFFF; --ink:#14201C; --mute:#4B5B55; --line:#E1E7E3;
+    --acc:#0F766E; --accbg:#D8F0EA; --onacc:#FFFFFF; --sec-bg:#EDF1EF; --sec-bd:#C2CDC8;
+    --warn:#8A3F06; --warnbg:#FDECD3; --due:#E9B26B;
+    --bad:#8E1F1F; --badbg:#F9DADA;
+    --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#eceee9;color:var(--ink);font-family:var(--font);padding:26px 18px 70px;}
+  h1{font-size:1.45rem;margin:0 0 4px;}
+  .sub{color:var(--mute);margin:0 0 10px;font-size:.92rem;max-width:820px}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 26px;font-size:.82rem;color:var(--mute)}
+  .legend b{color:var(--ink)}
+  .block{max-width:820px;margin:0 auto 42px;}
+  .blockHead{font-size:1.1rem;font-weight:700;margin:0 0 14px;}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;}
+  @media (max-width:760px){.pair{grid-template-columns:1fr}}
+  .col{display:flex;flex-direction:column;gap:8px;}
+  .tag{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:999px;width:max-content;}
+  .tagOld{background:#e7e2e2;color:#7a6a6a;} .tagNew{background:var(--accbg);color:var(--acc);}
+  .phone{background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:12px;width:100%;max-width:360px;margin:0 auto;}
+  .scr{display:flex;flex-direction:column;}
+  /* ===== HEADER ===== */
+  .hd{padding:4px 2px 12px;}
+  .hd .date{font-size:.78rem;color:var(--mute);}
+  .hdOld h2{font-size:1.9rem;font-weight:800;margin:2px 0 0;line-height:1.05}
+  .hdOld .role{float:right;font-size:.8rem;font-weight:700;color:var(--acc);margin-top:14px}
+  .hdNew .top{display:flex;justify-content:space-between;align-items:baseline;}
+  .hdNew h2{font-size:1.3rem;font-weight:700;margin:2px 0 0;}
+  .hdNew .role{font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--sec-bg);color:var(--mute);}
+  /* ===== OLD components (nặng) ===== */
+  .oSum{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;gap:16px;align-items:center;margin-bottom:12px}
+  .oBig{font-size:2.125rem;font-weight:700;color:var(--acc);line-height:1}
+  .oLead{font-weight:600;font-size:.95rem}
+  .oBar{height:8px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}
+  .oBar>span{display:block;height:8px;background:var(--acc)}
+  .oSlot{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+  .oSlot.due{border-color:var(--due)}
+  .oSh{display:flex;justify-content:space-between;align-items:center}
+  .oSt{font-size:1.125rem;font-weight:700} .oSl{font-size:.875rem;color:var(--mute)}
+  .oMed{display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line);padding-top:10px}
+  .oMed .b{flex:1;min-width:0}.oMed .r{width:92px;text-align:right;flex:none}
+  .oGo{min-height:56px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-weight:600;font-size:1.0625rem;display:flex;align-items:center;justify-content:center;gap:8px}
+  .oChk{width:24px;height:24px;border-radius:6px;border:2px solid var(--acc);flex:none;display:grid;place-items:center;color:var(--acc);font-weight:800;font-size:.8rem}
+  .oChk.on{background:var(--acc);color:#fff}
+  .oTime{display:flex;justify-content:space-between;align-items:center}
+  .oTimeSel{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 14px;display:flex;align-items:center;gap:8px;font-size:1rem}
+  /* ===== NEW components (nhẹ) ===== */
+  .nSum{display:flex;align-items:center;gap:12px;padding:2px 4px 14px}
+  .nRing{font-size:1.4rem;font-weight:700;color:var(--acc);white-space:nowrap}
+  .nSumT{flex:1}
+  .nSumLead{font-size:.9rem;font-weight:600}
+  .nBar{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+  .nBar>span{display:block;height:6px;background:var(--acc)}
+  .nGroup{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px}
+  .nGH{display:flex;justify-content:space-between;align-items:center;padding:9px 13px;background:#fbfcfb;border-bottom:1px solid var(--line)}
+  .nGH .t{font-weight:700;font-size:.95rem} .nGH .t span{font-weight:400;color:var(--mute);font-size:.8rem;margin-left:4px}
+  .nRow{display:flex;gap:10px;align-items:center;padding:9px 13px;border-top:1px solid var(--line)}
+  .nRow:first-child{border-top:0}
+  .nRow .b{flex:1;min-width:0}
+  .nName{font-weight:600;font-size:.9rem}
+  .nDose{font-size:.8rem;color:var(--mute)}
+  .nDone{font-size:.78rem;color:var(--acc);font-weight:600;white-space:nowrap}
+  .nChk{width:20px;height:20px;border-radius:5px;border:1.5px solid var(--sec-bd);flex:none;display:grid;place-items:center;font-size:.7rem}
+  .nChk.on{background:var(--acc);border-color:var(--acc);color:#fff}
+  .nChk.done{border:0;color:var(--acc);font-size:.9rem}
+  .mini{font-size:.66rem;font-weight:700;padding:1px 6px;border-radius:6px;white-space:nowrap}
+  .miniCrit{background:var(--badbg);color:var(--bad)} .miniOk{background:var(--accbg);color:var(--acc)} .miniDue{background:var(--warnbg);color:var(--warn)} .miniLate{background:var(--badbg);color:var(--bad)}
+  /* due card nhẹ */
+  .nDue{background:var(--card);border:1px solid var(--due);border-radius:12px;padding:12px 13px;margin-bottom:12px;box-shadow:0 1px 0 rgba(233,178,107,.25)}
+  .nDueTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .nDueTime{font-size:1.05rem;font-weight:700} .nDueTime span{font-size:.8rem;color:var(--mute);font-weight:400;margin-left:6px}
+  .fgLink{display:inline-flex;align-items:center;gap:5px;color:var(--acc);font-weight:600;font-size:.82rem;margin:2px 0 0 30px}
+  .nDueFoot{display:flex;gap:10px;align-items:center;margin-top:10px}
+  .nSel{flex:none;min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:0 10px;display:flex;align-items:center;gap:6px;font-size:.9rem;color:var(--mute)}
+  .nGo{flex:1;min-height:44px;border:0;border-radius:11px;background:var(--acc);color:#fff;font-weight:600;font-size:.95rem;display:flex;align-items:center;justify-content:center;gap:7px}
+  /* ghost + text buttons */
+  .ghost{min-height:38px;border:1px solid var(--sec-bd);border-radius:9px;background:transparent;color:var(--ink);font-weight:600;font-size:.85rem;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px}
+  .txtBtn{min-height:34px;border:0;background:transparent;color:var(--acc);font-weight:600;font-size:.84rem;display:inline-flex;align-items:center;gap:6px;padding:0}
+  .txtBad{color:var(--bad)}
+  .note{font-size:.78rem;color:var(--mute);margin-top:4px;line-height:1.45}
+  /* ===== account specific ===== */
+  .secTitle{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:14px 2px 8px}
+  .nCard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:10px}
+  .nLine{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .nCardT{font-weight:600;font-size:.92rem}
+  .nCardS{font-size:.8rem;color:var(--mute)}
+  .sw{width:38px;height:22px;border-radius:999px;background:var(--acc);position:relative;flex:none}
+  .sw.off{background:var(--sec-bd)} .sw::after{content:"";position:absolute;top:2px;left:18px;width:18px;height:18px;border-radius:50%;background:#fff} .sw.off::after{left:2px}
+  .kv{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:.88rem}
+  .kv:first-child{border-top:0}
+  .kv input{width:58px;min-height:34px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-align:center;font-size:.9rem;font-family:inherit}
+  .accNew{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:10px}
+  .accHd{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:2px}
+  .roleMini{font-size:.66rem;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--accbg);color:var(--acc)}
+  .accSub{font-size:.8rem;color:var(--mute);margin-bottom:9px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .divLbl{display:flex;align-items:center;gap:8px;margin:9px 0 7px;font-size:.68rem;color:var(--mute);font-weight:600}
+  .divLbl::before,.divLbl::after{content:"";flex:1;height:1px;background:var(--line)}
+  .dRow{display:flex;gap:16px;justify-content:flex-end}
+  /* OLD account */
+  .oAcc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;display:flex;flex-direction:column;gap:10px}
+  .oWrap{display:flex;flex-wrap:wrap;gap:8px}
+  .oSec{min-height:46px;border:1.5px solid var(--sec-bd);border-radius:12px;background:var(--sec-bg);font-weight:600;font-size:.92rem;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px}
+  .oDng{min-height:44px;border:1px solid var(--bad);border-radius:10px;background:var(--card);color:var(--bad);font-weight:600;font-size:.88rem;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:6px}
+  .oGoBlk{min-height:48px;border:1.5px solid var(--sec-bd);border-radius:12px;background:var(--sec-bg);font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:12px}
+  .changes{max-width:820px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .changes h3{margin:0 0 8px;font-size:1rem}
+  .changes li{margin:4px 0;font-size:.88rem;color:var(--ink)}
+  .changes b{color:var(--acc)}
+</style>
+</head>
+<body>
+  <h1>Hướng thiết kế "nhẹ" — nút nhỏ lại, rõ phân cấp, gọn hơn</h1>
+  <p class="sub">Hai màn chính đặt cạnh bản hiện tại, cùng khung điện thoại 360px, cùng màu thương hiệu. Mục tiêu: một hành động chính nổi bật mỗi màn, phần còn lại nhẹ đi; thông tin dày và êm hơn. Chưa đụng code.</p>
+  <div class="legend">
+    <span><b>Nút chính</b> 56→44px · chỉ 1/màn</span>
+    <span><b>Nút phụ</b> → viền mảnh / chữ</span>
+    <span><b>Card</b> bo 16→12, gộp nhóm</span>
+    <span><b>Việc xong</b> = lặng · <b>việc cần làm</b> = nổi</span>
+  </div>
+
+  <!-- ============ HÔM NAY ============ -->
+  <section class="block">
+    <div class="blockHead">Tab Hôm nay</div>
+    <div class="pair">
+      <!-- OLD -->
+      <div class="col">
+        <span class="tag tagOld">Hiện tại</span>
+        <div class="phone"><div class="scr">
+          <div class="hd hdOld"><span class="role">Quản trị · Quản trị</span><div class="date">Thứ Bảy, 12/12/2026</div><h2>Hôm nay</h2></div>
+          <div class="oSum"><div class="oBig">2/3</div><div style="flex:1"><div class="oLead">Minh Anh: Còn 1 loại chưa xác nhận</div><div class="oBar"><span style="width:66%"></span></div></div></div>
+          <div class="oSlot"><div class="oSh"><div><div class="oSt">06:30</div><div class="oSl">Sáng</div></div><span class="mini miniOk">Đã xác nhận</span></div>
+            <div class="oMed"><div class="oChk on">✓</div><div class="b"><div class="nName">Sắt III hydroxyl (POLYHEMA)</div><div class="nDose">1 ống · Ống nhựa</div></div><div class="r"><div class="nDone">Uống lúc 17:07</div></div></div></div>
+          <div class="oSlot due"><div class="oSh"><div><div class="oSt">19:30</div><div class="oSl">Tối</div></div><span class="mini miniDue">Đến giờ</span></div>
+            <div class="oMed"><div class="oChk on">✓</div><div class="b"><div class="nName">Levetiracetam (LERACET) 500mg</div><div class="nDose">1 viên · Viên nén oval màu vàng sẫm</div><div><span class="mini miniCrit">Quan trọng</span></div></div></div>
+            <div class="oTime"><span class="oSl">Giờ uống</span><div class="oTimeSel">17 : 41 ▾</div></div>
+            <button class="oGo">✓ Xác nhận đã uống (1)</button></div>
+        </div></div>
+        <p class="note">Số to, 3 card rời, nút 56px — một màn chỉ vừa 2–3 mục, nhiều điểm nhấn.</p>
+      </div>
+      <!-- NEW -->
+      <div class="col">
+        <span class="tag tagNew">Bản mới</span>
+        <div class="phone"><div class="scr">
+          <div class="hd hdNew"><div class="date">Thứ Bảy, 12/12/2026</div><div class="top"><h2>Hôm nay</h2><span class="role">Quản trị</span></div></div>
+          <div class="nSum"><div class="nRing">2/3</div><div class="nSumT"><div class="nSumLead">Minh Anh · còn 1 chưa xác nhận</div><div class="nBar"><span style="width:66%"></span></div></div></div>
+
+          <!-- việc cần làm: nổi -->
+          <div class="nDue">
+            <div class="nDueTop"><div class="nDueTime">19:30 <span>Tối</span></div><span class="mini miniDue">Đến giờ</span></div>
+            <div class="nRow" style="padding:0;border:0"><div class="nChk on">✓</div><div class="b"><div class="nName">Levetiracetam (LERACET) 500mg <span class="mini miniCrit">Quan trọng</span></div><div class="nDose">1 viên · Viên nén oval màu vàng sẫm</div></div></div>
+            <a class="fgLink">▾ Nếu quên liều</a>
+            <div class="nDueFoot"><div class="nSel">17 : 41 ▾</div><button class="nGo">✓ Xác nhận đã uống</button></div>
+          </div>
+
+          <!-- việc xong: lặng, gộp 1 nhóm -->
+          <div class="nGroup">
+            <div class="nGH"><div class="t">Đã uống <span>2 loại</span></div><span class="mini miniOk">Xong</span></div>
+            <div class="nRow"><div class="nChk done">✓</div><div class="b"><div class="nName">Sắt III hydroxyl (POLYHEMA)</div><div class="nDose">1 ống · Ống nhựa</div></div><div class="nDone">06:30 → 17:07</div></div>
+            <div class="nRow"><div class="nChk done">✓</div><div class="b"><div class="nName">Levetiracetam (LERACET) 500mg</div><div class="nDose">1 viên · Viên nén oval</div></div><div class="nDone">07:00 → 17:07</div></div>
+          </div>
+        </div></div>
+        <p class="note">Việc cần làm nổi lên trên (viền cam, nút 44px). Việc đã xong gom một nhóm lặng lẽ → cả ngày gọn trong một màn, mắt biết nhìn đâu.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TÀI KHOẢN ============ -->
+  <section class="block">
+    <div class="blockHead">Tab Tài khoản</div>
+    <div class="pair">
+      <!-- OLD -->
+      <div class="col">
+        <span class="tag tagOld">Hiện tại (một đoạn)</span>
+        <div class="phone"><div class="scr">
+          <div class="hd hdOld"><span class="role">Quản trị · Quản trị</span><div class="date">Thứ Bảy, 12/12/2026</div><h2>Tài khoản</h2></div>
+          <div class="oAcc"><div class="accHd">👁 <strong>Trần Kiên</strong> <span class="roleMini">Người theo dõi</span></div><div class="accSub">Đăng nhập: trankien · Theo dõi: Minh Anh</div>
+            <div class="oWrap"><button class="oSec">Cấp lại mật khẩu</button><button class="oSec">Sửa quyền xem</button><button class="oDng">Khóa</button><button class="oDng">Xóa</button></div></div>
+          <div class="oAcc"><div class="accHd">👤 <strong>Minh Anh</strong> <span class="roleMini">Người dùng thuốc</span></div><div class="accSub">Đăng nhập: minhanh · Chủ của: Minh Anh</div>
+            <div style="display:flex;flex-direction:column;gap:8px"><button class="oSec">Cấp lại mật khẩu</button><button class="oSec">Thêm người dùng thuốc</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="oDng">Khóa</button><button class="oDng">Xóa</button></div></div></div>
+          <button class="oGoBlk">+ Tạo tài khoản</button>
+        </div></div>
+        <p class="note">Nút đô con, xếp ragged, nút đỏ trộn lẫn; "Cài đặt nhắc" nằm tận đáy.</p>
+      </div>
+      <!-- NEW -->
+      <div class="col">
+        <span class="tag tagNew">Bản mới</span>
+        <div class="phone"><div class="scr">
+          <div class="hd hdNew"><div class="date">Thứ Bảy, 12/12/2026</div><div class="top"><h2>Tài khoản</h2><span class="role">Quản trị</span></div></div>
+
+          <div class="secTitle">Của tôi</div>
+          <div class="nCard">
+            <div class="nLine"><div><div class="nCardT">Chữ lớn</div><div class="nCardS">Phóng to toàn bộ chữ</div></div><div class="sw off"></div></div>
+          </div>
+          <div class="nCard">
+            <div class="nLine"><div class="nCardT">Thông báo trên máy này</div><span class="mini miniOk">Đã bật</span></div>
+            <div class="kv" style="border-top:1px solid var(--line);margin-top:8px"><span>Thông báo đẩy</span><div class="sw"></div></div>
+            <div class="kv"><span>Telegram</span><div class="sw off"></div></div>
+            <div style="display:flex;gap:16px;margin-top:8px"><button class="txtBtn">Gửi thử</button><button class="txtBtn">Kết nối Telegram</button></div>
+          </div>
+
+          <div class="secTitle">Quản trị gia đình</div>
+          <div class="nCard">
+            <div class="nCardT" style="margin-bottom:2px">Cài đặt nhắc</div>
+            <div class="kv"><span>Nhắc lại sau (phút)</span><input value="15"></div>
+            <div class="kv"><span>Số lần nhắc tối đa</span><input value="2"></div>
+            <div class="kv"><span>Báo người theo dõi sau</span><input value="10"></div>
+          </div>
+
+          <div class="accNew">
+            <div class="accHd">👁 <strong>Trần Kiên</strong> <span class="roleMini">Người theo dõi</span></div>
+            <div class="accSub">trankien · theo dõi Minh Anh</div>
+            <div class="grid2"><button class="ghost">Cấp lại mật khẩu</button><button class="ghost">Sửa quyền xem</button></div>
+            <div class="divLbl">Nguy hiểm</div>
+            <div class="dRow"><button class="txtBtn txtBad">Khóa</button><button class="txtBtn txtBad">Xóa</button></div>
+          </div>
+          <div class="accNew">
+            <div class="accHd">👤 <strong>Minh Anh</strong> <span class="roleMini">Người dùng thuốc</span></div>
+            <div class="accSub">minhanh · chủ của Minh Anh</div>
+            <div class="grid2"><button class="ghost">Cấp lại mật khẩu</button><button class="ghost">Thêm người dùng</button></div>
+            <div class="divLbl">Nguy hiểm</div>
+            <div class="dRow"><button class="txtBtn txtBad">Khóa</button><button class="txtBtn txtBad">Xóa</button></div>
+          </div>
+          <button class="ghost" style="width:100%;min-height:42px">+ Tạo tài khoản</button>
+        </div></div>
+        <p class="note">Chia rõ "Của tôi" / "Quản trị gia đình"; công tắc thay checkbox; việc hiếm dùng thành chữ; Khóa/Xóa tách dưới vạch "Nguy hiểm", nhạt hẳn.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="changes">
+    <h3>Đổi những gì để thành "nhẹ"</h3>
+    <ul>
+      <li><b>Nút:</b> chính 56→44px và chỉ một nút đặc/màn; nút phụ thành viền mảnh hoặc chữ; việc hiếm dùng (Gửi thử, Kết nối) thành link chữ.</li>
+      <li><b>Phân cấp:</b> việc cần làm nổi (thẻ viền cam) đưa lên trên; việc đã xong gom một nhóm lặng lẽ bên dưới.</li>
+      <li><b>Mật độ:</b> bo góc 16→12, gộp nhiều dòng vào một khung thay vì mỗi mục một card rời; khoảng cách về một nhịp 10–12px.</li>
+      <li><b>Công tắc</b> thay ô vuông cho các lựa chọn bật/tắt — hợp cảm giác điện thoại hơn.</li>
+      <li><b>Tiêu đề</b> nhỏ một bậc; vai trò thành một chip nhỏ, hiện một lần (bỏ "Quản trị · Quản trị").</li>
+      <li><b>An toàn:</b> Khóa/Xóa tách khỏi nút lành, đặt dưới nhãn "Nguy hiểm", làm nhạt — khó bấm nhầm.</li>
+    </ul>
+  </div>
+</body>
+</html>

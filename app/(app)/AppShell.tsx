@@ -115,9 +115,7 @@ export default function AppShell({
           <div className={styles.date}>{formatLongDate(new Date())}</div>
           <h1 className={styles.ttl}>{title}</h1>
         </div>
-        <span className={styles.roleBadge}>
-          {profile.display_name} · {ROLE_LABEL[profile.role]}
-        </span>
+        <span className={styles.roleBadge}>{ROLE_LABEL[profile.role]}</span>
       </header>
 
       {showChips ? (

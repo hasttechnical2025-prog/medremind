@@ -62,6 +62,8 @@ export default async function AccountPage() {
         </div>
       </div>
 
+      <div className={styles.secLabel}>Của tôi</div>
+
       <LargeTextToggle initial={profile.large_text} />
 
       {notifyPrefs ? <Notifications initial={notifyPrefs} /> : null}
@@ -73,18 +75,21 @@ export default async function AccountPage() {
         </div>
       ) : null}
 
-      {isAdmin && accounts && people ? (
-        <AdminAccounts accounts={accounts} people={people} callerId={profile.id} />
+      {isAdmin && settings ? (
+        <>
+          <div className={styles.secLabel}>Quản trị gia đình</div>
+          <div className={styles.adminWrap}>
+            <div className={styles.sectionTitle}>
+              <Icon name="bell" className={styles.icoAcc} />
+              Cài đặt nhắc
+            </div>
+            <ReminderSettings settings={settings} />
+          </div>
+        </>
       ) : null}
 
-      {isAdmin && settings ? (
-        <div className={styles.adminWrap}>
-          <div className={styles.sectionTitle}>
-            <Icon name="bell" className={styles.icoAcc} />
-            Cài đặt nhắc
-          </div>
-          <ReminderSettings settings={settings} />
-        </div>
+      {isAdmin && accounts && people ? (
+        <AdminAccounts accounts={accounts} people={people} callerId={profile.id} />
       ) : null}
 
       {isAdmin ? (

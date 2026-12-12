@@ -28,32 +28,24 @@ export default function LargeTextToggle({ initial }: { initial: boolean }) {
   }
 
   return (
-    <div
-      className={styles.hrow}
-      style={{ flexDirection: "column", gap: "0.5rem" }}
-    >
-      <div className={styles.mn}>Hiển thị</div>
-      <label
-        className={styles.sl}
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "0.75rem",
-          minHeight: 44,
-        }}
-      >
+    <div className={styles.hrow}>
+      <label className={styles.switchLbl} style={{ flex: 1 }}>
+        <span>
+          <span className={styles.mn}>Chữ lớn</span>
+          <br />
+          <span className={styles.md}>Phóng to toàn bộ chữ cho dễ đọc</span>
+        </span>
         <input
           type="checkbox"
-          className={styles.check}
           checked={on}
           disabled={busy}
           onChange={(e) => toggle(e.target.checked)}
         />
-        Chữ lớn
+        <span
+          className={on ? `${styles.switch} ${styles.switchOn}` : styles.switch}
+          aria-hidden="true"
+        />
       </label>
-      <div className={styles.md}>
-        App chỉ nhắc và ghi lại. App không thay lời dặn của bác sĩ hoặc dược sĩ.
-      </div>
     </div>
   );
 }
