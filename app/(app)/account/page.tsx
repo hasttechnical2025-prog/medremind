@@ -1,9 +1,10 @@
 import { createClient } from "@/lib/supabase/server";
-import { getMyProfile } from "@/lib/data/profile";
+import { getMyProfile, getMyNotifyPrefs } from "@/lib/data/profile";
 import { listAccounts, listAllPeople } from "@/lib/data/accounts";
 import { getSettings, getSchemaStatus } from "@/lib/data/settings";
 import { appVersion } from "@/lib/version";
 import LargeTextToggle from "./LargeTextToggle";
+import Notifications from "./Notifications";
 import AdminAccounts from "./AdminAccounts";
 import ReminderSettings from "./ReminderSettings";
 import LogoutButton from "../LogoutButton";
@@ -24,6 +25,7 @@ export default async function AccountPage() {
   if (!profile) return null;
 
   const isAdmin = profile.role === "admin";
+  const notifyPrefs = await getMyNotifyPrefs();
   const [accounts, people, settings, schema, version] = isAdmin
     ? await Promise.all([
         listAccounts(supabase),
@@ -61,6 +63,8 @@ export default async function AccountPage() {
       </div>
 
       <LargeTextToggle initial={profile.large_text} />
+
+      {notifyPrefs ? <Notifications initial={notifyPrefs} /> : null}
 
       {isAdmin && schema?.behind ? (
         <div className={styles.ro}>

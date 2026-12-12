@@ -51,8 +51,10 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Bỏ qua tài nguyên tĩnh, icon, manifest, service worker.
+  // Bỏ qua tài nguyên tĩnh, icon, manifest, service worker, VÀ mọi route /api.
+  // Các route /api tự xác thực (admin JWT / CRON_SECRET / secret webhook Telegram);
+  // nếu để middleware chạy, cron và webhook (không có phiên đăng nhập) sẽ bị đẩy về /login.
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|icons/|manifest.webmanifest|sw.js).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|icons/|manifest.webmanifest|sw.js).*)",
   ],
 };
