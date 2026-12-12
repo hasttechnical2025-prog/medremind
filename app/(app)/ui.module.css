@@ -945,6 +945,7 @@ textarea.inp {
 }
 
 /* danh sách thuốc */
+/* Cặp nút đầu danh sách thuốc: 2 cột bằng nhau trên một hàng. */
 .listHead {
   display: grid;
   grid-template-columns: 1fr 1fr;
