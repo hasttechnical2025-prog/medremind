@@ -367,7 +367,7 @@
   font-size: 1rem;
   line-height: 1.3;
 }
-/* Dòng meta: trạng thái (chấm icon) · giờ uống · lịch · chi tiết · nút admin. */
+/* Dòng meta: trạng thái (chấm icon) · giờ uống · lịch · nút admin. */
 .hmeta {
   display: flex;
   align-items: center;
@@ -386,16 +386,6 @@
 .hdot {
   color: var(--line);
   font-size: 0.7rem;
-}
-.hnote {
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-.hnoteBad {
-  color: var(--bad);
-}
-.hnoteDue {
-  color: var(--warn);
 }
 /* Chấm trạng thái dạng icon tròn. */
 .statDot {

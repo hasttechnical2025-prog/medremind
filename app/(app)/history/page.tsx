@@ -11,19 +11,13 @@ import styles from "../ui.module.css";
 
 export const dynamic = "force-dynamic";
 
-// Trạng thái tuân thủ hiển thị bằng chấm icon (gọn, không đẩy tên thuốc xuống dòng).
+// Trạng thái tuân thủ hiển thị bằng chấm icon (gọn; giờ uống + icon là đủ hiểu).
 const STAT: Record<BadgeKind, { icon: string; dot: string }> = {
   ok: { icon: "check", dot: styles.statOk },
   late: { icon: "clock", dot: styles.statLate },
   due: { icon: "clock", dot: styles.statDue },
   bad: { icon: "xCircle", dot: styles.statLate },
   mute: { icon: "clock", dot: "" },
-};
-// Chữ chi tiết đi kèm (giữ số phút trễ/sớm, "Bỏ lỡ"); đúng giờ thì không cần.
-const NOTE_CLASS: Partial<Record<BadgeKind, string>> = {
-  late: styles.hnoteBad,
-  due: styles.hnoteDue,
-  bad: styles.hnoteBad,
 };
 
 export default async function HistoryPage({
@@ -71,7 +65,6 @@ export default async function HistoryPage({
             const badge = adherenceBadge(r.status, r.scheduled_at, r.taken_at);
             const when = r.taken_at ? formatTime(r.taken_at) : "—";
             const stat = STAT[badge.kind];
-            const noteCls = NOTE_CLASS[badge.kind];
             return (
               <div className={styles.hrow} key={r.id}>
                 <div className={styles.hname}>{r.medication.name}</div>
@@ -89,11 +82,6 @@ export default async function HistoryPage({
                   <span className={styles.hsched}>
                     Lịch {formatTime(r.scheduled_at)}
                   </span>
-                  {noteCls ? (
-                    <span className={`${styles.hnote} ${noteCls}`}>
-                      {badge.label}
-                    </span>
-                  ) : null}
                   {isAdmin ? (
                     <HistoryAdminRow
                       eventId={r.id}
