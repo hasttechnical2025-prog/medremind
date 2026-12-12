@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   diffMinutes,
+  vnTimeOnDateToISO,
   vnTimeTodayToISO,
   vnToday,
   vnTodayRangeUTC,
@@ -29,6 +30,21 @@ describe("vnTimeTodayToISO", () => {
   it("12:30 giờ VN hôm nay -> 05:30Z", () => {
     expect(vnTimeTodayToISO("12:30", new Date("2026-12-10T05:00:00Z"))).toBe(
       "2026-12-10T05:30:00.000Z",
+    );
+  });
+});
+
+describe("vnTimeOnDateToISO (giữ ngày của liều, đổi giờ)", () => {
+  it("đổi giờ về 08:00 VN trên ngày của liều -> 01:00Z cùng ngày", () => {
+    // Liều lúc 05:30Z = 12:30 VN ngày 10/12; sửa về 08:00 VN -> 01:00Z ngày 10/12.
+    expect(vnTimeOnDateToISO("2026-12-10T05:30:00Z", "08:00")).toBe(
+      "2026-12-10T01:00:00.000Z",
+    );
+  });
+  it("liều sát nửa đêm VN giữ đúng ngày lịch VN", () => {
+    // 17:30Z = 00:30 VN ngày 10/12; sửa về 23:00 VN -> 16:00Z ngày 10/12.
+    expect(vnTimeOnDateToISO("2026-12-09T17:30:00Z", "23:00")).toBe(
+      "2026-12-10T16:00:00.000Z",
     );
   });
 });

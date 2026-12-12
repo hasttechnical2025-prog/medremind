@@ -5,6 +5,7 @@ import { getHistory } from "@/lib/data/doses";
 import { formatDate, formatLongDate, formatTime } from "@/lib/format";
 import { adherenceBadge, type BadgeKind } from "@/lib/doseStatus";
 import type { DoseEvent } from "@/lib/types";
+import HistoryAdminRow from "./HistoryAdminRow";
 import styles from "../ui.module.css";
 
 export const dynamic = "force-dynamic";
@@ -27,6 +28,7 @@ export default async function HistoryPage({
   const profile = await getMyProfile();
   if (!profile) return null;
 
+  const isAdmin = profile.role === "admin";
   const people = await getViewablePeople();
   if (!people.length) {
     return <p className={styles.note}>Chưa có lần uống nào.</p>;
@@ -68,6 +70,13 @@ export default async function HistoryPage({
                   <div className={styles.md}>
                     Lịch {formatTime(r.scheduled_at)}
                   </div>
+                  {isAdmin ? (
+                    <HistoryAdminRow
+                      eventId={r.id}
+                      status={r.status}
+                      takenAt={r.taken_at}
+                    />
+                  ) : null}
                 </div>
                 <span className={`${styles.badge} ${KIND_CLASS[badge.kind]}`}>
                   {badge.label}

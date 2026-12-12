@@ -39,6 +39,17 @@ export function vnTimeTodayToISO(hhmm: string, now: Date = new Date()): string {
   return utc.toISOString();
 }
 
+/**
+ * Giờ "HH:mm" (giờ VN) đặt vào ĐÚNG NGÀY (giờ VN) của một thời điểm tham chiếu -> ISO UTC.
+ * Dùng khi admin sửa giờ uống trong Lịch sử: giữ nguyên ngày của liều, chỉ đổi giờ.
+ */
+export function vnTimeOnDateToISO(refISO: string, hhmm: string): string {
+  const { y, m, d } = vnToday(new Date(refISO));
+  const [hh, mm] = hhmm.split(":").map((x) => Number(x));
+  const utc = new Date(Date.UTC(y, m - 1, d, hh, mm) - VN_OFFSET_MIN * 60000);
+  return utc.toISOString();
+}
+
 /** Số phút lệch giữa lúc uống và lịch (dương = trễ, âm = sớm). */
 export function diffMinutes(takenISO: string, scheduledISO: string): number {
   return Math.round(
