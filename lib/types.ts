@@ -129,3 +129,10 @@ export interface SchemaStatus {
   expected: string; // EXPECTED_SCHEMA_VERSION
   behind: boolean; // applied < expected
 }
+
+/** Tùy chọn kênh thông báo của người đang đăng nhập (tab Tài khoản, Pha 3). */
+export interface NotifyPrefs {
+  notify_push: boolean;
+  notify_telegram: boolean;
+  telegram_connected: boolean; // true khi đã gán telegram_chat_id
+}
