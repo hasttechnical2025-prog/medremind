@@ -38,38 +38,39 @@ export default async function AccountPage() {
 
   return (
     <>
-      <div className={styles.hrow}>
-        <div className={styles.hrowB}>
-          <div className={styles.mn}>
-            <Icon name="person" className={styles.icoAcc} />
-            {profile.display_name}
-          </div>
-          <div className={styles.md}>
-            Tên đăng nhập: {profile.username} · {ROLE_LABEL[profile.role]}
-          </div>
+      <div className={styles.cardGroup} style={{ marginBottom: "0.5rem" }}>
+        <div className={styles.setRow}>
+          <Icon name="person" className={styles.rowIco} />
+          <span className={styles.setLead}>
+            <span className={styles.setT}>{profile.display_name}</span>
+            <span className={styles.setS}>Đăng nhập: {profile.username}</span>
+          </span>
+          <span className={styles.accRl}>{ROLE_LABEL[profile.role]}</span>
+        </div>
+        <div className={styles.setRow}>
+          <Icon name="lock" className={styles.rowIco} />
+          <span className={styles.setLead}>
+            <span className={styles.setS}>
+              Đăng nhập được giữ trên máy này. Chỉ bấm Đăng xuất khi đổi máy.
+            </span>
+          </span>
         </div>
       </div>
 
-      <div className={styles.hrow}>
-        <div className={styles.hrowB}>
-          <div className={styles.mn}>
-            <Icon name="lock" className={styles.icoAcc} />
-            Đăng nhập được giữ trên máy này
-          </div>
-          <div className={styles.md}>
-            Bạn không cần nhập lại mỗi lần mở app. Chỉ bấm Đăng xuất khi đổi máy.
-          </div>
-        </div>
-      </div>
+      <div className={styles.zone}>Của tôi</div>
 
-      <div className={styles.secLabel}>Của tôi</div>
-
+      <div className={styles.grpTitle}>Hiển thị</div>
       <LargeTextToggle initial={profile.large_text} />
 
-      {notifyPrefs ? <Notifications initial={notifyPrefs} /> : null}
+      {notifyPrefs ? (
+        <>
+          <div className={styles.grpTitle}>Thông báo</div>
+          <Notifications initial={notifyPrefs} />
+        </>
+      ) : null}
 
       {isAdmin && schema?.behind ? (
-        <div className={styles.ro}>
+        <div className={styles.ro} style={{ marginTop: "0.75rem" }}>
           Cơ sở dữ liệu đang ở phiên bản {schema.applied ?? "chưa có"}, cũ hơn app (cần{" "}
           {schema.expected}). Hãy chạy các migration mới trên Supabase trước khi dùng tính năng mới.
         </div>
@@ -77,34 +78,33 @@ export default async function AccountPage() {
 
       {isAdmin && settings ? (
         <>
-          <div className={styles.secLabel}>Quản trị gia đình</div>
-          <div className={styles.adminWrap}>
-            <div className={styles.sectionTitle}>
-              <Icon name="bell" className={styles.icoAcc} />
-              Cài đặt nhắc
-            </div>
-            <ReminderSettings settings={settings} />
+          <div className={`${styles.zone} ${styles.zoneAdmin}`}>
+            Quản trị gia đình <span className={styles.zoneHint}>· chỉ admin</span>
           </div>
+          <div className={styles.grpTitle}>Cài đặt nhắc</div>
+          <ReminderSettings settings={settings} />
         </>
       ) : null}
 
       {isAdmin && accounts && people ? (
-        <AdminAccounts accounts={accounts} people={people} callerId={profile.id} />
+        <>
+          <div className={styles.grpTitle}>Tài khoản gia đình</div>
+          <AdminAccounts accounts={accounts} people={people} callerId={profile.id} />
+        </>
       ) : null}
 
       {isAdmin ? (
-        <p className={styles.note}>Phiên bản app: {version}</p>
+        <p className={styles.footNote} style={{ marginTop: "1rem" }}>
+          Phiên bản app: {version}
+        </p>
       ) : null}
 
-      <div>
+      <div style={{ marginTop: "1rem" }}>
         <LogoutButton />
       </div>
 
-      <p className={styles.note}>
+      <p className={styles.footNote} style={{ marginTop: "0.875rem" }}>
         App chỉ nhắc và ghi lại. App không thay lời dặn của bác sĩ hoặc dược sĩ.
-      </p>
-      <p className={styles.note}>
-        Không có đăng ký công khai. Mọi tài khoản do quản trị viên cấp.
       </p>
     </>
   );

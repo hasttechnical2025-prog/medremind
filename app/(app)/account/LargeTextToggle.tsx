@@ -11,8 +11,7 @@ export default function LargeTextToggle({ initial }: { initial: boolean }) {
 
   async function toggle(next: boolean) {
     setOn(next);
-    if (next)
-      document.documentElement.setAttribute("data-large-text", "true");
+    if (next) document.documentElement.setAttribute("data-large-text", "true");
     else document.documentElement.removeAttribute("data-large-text");
     setBusy(true);
     try {
@@ -28,12 +27,11 @@ export default function LargeTextToggle({ initial }: { initial: boolean }) {
   }
 
   return (
-    <div className={styles.hrow}>
-      <label className={styles.switchLbl} style={{ flex: 1 }}>
-        <span>
-          <span className={styles.mn}>Chữ lớn</span>
-          <br />
-          <span className={styles.md}>Phóng to toàn bộ chữ cho dễ đọc</span>
+    <div className={styles.cardGroup}>
+      <label className={styles.setRow}>
+        <span className={styles.setLead}>
+          <span className={styles.setT}>Chữ lớn</span>
+          <span className={styles.setS}>Phóng to toàn bộ chữ cho dễ đọc</span>
         </span>
         <input
           type="checkbox"

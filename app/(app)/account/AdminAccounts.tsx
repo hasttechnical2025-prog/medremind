@@ -166,98 +166,103 @@ export default function AdminAccounts({
   const unowned = people.filter((p) => p.owner_profile_id === null);
 
   return (
-    <div className={styles.adminWrap}>
-      <div className={styles.sectionTitle}>
-        <Icon name="person" className={styles.icoAcc} />
-        Tài khoản
-      </div>
-
+    <>
       {cred ? <CredCard cred={cred} onDone={() => setCred(null)} /> : null}
       {error ? <p className={styles.errRow}>{error}</p> : null}
 
       {accounts.map((a) => (
-        <div key={a.id} className={styles.acc}>
-          <div className={styles.accTop}>
-            <div>
-              <div className={styles.mn}>
-                <Icon
-                  name={a.role === "admin" ? "shield" : a.role === "follower" ? "eye" : "person"}
-                  className={styles.icoAcc}
-                />
-                {a.display_name}
-                <span
-                  className={a.active ? `${styles.badge} ${styles.ok}` : styles.badge}
-                  style={{ marginLeft: "0.5rem" }}
-                >
-                  {a.active ? ROLE_LABEL[a.role] : "Đã khóa"}
-                </span>
-              </div>
-              <div className={styles.md}>Đăng nhập: {a.username}</div>
-              {a.owns.length ? (
-                <div className={styles.md}>Chủ của: {a.owns.map((o) => o.display_name).join(", ")}</div>
-              ) : null}
-              {a.views.length ? (
-                <div className={styles.md}>Theo dõi: {a.views.map((o) => o.display_name).join(", ")}</div>
-              ) : null}
+        <div key={a.id} className={styles.cardGroup} style={{ marginBottom: "0.625rem" }}>
+          <div className={styles.accHd}>
+            <Icon
+              name={a.role === "admin" ? "shield" : a.role === "follower" ? "eye" : "person"}
+              className={styles.icoAcc}
+            />
+            <span className={styles.accNm}>{a.display_name}</span>
+            <span className={a.active ? styles.accRl : styles.badge}>
+              {a.active ? ROLE_LABEL[a.role] : "Đã khóa"}
+            </span>
+          </div>
+          <div className={styles.accSub}>
+            Đăng nhập: {a.username}
+            {a.owns.length ? ` · Chủ của: ${a.owns.map((o) => o.display_name).join(", ")}` : ""}
+            {a.views.length ? ` · Theo dõi: ${a.views.map((o) => o.display_name).join(", ")}` : ""}
+          </div>
+
+          <button
+            type="button"
+            className={styles.rowBtn}
+            disabled={busy}
+            onClick={() => setResetFor(resetFor === a.id ? null : a.id)}
+          >
+            <div className={styles.setRow}>
+              <Icon name="key" className={styles.rowIco} />
+              <span className={styles.setLead}>
+                <span className={styles.setT}>Cấp lại mật khẩu</span>
+              </span>
+              <span className={styles.chev}>›</span>
             </div>
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-            <button type="button" className={styles.ghostBtn} disabled={busy} onClick={() => setResetFor(resetFor === a.id ? null : a.id)}>
-              <Icon name="key" />
-              Cấp lại mật khẩu
+          </button>
+          {a.role === "follower" ? (
+            <button
+              type="button"
+              className={styles.rowBtn}
+              disabled={busy}
+              onClick={() => {
+                setViewersFor(viewersFor === a.id ? null : a.id);
+                setViewerPick(a.views.map((v) => v.id));
+              }}
+            >
+              <div className={styles.setRow}>
+                <Icon name="eye" className={styles.rowIco} />
+                <span className={styles.setLead}>
+                  <span className={styles.setT}>Sửa quyền xem</span>
+                </span>
+                <span className={styles.chev}>›</span>
+              </div>
             </button>
-            {a.role === "follower" ? (
-              <button
-                type="button"
-                className={styles.ghostBtn}
-                disabled={busy}
-                onClick={() => {
-                  setViewersFor(viewersFor === a.id ? null : a.id);
-                  setViewerPick(a.views.map((v) => v.id));
-                }}
-              >
-                <Icon name="eye" />
-                Sửa quyền xem
-              </button>
-            ) : null}
-            {a.role === "user" ? (
-              <button
-                type="button"
-                className={styles.ghostBtn}
-                disabled={busy}
-                onClick={() => setAddPersonFor(addPersonFor === a.id ? null : a.id)}
-              >
-                <Icon name="personPlus" />
-                Thêm người dùng thuốc
-              </button>
-            ) : null}
-          </div>
+          ) : null}
+          {a.role === "user" ? (
+            <button
+              type="button"
+              className={styles.rowBtn}
+              disabled={busy}
+              onClick={() => setAddPersonFor(addPersonFor === a.id ? null : a.id)}
+            >
+              <div className={styles.setRow}>
+                <Icon name="personPlus" className={styles.rowIco} />
+                <span className={styles.setLead}>
+                  <span className={styles.setT}>Thêm người dùng thuốc</span>
+                </span>
+                <span className={styles.chev}>›</span>
+              </div>
+            </button>
+          ) : null}
           {a.id === callerId ? null : (
             <>
-              <div className={styles.dangerDiv}>Nguy hiểm</div>
-              <div className={styles.dangerRow}>
-                <button
-                  type="button"
-                  className={`${styles.textBtn} ${styles.textBad}`}
-                  disabled={busy}
-                  onClick={() => lockToggle(a)}
-                >
-                  <Icon name="lock" />
-                  {a.active ? "Khóa" : "Mở khóa"}
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.textBtn} ${styles.textBad}`}
-                  disabled={busy}
-                  onClick={() => {
-                    setDeleteFor(deleteFor === a.id ? null : a.id);
-                    setDeleteTyped("");
-                  }}
-                >
-                  <Icon name="trash" />
-                  Xóa
-                </button>
-              </div>
+              <button type="button" className={styles.rowBtn} disabled={busy} onClick={() => lockToggle(a)}>
+                <div className={`${styles.setRow} ${styles.rowDanger}`}>
+                  <Icon name="lock" className={styles.rowIco} />
+                  <span className={styles.setLead}>
+                    <span className={styles.setT}>{a.active ? "Khóa tài khoản" : "Mở khóa tài khoản"}</span>
+                  </span>
+                </div>
+              </button>
+              <button
+                type="button"
+                className={styles.rowBtn}
+                disabled={busy}
+                onClick={() => {
+                  setDeleteFor(deleteFor === a.id ? null : a.id);
+                  setDeleteTyped("");
+                }}
+              >
+                <div className={`${styles.setRow} ${styles.rowDanger}`}>
+                  <Icon name="trash" className={styles.rowIco} />
+                  <span className={styles.setLead}>
+                    <span className={styles.setT}>Xóa tài khoản</span>
+                  </span>
+                </div>
+              </button>
             </>
           )}
 
@@ -438,11 +443,16 @@ export default function AdminAccounts({
           </div>
         </div>
       ) : (
-        <button type="button" className={styles.ghostBtn} style={{ width: "100%" }} onClick={() => setOpen(true)}>
+        <button
+          type="button"
+          className={styles.ghostBtn}
+          style={{ width: "100%", marginTop: "0.25rem" }}
+          onClick={() => setOpen(true)}
+        >
           <Icon name="personPlus" />
-          Tạo tài khoản
+          Tạo tài khoản mới
         </button>
       )}
-    </div>
+    </>
   );
 }

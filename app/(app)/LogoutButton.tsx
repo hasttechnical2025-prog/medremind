@@ -18,11 +18,7 @@ export default function LogoutButton() {
   }
 
   return (
-    <button
-      className={`${styles.sec} ${styles.secDng}`}
-      onClick={out}
-      disabled={busy}
-    >
+    <button className={styles.logoutBtn} onClick={out} disabled={busy}>
       <Icon name="logout" />
       {busy ? "Đang đăng xuất…" : "Đăng xuất"}
     </button>

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tab Tài khoản — thiết kế lại kiểu trang Cài đặt</title>
+<style>
+  :root{
+    --bg:#F6F7F4; --card:#FFFFFF; --ink:#14201C; --mute:#4B5B55; --line:#E1E7E3;
+    --acc:#0F766E; --accbg:#D8F0EA; --onacc:#FFFFFF; --sec-bg:#EDF1EF; --sec-bd:#C2CDC8;
+    --warn:#8A3F06; --warnbg:#FDECD3; --bad:#8E1F1F; --badbg:#F9DADA;
+    --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#eceee9;color:var(--ink);font-family:var(--font);padding:24px 16px 60px;}
+  h1{font-size:1.3rem;margin:0 0 4px}
+  .sub{color:var(--mute);font-size:.9rem;margin:0 0 20px;max-width:760px}
+  .wrap{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
+  .phone{background:var(--bg);width:360px;max-width:100%;border:1px solid var(--line);border-radius:26px;padding:14px 12px 20px;}
+  .fixes{flex:1;min-width:300px;max-width:430px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .fixes h3{margin:0 0 10px;font-size:1rem}
+  .fixes li{margin:7px 0;font-size:.86rem;line-height:1.5}
+  .fixes b{color:var(--acc)}
+  .ico{width:20px;height:20px;flex:none;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+  /* header */
+  .hd{display:flex;justify-content:space-between;align-items:flex-start;padding:6px 6px 4px}
+  .hd .date{font-size:.78rem;color:var(--mute)}
+  .hd h2{font-size:1.3rem;font-weight:700;margin:2px 0 0}
+  .hd .role{font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--sec-bg);color:var(--mute);margin-top:6px}
+
+  /* MACRO ZONE heading */
+  .zone{display:flex;align-items:center;gap:9px;margin:22px 4px 9px;font-size:1rem;font-weight:800;letter-spacing:.01em}
+  .zone .bar{width:4px;height:17px;border-radius:2px;background:var(--acc)}
+  .zone.admin .bar{background:var(--warn)}
+  .zone .hint{font-weight:400;font-size:.76rem;color:var(--mute)}
+
+  /* GROUP (titled card) */
+  .grpTitle{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:12px 8px 5px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+
+  .row{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:40px}
+  .row + .row{border-top:1px solid var(--line)}
+  .row .lead{flex:1;min-width:0}
+  .row .t{font-size:.92rem;font-weight:600}
+  .row .s{font-size:.78rem;color:var(--mute);margin-top:1px}
+  .row .val{font-size:.92rem;color:var(--mute)}
+  .chev{color:var(--sec-bd);font-size:1.1rem;flex:none}
+  .rowBtn{width:100%;background:none;border:0;font:inherit;text-align:left;cursor:pointer;color:inherit}
+  .rowIco{color:var(--acc)}
+  .rowDanger .t,.rowDanger .rowIco{color:var(--bad)}
+
+  /* switch */
+  .sw{position:relative;width:46px;height:28px;border-radius:999px;background:var(--sec-bd);flex:none}
+  .sw.on{background:var(--acc)}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .sw.on::after{left:21px}
+
+  /* small input (settings) */
+  .numin{width:64px;height:36px;border:1px solid var(--line);border-radius:9px;background:var(--bg);text-align:center;font:inherit;font-size:.95rem;color:var(--ink)}
+
+  /* action button inside a row (Gửi thử) */
+  .pill{min-height:34px;border:1.5px solid var(--acc);border-radius:9px;background:transparent;color:var(--acc);font-weight:600;font-size:.84rem;padding:0 14px;display:inline-flex;align-items:center;gap:6px;flex:none}
+  .pillGhost{border-color:var(--sec-bd);color:var(--ink)}
+
+  /* save row */
+  .saveRow{display:flex;justify-content:flex-end;padding:10px 14px;border-top:1px solid var(--line)}
+  .saveBtn{min-height:38px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:600;font-size:.88rem;padding:0 18px;display:inline-flex;align-items:center;gap:6px}
+
+  /* account block header row */
+  .accHd{display:flex;align-items:center;gap:9px;padding:11px 14px 8px}
+  .accHd .nm{font-weight:700;font-size:.95rem}
+  .accHd .rl{font-size:.64rem;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--accbg);color:var(--acc)}
+  .accSub{font-size:.78rem;color:var(--mute);padding:0 14px 8px;margin-top:-4px}
+  .dangerSep{font-size:.64rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--bad);background:var(--badbg);padding:5px 14px}
+
+  /* bottom buttons */
+  .logout{width:100%;min-height:48px;margin-top:16px;border:1.5px solid var(--bad);border-radius:12px;background:transparent;color:var(--bad);font-weight:600;font-size:.95rem;display:flex;align-items:center;justify-content:center;gap:8px}
+  .ghostFull{width:100%;min-height:44px;border:1.5px solid var(--sec-bd);border-radius:12px;background:transparent;color:var(--ink);font-weight:600;font-size:.9rem;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:4px}
+  .foot{font-size:.78rem;color:var(--mute);text-align:left;margin:16px 6px 0;line-height:1.5}
+</style>
+</head>
+<body>
+  <h1>Tab Tài khoản — thiết kế lại kiểu "trang Cài đặt"</h1>
+  <p class="sub">Mỗi vùng là một khối rõ ràng; trong khối, mọi dòng căn trái đồng nhất, điều khiển nằm bên phải. Nhìn là biết đâu là vùng của tôi, đâu là vùng quản trị. Khung 360px. Chưa đụng code.</p>
+
+  <div class="wrap">
+    <!-- ======= PHONE ======= -->
+    <div class="phone">
+      <div class="hd">
+        <div><div class="date">Thứ Bảy, 12/12/2026</div><h2>Tài khoản</h2></div>
+        <span class="role">Quản trị</span>
+      </div>
+
+      <!-- Hồ sơ -->
+      <div class="card" style="margin-top:8px">
+        <div class="row">
+          <svg class="ico rowIco" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 19.5a6.5 6.5 0 0 1 13 0"/></svg>
+          <div class="lead"><div class="t">Quản trị</div><div class="s">Đăng nhập: admin</div></div>
+          <span class="role" style="background:var(--accbg);color:var(--acc)">Quản trị</span>
+        </div>
+        <div class="row">
+          <svg class="ico rowIco" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          <div class="lead"><div class="s">Đăng nhập được giữ trên máy này. Chỉ bấm Đăng xuất khi đổi máy.</div></div>
+        </div>
+      </div>
+
+      <!-- ===== ZONE: CỦA TÔI ===== -->
+      <div class="zone"><span class="bar"></span>Của tôi</div>
+
+      <div class="grpTitle">Hiển thị</div>
+      <div class="card">
+        <label class="row">
+          <div class="lead"><div class="t">Chữ lớn</div><div class="s">Phóng to toàn bộ chữ cho dễ đọc</div></div>
+          <span class="sw"></span>
+        </label>
+      </div>
+
+      <div class="grpTitle">Thông báo</div>
+      <div class="card">
+        <label class="row">
+          <div class="lead"><div class="t">Thông báo trên máy này</div><div class="s">Bật để máy này nhận nhắc</div></div>
+          <span class="sw on"></span>
+        </label>
+        <div class="row">
+          <div class="lead"><div class="s">Kiểm tra máy có nhận được không</div></div>
+          <button class="pill pillGhost">Gửi thử</button>
+        </div>
+        <label class="row">
+          <div class="lead"><div class="t">Kênh: Thông báo đẩy</div></div>
+          <span class="sw on"></span>
+        </label>
+        <label class="row">
+          <div class="lead"><div class="t">Kênh: Telegram</div></div>
+          <span class="sw"></span>
+        </label>
+        <div class="row">
+          <div class="lead"><div class="t">Kết nối Telegram</div><div class="s">Chưa kết nối</div></div>
+          <button class="pill">Tạo mã</button>
+        </div>
+      </div>
+
+      <!-- ===== ZONE: QUẢN TRỊ GIA ĐÌNH ===== -->
+      <div class="zone admin"><span class="bar"></span>Quản trị gia đình <span class="hint">· chỉ admin</span></div>
+
+      <div class="grpTitle">Cài đặt nhắc</div>
+      <div class="card">
+        <div class="row"><div class="lead"><div class="t">Nhắc lại sau</div><div class="s">phút</div></div><input class="numin" value="15"></div>
+        <div class="row"><div class="lead"><div class="t">Số lần nhắc tối đa</div></div><input class="numin" value="2"></div>
+        <div class="row"><div class="lead"><div class="t">Báo người theo dõi sau</div><div class="s">phút</div></div><input class="numin" value="10"></div>
+        <div class="row"><div class="lead"><div class="t">Đánh dấu bỏ lỡ sau</div><div class="s">phút</div></div><input class="numin" value="90"></div>
+        <div class="saveRow"><button class="saveBtn">✓ Lưu cài đặt</button></div>
+      </div>
+
+      <div class="grpTitle">Tài khoản gia đình</div>
+
+      <!-- account 1 -->
+      <div class="card" style="margin-bottom:10px">
+        <div class="accHd">
+          <svg class="ico rowIco" viewBox="0 0 24 24"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></svg>
+          <span class="nm">Trần Kiên</span><span class="rl">Người theo dõi</span>
+        </div>
+        <div class="accSub">Đăng nhập: trankien · Theo dõi: Minh Anh</div>
+        <button class="rowBtn"><div class="row"><svg class="ico rowIco" viewBox="0 0 24 24"><circle cx="8" cy="16" r="3.3"/><path d="M10.4 13.6l6.8-6.8 2 2-1.6 1.6"/></svg><div class="lead"><div class="t">Cấp lại mật khẩu</div></div><span class="chev">›</span></div></button>
+        <button class="rowBtn"><div class="row"><svg class="ico rowIco" viewBox="0 0 24 24"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></svg><div class="lead"><div class="t">Sửa quyền xem</div></div><span class="chev">›</span></div></button>
+        <div class="dangerSep">Nguy hiểm</div>
+        <button class="rowBtn"><div class="row rowDanger"><svg class="ico rowIco" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div class="lead"><div class="t">Khóa tài khoản</div></div></div></button>
+        <button class="rowBtn"><div class="row rowDanger"><svg class="ico rowIco" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.8h6V7"/><path d="M6.5 7l.9 13h9.2l.9-13"/></svg><div class="lead"><div class="t">Xóa tài khoản</div></div></div></button>
+      </div>
+
+      <!-- account 2 -->
+      <div class="card" style="margin-bottom:10px">
+        <div class="accHd">
+          <svg class="ico rowIco" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 19.5a6.5 6.5 0 0 1 13 0"/></svg>
+          <span class="nm">Minh Anh</span><span class="rl">Người dùng thuốc</span>
+        </div>
+        <div class="accSub">Đăng nhập: minhanh · Chủ của: Minh Anh</div>
+        <button class="rowBtn"><div class="row"><svg class="ico rowIco" viewBox="0 0 24 24"><circle cx="8" cy="16" r="3.3"/><path d="M10.4 13.6l6.8-6.8 2 2-1.6 1.6"/></svg><div class="lead"><div class="t">Cấp lại mật khẩu</div></div><span class="chev">›</span></div></button>
+        <button class="rowBtn"><div class="row"><svg class="ico rowIco" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M18 8.5v5M15.5 11h5"/></svg><div class="lead"><div class="t">Thêm người dùng thuốc</div></div><span class="chev">›</span></div></button>
+        <div class="dangerSep">Nguy hiểm</div>
+        <button class="rowBtn"><div class="row rowDanger"><svg class="ico rowIco" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div class="lead"><div class="t">Khóa tài khoản</div></div></div></button>
+        <button class="rowBtn"><div class="row rowDanger"><svg class="ico rowIco" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.8h6V7"/><path d="M6.5 7l.9 13h9.2l.9-13"/></svg><div class="lead"><div class="t">Xóa tài khoản</div></div></div></button>
+      </div>
+
+      <button class="ghostFull"><svg class="ico" viewBox="0 0 24 24" style="stroke:var(--acc)"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M18 8.5v5M15.5 11h5"/></svg>Tạo tài khoản mới</button>
+
+      <button class="logout"><svg class="ico" viewBox="0 0 24 24"><path d="M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/><path d="M4 12h11"/><path d="M8 8l-4 4 4 4"/></svg>Đăng xuất</button>
+
+      <div class="foot">App chỉ nhắc và ghi lại. App không thay lời dặn của bác sĩ hoặc dược sĩ.</div>
+    </div>
+
+    <!-- ======= FIX LIST ======= -->
+    <div class="fixes">
+      <h3>8 điểm bạn nêu → sửa thế nào</h3>
+      <ol>
+        <li><b>Phân vùng:</b> hai vùng lớn "Của tôi" / "Quản trị gia đình" có tiêu đề đậm + thanh màu bên trái (teal / nâu). Trong mỗi vùng là các nhóm có tiêu đề nhỏ (Hiển thị, Thông báo, Cài đặt nhắc, Tài khoản gia đình). Nhìn là tách bạch.</li>
+        <li><b>(a)</b> "Thông báo trên máy này" thành <b>công tắc</b> — nhìn là biết bật/tắt. <b>(b)</b> "Gửi thử" thành <b>nút viền rõ ràng</b> (pill), không còn lẫn với chữ.</li>
+        <li><b>Kênh nhận nhắc:</b> mỗi kênh là một dòng danh sách đồng nhất, nhãn trái — công tắc phải, nằm chung một nhóm nên không còn lộn xộn.</li>
+        <li><b>Lưu cài đặt:</b> không còn nút teal to chắn ngang. Nó nằm gọn <b>trong nhóm "Cài đặt nhắc", nút nhỏ căn phải</b> — không giật mắt.</li>
+        <li><b>Nút trong thẻ tài khoản</b> đều là <b>dòng căn trái đồng nhất</b> (icon · nhãn · mũi tên). Hết cảnh nút to căn giữa rồi Khóa/Xóa căn phải. Khóa/Xóa nằm dưới dải <b>"Nguy hiểm"</b>, chữ đỏ.</li>
+        <li><b>Minh Anh</b> cũng cùng khuôn: "Thêm người dùng thuốc" là một dòng như các dòng khác, không phải nút to.</li>
+        <li><b>Đăng xuất</b> là nút <b>full-width</b> gọn gàng, hết "ngắn ngủn".</li>
+        <li><b>Chú thích cuối</b>: chỉ còn một dòng, <b>căn trái</b>, dễ đọc; bỏ dòng "Không có đăng ký công khai…".</li>
+      </ol>
+    </div>
+  </div>
+</body>
+</html>

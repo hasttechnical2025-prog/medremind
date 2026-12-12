@@ -21,26 +21,37 @@ export default function ReminderSettings({ settings }: { settings: Settings }) {
   );
 
   return (
-    <form action={formAction} className={styles.form}>
+    <form action={formAction} className={styles.cardGroup}>
       {FIELDS.map((f) => (
-        <label key={f.key} className={styles.trow}>
-          <span>{f.label}</span>
+        <label key={f.key} className={styles.setRow}>
+          <span className={styles.setLead}>
+            <span className={styles.setT}>{f.label}</span>
+          </span>
           <input
-            className={styles.inp}
+            className={styles.numField}
             type="number"
             name={f.key}
             min={0}
             defaultValue={settings[f.key]}
-            style={{ maxWidth: "6rem" }}
           />
         </label>
       ))}
-      {state.error ? <p className={styles.errRow}>{state.error}</p> : null}
-      {state.ok ? <p className={styles.okRow}>Đã lưu cài đặt.</p> : null}
-      <button type="submit" className={styles.go} disabled={pending}>
-        <Icon name="check" />
-        {pending ? "Đang lưu…" : "Lưu cài đặt"}
-      </button>
+      <div className={styles.saveRow}>
+        {state.error ? (
+          <span className={styles.errRow} style={{ marginRight: "auto", alignSelf: "center" }}>
+            {state.error}
+          </span>
+        ) : null}
+        {state.ok ? (
+          <span className={styles.okRow} style={{ marginRight: "auto", alignSelf: "center" }}>
+            Đã lưu.
+          </span>
+        ) : null}
+        <button type="submit" className={styles.saveBtn} disabled={pending}>
+          <Icon name="check" />
+          {pending ? "Đang lưu…" : "Lưu cài đặt"}
+        </button>
+      </div>
     </form>
   );
 }

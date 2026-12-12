@@ -3,10 +3,9 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/browser";
 import type { NotifyPrefs } from "@/lib/types";
-import Icon from "../Icon";
 import styles from "../ui.module.css";
 
-// Thẻ "Thông báo" trong tab Tài khoản (Pha 3): bật thông báo đẩy trên máy này,
+// Thẻ "Thông báo" trong tab Tài khoản (Pha 3): bật/tắt thông báo đẩy trên máy này,
 // gửi thử, bật/tắt từng kênh, và kết nối Telegram. Xin quyền BẮT BUỘC bấm tay (yêu cầu của iOS).
 
 type PermState = "default" | "granted" | "denied" | "unsupported";
@@ -21,6 +20,15 @@ function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
   return out;
 }
 
+function Switch({ on }: { on: boolean }) {
+  return (
+    <span
+      className={on ? `${styles.switch} ${styles.switchOn}` : styles.switch}
+      aria-hidden="true"
+    />
+  );
+}
+
 export default function Notifications({ initial }: { initial: NotifyPrefs }) {
   const [standalone, setStandalone] = useState(true);
   const [perm, setPerm] = useState<PermState>("default");
@@ -30,7 +38,7 @@ export default function Notifications({ initial }: { initial: NotifyPrefs }) {
 
   const [push, setPush] = useState(initial.notify_push);
   const [telegram, setTelegram] = useState(initial.notify_telegram);
-  const [tgConnected, setTgConnected] = useState(initial.telegram_connected);
+  const [tgConnected] = useState(initial.telegram_connected);
   const [linkCode, setLinkCode] = useState<{ code: string; bot: string | null } | null>(null);
 
   const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
@@ -97,6 +105,28 @@ export default function Notifications({ initial }: { initial: NotifyPrefs }) {
     setBusy(false);
   }
 
+  async function disable() {
+    setBusy(true);
+    setMsg(null);
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      if (sub) {
+        await fetch("/api/push/subscribe", {
+          method: "DELETE",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ endpoint: sub.endpoint }),
+        });
+        await sub.unsubscribe();
+      }
+      setSubscribed(false);
+      setMsg("Đã tắt thông báo trên máy này.");
+    } catch {
+      setMsg("Chưa tắt được. Thử lại.");
+    }
+    setBusy(false);
+  }
+
   async function sendTest() {
     setBusy(true);
     setMsg(null);
@@ -137,51 +167,70 @@ export default function Notifications({ initial }: { initial: NotifyPrefs }) {
     setBusy(false);
   }
 
+  const deviceOn = perm === "granted" && subscribed;
+
   return (
-    <div className={styles.adminWrap}>
-      <div className={styles.sectionTitle}>
-        <Icon name="bell" className={styles.icoAcc} />
-        Thông báo
-      </div>
-
-      {/* Thông báo đẩy trên máy này */}
-      <div className={styles.hrow} style={{ flexDirection: "column", gap: "0.625rem" }}>
-        <div className={styles.mn}>Thông báo trên máy này</div>
-
+    <>
+      <div className={styles.cardGroup}>
+        {/* Thông báo đẩy trên máy này */}
         {perm === "unsupported" ? (
-          <div className={styles.md}>Máy hoặc trình duyệt này không hỗ trợ thông báo đẩy.</div>
+          <div className={styles.setRow}>
+            <span className={styles.setLead}>
+              <span className={styles.setT}>Thông báo trên máy này</span>
+              <span className={styles.setS}>Máy hoặc trình duyệt này không hỗ trợ thông báo đẩy.</span>
+            </span>
+          </div>
         ) : !standalone ? (
-          <div className={styles.ro}>
-            Hãy thêm app vào màn hình chính trước, mở app từ biểu tượng rồi mới bật thông báo.
-            (iPhone: nút Chia sẻ › Thêm vào MH chính. Android: menu › Thêm vào MH chính.)
+          <div className={styles.setRow}>
+            <span className={styles.setLead}>
+              <span className={styles.setT}>Thông báo trên máy này</span>
+              <span className={styles.setS}>
+                Hãy thêm app vào màn hình chính, mở app từ biểu tượng rồi mới bật được. (iPhone: Chia
+                sẻ › Thêm vào MH chính. Android: menu › Thêm vào MH chính.)
+              </span>
+            </span>
           </div>
         ) : perm === "denied" ? (
-          <div className={styles.ro}>
-            Thông báo đang bị chặn. Mở phần Cài đặt của máy cho app này và cho phép Thông báo, rồi quay lại.
+          <div className={styles.setRow}>
+            <span className={styles.setLead}>
+              <span className={styles.setT}>Thông báo trên máy này</span>
+              <span className={styles.setS}>
+                Đang bị chặn. Mở phần Cài đặt của máy cho app này và cho phép Thông báo, rồi quay lại.
+              </span>
+            </span>
           </div>
-        ) : subscribed && perm === "granted" ? (
-          <div className={styles.okRow}>Đã bật trên máy này.</div>
         ) : (
-          <button type="button" className={styles.go} onClick={enable} disabled={busy}>
-            <Icon name="bell" />
-            {busy ? "Đang bật…" : "Bật thông báo"}
-          </button>
+          <label className={styles.setRow}>
+            <span className={styles.setLead}>
+              <span className={styles.setT}>Thông báo trên máy này</span>
+              <span className={styles.setS}>Bật để máy này nhận nhắc</span>
+            </span>
+            <input
+              type="checkbox"
+              checked={deviceOn}
+              disabled={busy}
+              onChange={(e) => (e.target.checked ? enable() : disable())}
+            />
+            <Switch on={deviceOn} />
+          </label>
         )}
 
-        {perm === "granted" && subscribed ? (
-          <button type="button" className={styles.textBtn} onClick={sendTest} disabled={busy}>
-            Gửi thử thông báo
-          </button>
+        {deviceOn ? (
+          <div className={styles.setRow}>
+            <span className={styles.setLead}>
+              <span className={styles.setS}>Kiểm tra máy có nhận được không</span>
+            </span>
+            <button type="button" className={styles.pillBtn} onClick={sendTest} disabled={busy}>
+              Gửi thử
+            </button>
+          </div>
         ) : null}
 
-        {msg ? <div className={styles.md}>{msg}</div> : null}
-      </div>
-
-      {/* Hai công tắc kênh */}
-      <div className={styles.hrow} style={{ flexDirection: "column", gap: "0.5rem" }}>
-        <div className={styles.mn}>Kênh nhận nhắc</div>
-        <label className={styles.switchLbl}>
-          <span>Thông báo đẩy</span>
+        {/* Hai kênh */}
+        <label className={styles.setRow}>
+          <span className={styles.setLead}>
+            <span className={styles.setT}>Kênh: Thông báo đẩy</span>
+          </span>
           <input
             type="checkbox"
             checked={push}
@@ -190,13 +239,12 @@ export default function Notifications({ initial }: { initial: NotifyPrefs }) {
               setPref({ push: e.target.checked });
             }}
           />
-          <span
-            className={push ? `${styles.switch} ${styles.switchOn}` : styles.switch}
-            aria-hidden="true"
-          />
+          <Switch on={push} />
         </label>
-        <label className={styles.switchLbl}>
-          <span>Telegram</span>
+        <label className={styles.setRow}>
+          <span className={styles.setLead}>
+            <span className={styles.setT}>Kênh: Telegram</span>
+          </span>
           <input
             type="checkbox"
             checked={telegram}
@@ -205,41 +253,44 @@ export default function Notifications({ initial }: { initial: NotifyPrefs }) {
               setPref({ telegram: e.target.checked });
             }}
           />
-          <span
-            className={telegram ? `${styles.switch} ${styles.switchOn}` : styles.switch}
-            aria-hidden="true"
-          />
+          <Switch on={telegram} />
         </label>
-        <div className={styles.md}>
-          Tắt một kênh thì bạn không nhận nhắc qua kênh đó. Thông báo chỉ để nhắc; xác nhận đã uống làm trong app.
-        </div>
-      </div>
 
-      {/* Kết nối Telegram (kênh phụ) */}
-      <div className={styles.hrow} style={{ flexDirection: "column", gap: "0.5rem" }}>
-        <div className={styles.mn}>Kết nối Telegram</div>
+        {/* Kết nối Telegram */}
         {tgConnected ? (
-          <div className={styles.okRow}>Đã kết nối.</div>
+          <div className={styles.setRow}>
+            <span className={styles.setLead}>
+              <span className={styles.setT}>Kết nối Telegram</span>
+              <span className={styles.setS}>Đã kết nối</span>
+            </span>
+            <span className={`${styles.badge} ${styles.ok}`}>Đã kết nối</span>
+          </div>
         ) : linkCode ? (
-          <div className={styles.cred}>
-            <div className={styles.credTitle}>Mã kết nối: {linkCode.code}</div>
-            <div className={styles.md}>
-              Mở Telegram, tìm {linkCode.bot ? `@${linkCode.bot}` : "bot của gia đình"}, gửi tin:
-            </div>
-            <div className={styles.credRow}>
+          <div
+            className={styles.setRow}
+            style={{ flexDirection: "column", alignItems: "flex-start", gap: "0.375rem" }}
+          >
+            <span className={styles.setT}>Mã kết nối: {linkCode.code}</span>
+            <span className={styles.setS}>
+              Mở Telegram, tìm {linkCode.bot ? `@${linkCode.bot}` : "bot của gia đình"}, gửi tin:{" "}
               <strong>/start {linkCode.code}</strong>
-            </div>
-            <div className={styles.md}>Mã dùng một lần, hết hạn sau 15 phút.</div>
+            </span>
+            <span className={styles.setS}>Mã dùng một lần, hết hạn sau 15 phút.</span>
           </div>
         ) : (
-          <>
-            <div className={styles.md}>Chưa kết nối. Tạo mã rồi gửi cho bot trong Telegram.</div>
-            <button type="button" className={styles.ghostBtn} style={{ alignSelf: "flex-start" }} onClick={createLinkCode} disabled={busy}>
-              Tạo mã kết nối
+          <div className={styles.setRow}>
+            <span className={styles.setLead}>
+              <span className={styles.setT}>Kết nối Telegram</span>
+              <span className={styles.setS}>Chưa kết nối</span>
+            </span>
+            <button type="button" className={styles.pillBtn} onClick={createLinkCode} disabled={busy}>
+              Tạo mã
             </button>
-          </>
+          </div>
         )}
       </div>
-    </div>
+
+      {msg ? <div className={styles.footNote} style={{ margin: "0.375rem 0.375rem 0" }}>{msg}</div> : null}
+    </>
   );
 }
