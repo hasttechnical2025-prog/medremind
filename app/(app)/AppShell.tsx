@@ -101,9 +101,11 @@ export default function AppShell({
   const title =
     pathname === "/" && profile.role === "follower"
       ? "Theo dõi"
-      : pathname.startsWith("/meds")
-        ? "Người uống thuốc"
-        : (TITLE[pathname] ?? "");
+      : pathname.startsWith("/account/admin")
+        ? "Quản trị gia đình"
+        : pathname.startsWith("/meds")
+          ? "Người uống thuốc"
+          : (TITLE[pathname] ?? "");
   const showChips =
     people.length > 1 && (pathname === "/" || pathname === "/history");
   const pq = selected ? `?p=${selected}` : "";

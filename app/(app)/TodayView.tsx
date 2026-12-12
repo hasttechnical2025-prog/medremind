@@ -239,11 +239,11 @@ export default function TodayView({
                     <div className={styles.medBody}>
                       <div className={styles.mn}>{d.medication.name}</div>
                       <div className={styles.md}>{medLine(d)}</div>
-                    </div>
-                    <div className={mine ? styles.tk : styles.confirmed}>
-                      {mine
-                        ? `Uống lúc ${when}`
-                        : `Đã xác nhận lúc ${when}${who}`}
+                      <div className={mine ? styles.tk : styles.confirmed}>
+                        {mine
+                          ? `Uống lúc ${when}`
+                          : `Đã xác nhận lúc ${when}${who}`}
+                      </div>
                     </div>
                   </div>
                 );
@@ -254,8 +254,8 @@ export default function TodayView({
                     <div className={styles.medBody}>
                       <div className={styles.mn}>{d.medication.name}</div>
                       <div className={styles.md}>{medLine(d)}</div>
+                      <div className={styles.md}>Chưa uống</div>
                     </div>
-                    <div className={styles.md}>Chưa uống</div>
                   </div>
                 );
               }
@@ -277,15 +277,13 @@ export default function TodayView({
                       <span className={styles.md}>{medLine(d)}</span>
                     </label>
                   </div>
-                  <div className={styles.fgWrap}>
-                    <details>
-                      <summary className={styles.sec}>Nếu quên liều</summary>
-                      <div className={styles.fgNote}>
-                        {d.medication.missed_dose_note?.trim() ||
-                          "Hỏi bác sĩ hoặc dược sĩ."}
-                      </div>
-                    </details>
-                  </div>
+                  <details className={styles.fg}>
+                    <summary className={styles.fgSummary}>Nếu quên liều</summary>
+                    <div className={styles.fgNote}>
+                      {d.medication.missed_dose_note?.trim() ||
+                        "Hỏi bác sĩ hoặc dược sĩ."}
+                    </div>
+                  </details>
                 </div>
               );
             })}

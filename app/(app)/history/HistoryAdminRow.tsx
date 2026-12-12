@@ -66,11 +66,11 @@ export default function HistoryAdminRow({
       );
     }
     return (
-      <div className={styles.dngRow} style={{ marginTop: "0.5rem" }}>
-        <button type="button" className={styles.sec} onClick={() => setMode("edit")}>
+      <div className={styles.grid2} style={{ marginTop: "0.25rem" }}>
+        <button type="button" className={`${styles.sec} ${styles.block}`} onClick={() => setMode("edit")}>
           Sửa giờ
         </button>
-        <button type="button" className={styles.dngBtn} onClick={() => setMode("cancel")}>
+        <button type="button" className={`${styles.dngBtn} ${styles.block}`} onClick={() => setMode("cancel")}>
           Gỡ xác nhận
         </button>
       </div>
@@ -81,11 +81,11 @@ export default function HistoryAdminRow({
     return (
       <form
         action={resendReminder}
-        style={{ marginTop: "0.5rem" }}
+        style={{ marginTop: "0.25rem" }}
         onSubmit={() => setBusy(true)}
       >
         <input type="hidden" name="event_id" value={eventId} />
-        <button type="submit" className={styles.sec} disabled={busy}>
+        <button type="submit" className={`${styles.sec} ${styles.block}`} disabled={busy}>
           {busy ? "Đang gửi…" : "Gửi lại nhắc"}
         </button>
       </form>

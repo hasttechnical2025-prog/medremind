@@ -64,23 +64,25 @@ export default async function HistoryPage({
             const when = r.taken_at ? formatTime(r.taken_at) : "—";
             return (
               <div className={styles.hrow} key={r.id}>
-                <div className={styles.hrowT}>{when}</div>
-                <div className={styles.hrowB}>
-                  <div className={styles.mn}>{r.medication.name}</div>
-                  <div className={styles.md}>
-                    Lịch {formatTime(r.scheduled_at)}
+                <div className={styles.hmain}>
+                  <div className={styles.hrowT}>{when}</div>
+                  <div className={styles.hrowB}>
+                    <div className={styles.mn}>{r.medication.name}</div>
+                    <div className={styles.md}>
+                      Lịch {formatTime(r.scheduled_at)}
+                    </div>
                   </div>
-                  {isAdmin ? (
-                    <HistoryAdminRow
-                      eventId={r.id}
-                      status={r.status}
-                      takenAt={r.taken_at}
-                    />
-                  ) : null}
+                  <span className={`${styles.badge} ${KIND_CLASS[badge.kind]}`}>
+                    {badge.label}
+                  </span>
                 </div>
-                <span className={`${styles.badge} ${KIND_CLASS[badge.kind]}`}>
-                  {badge.label}
-                </span>
+                {isAdmin ? (
+                  <HistoryAdminRow
+                    eventId={r.id}
+                    status={r.status}
+                    takenAt={r.taken_at}
+                  />
+                ) : null}
               </div>
             );
           })}
