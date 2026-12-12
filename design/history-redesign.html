@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mockup tab Lịch sử — thiết kế lại</title>
+<style>
+  :root{
+    --bg:#F6F7F4; --card:#FFFFFF; --ink:#14201C; --mute:#4B5B55; --line:#E1E7E3;
+    --acc:#0F766E; --accbg:#D8F0EA; --onacc:#FFFFFF; --sec-bg:#EDF1EF; --sec-bd:#C2CDC8;
+    --warn:#8A3F06; --warnbg:#FDECD3; --due-border:#E9B26B;
+    --bad:#8E1F1F; --badbg:#F9DADA;
+    --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  }
+  .dark{
+    --bg:#0F1613; --card:#18211D; --ink:#EAF1EE; --mute:#A9B9B2; --line:#2A3731;
+    --acc:#4FC3B4; --accbg:#173A35; --onacc:#0F1613; --sec-bg:#222C27; --sec-bd:#3C4A44;
+    --warn:#F2B66B; --warnbg:#3B2A12; --bad:#F2A0A0; --badbg:#3F1B1B;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);background:#e7ebe8;color:var(--ink);padding:24px 12px 64px}
+  .lab{max-width:1040px;margin:0 auto;display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:flex-start}
+  .col{display:flex;flex-direction:column;gap:10px}
+  .colhd{font-size:0.8rem;font-weight:700;color:#3a4a44;text-align:center;letter-spacing:.02em}
+  .phone{width:360px;background:var(--bg);border-radius:26px;border:1px solid #cdd6d1;
+    box-shadow:0 10px 30px rgba(20,40,34,.14);padding:16px 14px 22px;color:var(--ink)}
+  .phone.dark{border-color:#20302a;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .scr-title{font-weight:800;font-size:1.15rem;margin:2px 2px 12px}
+  .daygroup{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+  .dayhd{font-size:0.9rem;color:var(--mute);font-weight:600;padding:2px 2px}
+
+  /* ===== badge / chip ===== */
+  .badge{font-size:0.75rem;font-weight:600;padding:0.25rem 0.5rem;border-radius:8px;
+    background:var(--line);color:var(--mute);white-space:nowrap}
+  .ok{background:var(--accbg);color:var(--acc)}
+  .due{background:var(--warnbg);color:var(--warn)}
+  .late{background:var(--badbg);color:var(--bad)}
+
+  .mn{font-weight:600}
+  .md{font-size:0.875rem;color:var(--mute)}
+
+  /* ===== HIỆN TẠI (before) ===== */
+  .hrow-old{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.75rem .875rem;
+    display:flex;flex-direction:column;gap:.5rem;margin-bottom:8px}
+  .hmain-old{display:flex;gap:.75rem;align-items:flex-start}
+  .hrowT-old{font-weight:700;min-width:52px}
+  .hrowB-old{flex:1;min-width:0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.25rem}
+  .sec{min-height:44px;border:1.5px solid var(--sec-bd);border-radius:12px;background:var(--sec-bg);
+    color:var(--ink);font-size:.9375rem;font-weight:600;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .dngBtn{min-height:44px;border:1px solid var(--bad);border-radius:12px;background:var(--card);
+    color:var(--bad);font-size:.875rem;font-weight:600;display:flex;align-items:center;justify-content:center;cursor:pointer}
+
+  /* ===== MỚI (after) ===== */
+  .hrow{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.75rem .875rem;
+    display:flex;flex-direction:column;gap:.5rem;margin-bottom:8px}
+  .hname{font-weight:700;font-size:1rem;line-height:1.3}
+  .hmeta{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+  .htime{font-size:.875rem;color:var(--ink);font-weight:600}
+  .hsched{font-size:.875rem;color:var(--mute)}
+  .dot{font-size:.7rem;color:var(--line)}
+  .spacer{flex:1}
+  /* nút icon admin */
+  .iconbtn{width:40px;height:40px;border-radius:11px;border:1.5px solid var(--sec-bd);background:var(--sec-bg);
+    color:var(--acc);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
+  .iconbtn.danger{border-color:var(--bad);color:var(--bad);background:var(--card)}
+  .iconbtn svg{width:20px;height:20px}
+  .iconbtn:active{transform:scale(.94)}
+
+  /* badge dạng icon (trạng thái gọn) */
+  .statIco{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .statIco svg{width:16px;height:16px}
+  .statOk{background:var(--accbg);color:var(--acc)}
+  .statLate{background:var(--badbg);color:var(--bad)}
+
+  /* ô mở rộng: sửa giờ */
+  .dngRow{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-top:.25rem}
+  .tp{min-height:44px;border:1.5px solid var(--sec-bd);border-radius:12px;background:var(--card);
+    color:var(--ink);font-weight:700;font-size:1rem;padding:0 .9rem;display:flex;align-items:center;gap:.4rem}
+  .doneBtn{min-height:44px;border:0;border-radius:12px;background:var(--acc);color:var(--onacc);
+    font-weight:600;font-size:.9375rem;padding:0 1rem;display:flex;align-items:center;cursor:pointer}
+  /* ô mở rộng: gỡ xác nhận */
+  .dngBox{display:flex;flex-direction:column;gap:.625rem;border:1px solid var(--bad);border-radius:12px;
+    padding:.75rem;background:var(--badbg);margin-top:.25rem}
+  .dngMsg{font-size:.875rem;color:var(--ink);line-height:1.5}
+  .dngGo{min-height:44px;border:0;border-radius:12px;background:var(--bad);color:#fff;font-weight:700;
+    font-size:.9375rem;padding:0 1rem;display:flex;align-items:center;cursor:pointer}
+
+  .cap{font-size:.78rem;color:#55655e;max-width:340px;line-height:1.5}
+  .note{max-width:1040px;margin:0 auto 26px;background:#fff;border:1px solid #d7ddd9;border-radius:14px;padding:16px 18px}
+  .note h2{margin:0 0 8px;font-size:1rem}
+  .note p{margin:.3rem 0;font-size:.9rem;color:#2f3f39;line-height:1.55}
+  .note b{color:#14201C}
+</style>
+</head>
+<body>
+
+<div class="note">
+  <h2>Mục #4 — Tab Lịch sử: tên thuốc bị đẩy xuống dòng</h2>
+  <p><b>Vấn đề:</b> mỗi dòng xếp 3 cột <i>[giờ] [tên + lịch] [chip Đúng giờ/Trễ]</i>. Chip chiếm ngang bên phải nên cột tên bị bóp hẹp → tên thuốc dài <b>gãy xuống 2 dòng</b>. Thêm nữa, hàng nút admin (Sửa giờ / Gỡ xác nhận) chiếm nguyên một hàng rộng bên dưới, thẻ bị cao.</p>
+  <p><b>Hướng sửa (đề xuất):</b> cho <b>tên thuốc một dòng riêng, rộng hết bề ngang</b> (không bao giờ bị gãy); đưa giờ uống · lịch · trạng thái xuống <b>dòng meta</b> bên dưới; nút admin đổi thành <b>nút icon nhỏ</b> (bút chì = Sửa giờ, hoàn tác = Gỡ xác nhận) nằm <b>cuối dòng meta</b>, cạnh giờ uống. Bấm nút icon mới mở ô thao tác có chữ đầy đủ (giữ bước xác nhận cho thao tác gỡ).</p>
+  <p>Hai phương án khác nhau ở <b>cách hiện trạng thái</b>: PA1 giữ chip chữ "Đúng giờ/Trễ" ở dòng meta; PA2 đổi trạng thái thành <b>chấm icon</b> (✓ xanh / đồng hồ đỏ) cho gọn nhất.</p>
+</div>
+
+<div class="lab">
+
+  <!-- ===== HIỆN TẠI ===== -->
+  <div class="col">
+    <div class="colhd">HIỆN TẠI — tên bị gãy dòng</div>
+    <div class="phone">
+      <div class="scr-title">Lịch sử</div>
+      <div class="daygroup">
+        <div class="dayhd">Thứ Sáu, 12/12/2026</div>
+
+        <div class="hrow-old">
+          <div class="hmain-old">
+            <div class="hrowT-old">17:07</div>
+            <div class="hrowB-old">
+              <div class="mn">Paracetamol 500mg</div>
+              <div class="md">Lịch 17:00</div>
+            </div>
+            <span class="badge ok">Đúng giờ</span>
+          </div>
+          <div class="grid2">
+            <div class="sec">Sửa giờ</div>
+            <div class="dngBtn">Gỡ xác nhận</div>
+          </div>
+        </div>
+
+        <div class="hrow-old">
+          <div class="hmain-old">
+            <div class="hrowT-old">08:41</div>
+            <div class="hrowB-old">
+              <div class="mn">Amlodipin 5mg + Losartan 50mg</div>
+              <div class="md">Lịch 08:00</div>
+            </div>
+            <span class="badge late">Trễ</span>
+          </div>
+          <div class="grid2">
+            <div class="sec">Sửa giờ</div>
+            <div class="dngBtn">Gỡ xác nhận</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cap">Tên dài như "Amlodipin 5mg + Losartan 50mg" bị ép giữa cột giờ và chip → gãy 2 dòng.</div>
+  </div>
+
+  <!-- ===== PA1: chip chữ ===== -->
+  <div class="col">
+    <div class="colhd">PHƯƠNG ÁN 1 — chip chữ + nút icon</div>
+    <div class="phone">
+      <div class="scr-title">Lịch sử</div>
+      <div class="daygroup">
+        <div class="dayhd">Thứ Sáu, 12/12/2026</div>
+
+        <!-- đúng giờ -->
+        <div class="hrow">
+          <div class="hname">Paracetamol 500mg</div>
+          <div class="hmeta">
+            <span class="htime">17:07</span>
+            <span class="dot">•</span>
+            <span class="hsched">Lịch 17:00</span>
+            <span class="badge ok">Đúng giờ</span>
+            <span class="spacer"></span>
+            <button class="iconbtn" title="Sửa giờ">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5l3 3"/></svg>
+            </button>
+            <button class="iconbtn danger" title="Gỡ xác nhận">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 1 1-1 4"/><path d="M4 4v5h5"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- trễ, tên dài -->
+        <div class="hrow">
+          <div class="hname">Amlodipin 5mg + Losartan 50mg</div>
+          <div class="hmeta">
+            <span class="htime">08:41</span>
+            <span class="dot">•</span>
+            <span class="hsched">Lịch 08:00</span>
+            <span class="badge late">Trễ</span>
+            <span class="spacer"></span>
+            <button class="iconbtn" title="Sửa giờ">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5l3 3"/></svg>
+            </button>
+            <button class="iconbtn danger" title="Gỡ xác nhận">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 1 1-1 4"/><path d="M4 4v5h5"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- bỏ lỡ -->
+        <div class="hrow">
+          <div class="hname">Vitamin D3 1000IU</div>
+          <div class="hmeta">
+            <span class="htime">—</span>
+            <span class="dot">•</span>
+            <span class="hsched">Lịch 20:00</span>
+            <span class="badge late">Bỏ lỡ</span>
+            <span class="spacer"></span>
+            <button class="iconbtn" title="Gửi lại nhắc">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6z"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cap">Tên thuốc một dòng riêng, không bao giờ gãy. Nút icon ở cuối dòng meta, cạnh giờ uống.</div>
+  </div>
+
+  <!-- ===== PA2: chấm icon ===== -->
+  <div class="col">
+    <div class="colhd">PHƯƠNG ÁN 2 — trạng thái dạng chấm icon</div>
+    <div class="phone">
+      <div class="scr-title">Lịch sử</div>
+      <div class="daygroup">
+        <div class="dayhd">Thứ Sáu, 12/12/2026</div>
+
+        <div class="hrow">
+          <div class="hname">Paracetamol 500mg</div>
+          <div class="hmeta">
+            <span class="statIco statOk" title="Đúng giờ">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+            </span>
+            <span class="htime">17:07</span>
+            <span class="dot">•</span>
+            <span class="hsched">Lịch 17:00</span>
+            <span class="spacer"></span>
+            <button class="iconbtn" title="Sửa giờ">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5l3 3"/></svg>
+            </button>
+            <button class="iconbtn danger" title="Gỡ xác nhận">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 1 1-1 4"/><path d="M4 4v5h5"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="hrow">
+          <div class="hname">Amlodipin 5mg + Losartan 50mg</div>
+          <div class="hmeta">
+            <span class="statIco statLate" title="Trễ">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/></svg>
+            </span>
+            <span class="htime">08:41</span>
+            <span class="dot">•</span>
+            <span class="hsched">Lịch 08:00</span>
+            <span class="spacer"></span>
+            <button class="iconbtn" title="Sửa giờ">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5l3 3"/></svg>
+            </button>
+            <button class="iconbtn danger" title="Gỡ xác nhận">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 1 1-1 4"/><path d="M4 4v5h5"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="hrow">
+          <div class="hname">Vitamin D3 1000IU</div>
+          <div class="hmeta">
+            <span class="statIco statLate" title="Bỏ lỡ">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+            </span>
+            <span class="htime">—</span>
+            <span class="dot">•</span>
+            <span class="hsched">Lịch 20:00</span>
+            <span class="spacer"></span>
+            <button class="iconbtn" title="Gửi lại nhắc">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6z"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cap">Trạng thái thu còn một chấm icon (✓ xanh / đồng hồ đỏ / ✕ đỏ), gọn nhất — nhưng phải quen icon mới hiểu.</div>
+  </div>
+
+</div>
+
+<!-- ===== trạng thái mở rộng ===== -->
+<div class="note" style="margin-top:4px">
+  <h2>Khi bấm nút icon — ô thao tác mở ra (giống hiện tại, chữ đầy đủ)</h2>
+</div>
+<div class="lab">
+  <div class="col">
+    <div class="colhd">Bấm bút chì → Sửa giờ</div>
+    <div class="phone">
+      <div class="hrow">
+        <div class="hname">Paracetamol 500mg</div>
+        <div class="hmeta">
+          <span class="htime">17:07</span><span class="dot">•</span><span class="hsched">Lịch 17:00</span>
+          <span class="badge ok">Đúng giờ</span>
+        </div>
+        <div class="dngRow">
+          <span class="tp">17:07
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/></svg>
+          </span>
+          <span class="doneBtn">Lưu giờ</span>
+          <span class="sec" style="min-height:44px;padding:0 1rem">Hủy</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="colhd">Bấm hoàn tác → Gỡ xác nhận (có cảnh báo)</div>
+    <div class="phone">
+      <div class="hrow">
+        <div class="hname">Paracetamol 500mg</div>
+        <div class="hmeta">
+          <span class="htime">17:07</span><span class="dot">•</span><span class="hsched">Lịch 17:00</span>
+          <span class="badge ok">Đúng giờ</span>
+        </div>
+        <div class="dngBox">
+          <div class="dngMsg">Gỡ xác nhận đã uống của liều này? Liều trở lại "chưa uống" và hoàn lại số thuốc đã trừ. Có thể xác nhận lại sau.</div>
+          <div class="dngRow" style="margin-top:0">
+            <span class="dngGo">Gỡ xác nhận</span>
+            <span class="sec" style="min-height:44px;padding:0 1rem">Không</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="colhd">Dark mode (PA1)</div>
+    <div class="phone dark">
+      <div class="hrow">
+        <div class="hname">Amlodipin 5mg + Losartan 50mg</div>
+        <div class="hmeta">
+          <span class="htime">08:41</span><span class="dot">•</span><span class="hsched">Lịch 08:00</span>
+          <span class="badge late">Trễ</span>
+          <span class="spacer"></span>
+          <button class="iconbtn" title="Sửa giờ">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5l3 3"/></svg>
+          </button>
+          <button class="iconbtn danger" title="Gỡ xác nhận">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 1 1-1 4"/><path d="M4 4v5h5"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

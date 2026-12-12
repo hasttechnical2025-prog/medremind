@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import TimePicker from "../TimePicker";
+import Icon from "../Icon";
 import { formatTime } from "@/lib/format";
 import { editTaken, cancelConfirm, resendReminder } from "./actions";
 import styles from "../ui.module.css";
 
-// Công cụ admin cho một dòng Lịch sử: sửa giờ / hủy xác nhận (liều đã uống) hoặc gửi lại nhắc (liều bỏ lỡ).
+// Công cụ admin cho một dòng Lịch sử: nút icon gọn (sửa giờ / gỡ xác nhận cho liều đã uống,
+// gửi lại nhắc cho liều bỏ lỡ). Bấm icon mới mở ô thao tác có chữ đầy đủ.
 export default function HistoryAdminRow({
   eventId,
   status,
@@ -25,19 +27,20 @@ export default function HistoryAdminRow({
       return (
         <form
           action={editTaken}
-          className={styles.dngRow}
-          style={{ marginTop: "0.5rem", flexWrap: "wrap" }}
+          className={styles.hpanel}
           onSubmit={() => setBusy(true)}
         >
           <input type="hidden" name="event_id" value={eventId} />
           <input type="hidden" name="hhmm" value={hhmm} />
-          <TimePicker value={hhmm} onChange={setHhmm} />
-          <button type="submit" className={styles.doneBtn} disabled={busy}>
-            {busy ? "Đang lưu…" : "Lưu giờ"}
-          </button>
-          <button type="button" className={styles.sec} onClick={() => setMode(null)}>
-            Hủy
-          </button>
+          <div className={styles.dngRow} style={{ flexWrap: "wrap" }}>
+            <TimePicker value={hhmm} onChange={setHhmm} />
+            <button type="submit" className={styles.doneBtn} disabled={busy}>
+              {busy ? "Đang lưu…" : "Lưu giờ"}
+            </button>
+            <button type="button" className={styles.sec} onClick={() => setMode(null)}>
+              Hủy
+            </button>
+          </div>
         </form>
       );
     }
@@ -45,8 +48,7 @@ export default function HistoryAdminRow({
       return (
         <form
           action={cancelConfirm}
-          className={styles.dngBox}
-          style={{ marginTop: "0.5rem" }}
+          className={`${styles.dngBox} ${styles.hpanel}`}
           onSubmit={() => setBusy(true)}
         >
           <input type="hidden" name="event_id" value={eventId} />
@@ -66,14 +68,26 @@ export default function HistoryAdminRow({
       );
     }
     return (
-      <div className={styles.grid2} style={{ marginTop: "0.25rem" }}>
-        <button type="button" className={`${styles.sec} ${styles.block}`} onClick={() => setMode("edit")}>
-          Sửa giờ
+      <span className={styles.hactions}>
+        <button
+          type="button"
+          className={styles.iconBtn}
+          aria-label="Sửa giờ"
+          title="Sửa giờ"
+          onClick={() => setMode("edit")}
+        >
+          <Icon name="pencil" className={styles.icoPlain} />
         </button>
-        <button type="button" className={`${styles.dngBtn} ${styles.block}`} onClick={() => setMode("cancel")}>
-          Gỡ xác nhận
+        <button
+          type="button"
+          className={`${styles.iconBtn} ${styles.iconDanger}`}
+          aria-label="Gỡ xác nhận"
+          title="Gỡ xác nhận"
+          onClick={() => setMode("cancel")}
+        >
+          <Icon name="undo" className={styles.icoPlain} />
         </button>
-      </div>
+      </span>
     );
   }
 
@@ -81,12 +95,18 @@ export default function HistoryAdminRow({
     return (
       <form
         action={resendReminder}
-        style={{ marginTop: "0.25rem" }}
+        className={styles.hactions}
         onSubmit={() => setBusy(true)}
       >
         <input type="hidden" name="event_id" value={eventId} />
-        <button type="submit" className={`${styles.sec} ${styles.block}`} disabled={busy}>
-          {busy ? "Đang gửi…" : "Gửi lại nhắc"}
+        <button
+          type="submit"
+          className={styles.iconBtn}
+          aria-label="Gửi lại nhắc"
+          title="Gửi lại nhắc"
+          disabled={busy}
+        >
+          <Icon name="bell" className={styles.icoPlain} />
         </button>
       </form>
     );

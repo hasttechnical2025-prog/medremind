@@ -318,12 +318,7 @@ export default function TodayView({
         );
       })}
 
-      {canConfirm ? (
-        <p className={styles.note}>
-          Giờ uống mặc định là giờ hiện tại, có thể sửa trước khi xác nhận.
-        </p>
-      ) : null}
-      <p className={styles.note}>
+      <p className={styles.clinNote}>
         App chỉ nhắc và ghi lại. App không thay lời dặn của bác sĩ hoặc dược sĩ.
       </p>
     </>

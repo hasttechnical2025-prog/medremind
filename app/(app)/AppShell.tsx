@@ -16,9 +16,9 @@ function tabsFor(role: Role): { href: string; label: string }[] {
   if (role === "admin") {
     return [
       { href: "/", label: "Hôm nay" },
+      { href: "/history", label: "Lịch sử" },
       { href: "/meds", label: "Người uống" },
       { href: "/account", label: "Tài khoản" },
-      { href: "/history", label: "Lịch sử" },
     ];
   }
   return [

@@ -64,6 +64,30 @@ const PATHS: Record<string, ReactNode> = {
     </>
   ),
   check: <path d="M5 12.5l4.5 4.5L19 7" />,
+  pencil: (
+    <>
+      <path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z" />
+      <path d="M13.5 6.5l3 3" />
+    </>
+  ),
+  undo: (
+    <>
+      <path d="M4 9a8 8 0 1 1-1 4" />
+      <path d="M4 4v5h5" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 8v4.5l3 2" />
+    </>
+  ),
+  xCircle: (
+    <>
+      <circle cx="12" cy="12" r="8" />
+      <path d="M15 9l-6 6M9 9l6 6" />
+    </>
+  ),
   key: (
     <>
       <circle cx="8" cy="16" r="3.3" />

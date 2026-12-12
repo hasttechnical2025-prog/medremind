@@ -7,6 +7,7 @@ import { getSettings, getSchemaStatus } from "@/lib/data/settings";
 import { appVersion } from "@/lib/version";
 import AdminAccounts from "../AdminAccounts";
 import ReminderSettings from "../ReminderSettings";
+import LogoutButton from "../../LogoutButton";
 import styles from "../../ui.module.css";
 
 export const dynamic = "force-dynamic";
@@ -53,7 +54,11 @@ export default async function AdminPage() {
         </>
       ) : null}
 
-      <p className={styles.footNote} style={{ marginTop: "1rem" }}>
+      <div style={{ marginTop: "1rem" }}>
+        <LogoutButton />
+      </div>
+
+      <p className={styles.footNote} style={{ marginTop: "0.875rem" }}>
         Phiên bản app: {version}
       </p>
     </>

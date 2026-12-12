@@ -6,16 +6,24 @@ import { formatDate, formatLongDate, formatTime } from "@/lib/format";
 import { adherenceBadge, type BadgeKind } from "@/lib/doseStatus";
 import type { DoseEvent } from "@/lib/types";
 import HistoryAdminRow from "./HistoryAdminRow";
+import Icon from "../Icon";
 import styles from "../ui.module.css";
 
 export const dynamic = "force-dynamic";
 
-const KIND_CLASS: Record<BadgeKind, string> = {
-  ok: styles.ok,
-  late: styles.late,
-  due: styles.due,
-  bad: styles.late,
-  mute: "",
+// Trạng thái tuân thủ hiển thị bằng chấm icon (gọn, không đẩy tên thuốc xuống dòng).
+const STAT: Record<BadgeKind, { icon: string; dot: string }> = {
+  ok: { icon: "check", dot: styles.statOk },
+  late: { icon: "clock", dot: styles.statLate },
+  due: { icon: "clock", dot: styles.statDue },
+  bad: { icon: "xCircle", dot: styles.statLate },
+  mute: { icon: "clock", dot: "" },
+};
+// Chữ chi tiết đi kèm (giữ số phút trễ/sớm, "Bỏ lỡ"); đúng giờ thì không cần.
+const NOTE_CLASS: Partial<Record<BadgeKind, string>> = {
+  late: styles.hnoteBad,
+  due: styles.hnoteDue,
+  bad: styles.hnoteBad,
 };
 
 export default async function HistoryPage({
@@ -62,27 +70,38 @@ export default async function HistoryPage({
           {g.rows.map((r) => {
             const badge = adherenceBadge(r.status, r.scheduled_at, r.taken_at);
             const when = r.taken_at ? formatTime(r.taken_at) : "—";
+            const stat = STAT[badge.kind];
+            const noteCls = NOTE_CLASS[badge.kind];
             return (
               <div className={styles.hrow} key={r.id}>
-                <div className={styles.hmain}>
-                  <div className={styles.hrowT}>{when}</div>
-                  <div className={styles.hrowB}>
-                    <div className={styles.mn}>{r.medication.name}</div>
-                    <div className={styles.md}>
-                      Lịch {formatTime(r.scheduled_at)}
-                    </div>
-                  </div>
-                  <span className={`${styles.badge} ${KIND_CLASS[badge.kind]}`}>
-                    {badge.label}
+                <div className={styles.hname}>{r.medication.name}</div>
+                <div className={styles.hmeta}>
+                  <span
+                    className={`${styles.statDot} ${stat.dot}`}
+                    title={badge.label}
+                  >
+                    <Icon name={stat.icon} className={styles.icoPlain} />
                   </span>
+                  <span className={styles.htime}>{when}</span>
+                  <span className={styles.hdot} aria-hidden>
+                    •
+                  </span>
+                  <span className={styles.hsched}>
+                    Lịch {formatTime(r.scheduled_at)}
+                  </span>
+                  {noteCls ? (
+                    <span className={`${styles.hnote} ${noteCls}`}>
+                      {badge.label}
+                    </span>
+                  ) : null}
+                  {isAdmin ? (
+                    <HistoryAdminRow
+                      eventId={r.id}
+                      status={r.status}
+                      takenAt={r.taken_at}
+                    />
+                  ) : null}
                 </div>
-                {isAdmin ? (
-                  <HistoryAdminRow
-                    eventId={r.id}
-                    status={r.status}
-                    takenAt={r.taken_at}
-                  />
-                ) : null}
               </div>
             );
           })}

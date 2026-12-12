@@ -76,7 +76,7 @@ export default async function AccountPage() {
         <LogoutButton />
       </div>
 
-      <p className={styles.footNote} style={{ marginTop: "0.875rem" }}>
+      <p className={styles.clinNote} style={{ marginTop: "0.875rem" }}>
         App chỉ nhắc và ghi lại. App không thay lời dặn của bác sĩ hoặc dược sĩ.
       </p>
     </>

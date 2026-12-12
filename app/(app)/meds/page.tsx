@@ -108,7 +108,7 @@ async function HubView({ supabase }: { supabase: Awaited<ReturnType<typeof creat
         ))
       )}
       <AddPerson />
-      <p className={styles.note}>
+      <p className={styles.footNote}>
         Mỗi người uống thuốc có trang riêng: thêm thuốc, giờ nhắc và chọn ai lo thuốc cho họ.
       </p>
     </>
