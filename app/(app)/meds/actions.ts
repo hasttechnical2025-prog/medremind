@@ -35,6 +35,71 @@ async function regenerate(admin: Awaited<ReturnType<typeof assertAdmin>>["admin"
   await admin.rpc("mr_generate_events", { p_days_ahead: 14 });
 }
 
+/**
+ * Đối chiếu lịch nhắc THEO GIỜ thay vì xóa sạch rồi tạo lại.
+ * - Giờ không đổi: giữ nguyên lịch (giữ schedule_id) + cập nhật ngày + bật lại.
+ * - Giờ mới: chèn thêm.
+ * - Giờ đã bỏ: TẮT (active=false), không xóa — giữ liên kết lịch sử; liều tương lai chưa
+ *   nhắc của giờ này sẽ bị dọn khi sinh lại (vì lịch đã tắt).
+ * Nhờ giữ schedule_id của giờ không đổi, liều ĐÃ UỐNG không bị mồ côi và KHÔNG sinh liều
+ * trùng cho cùng mốc giờ. desiredTimes: mảng "HH:mm:ss". Trả null nếu OK, hoặc câu lỗi.
+ */
+async function reconcileSchedules(
+  admin: Awaited<ReturnType<typeof assertAdmin>>["admin"],
+  medId: string,
+  desiredTimes: string[],
+  days: number[],
+): Promise<string | null> {
+  const { data: existing, error: exErr } = await admin
+    .from("mr_schedules")
+    .select("id, time_of_day")
+    .eq("medication_id", medId);
+  if (exErr) return "Lưu lịch nhắc thất bại.";
+
+  const byTime = new Map(
+    ((existing as { id: string; time_of_day: string }[]) ?? []).map((s) => [
+      s.time_of_day,
+      s.id,
+    ]),
+  );
+  const desired = new Set(desiredTimes);
+
+  const toInsert: {
+    medication_id: string;
+    time_of_day: string;
+    days_of_week: number[];
+    active: boolean;
+  }[] = [];
+  for (const t of desired) {
+    const sid = byTime.get(t);
+    if (sid) {
+      const { error } = await admin
+        .from("mr_schedules")
+        .update({ days_of_week: days, active: true })
+        .eq("id", sid);
+      if (error) return "Lưu lịch nhắc thất bại.";
+    } else {
+      toInsert.push({ medication_id: medId, time_of_day: t, days_of_week: days, active: true });
+    }
+  }
+
+  const removeIds = [...byTime.entries()]
+    .filter(([t]) => !desired.has(t))
+    .map(([, sid]) => sid);
+  if (removeIds.length) {
+    const { error } = await admin
+      .from("mr_schedules")
+      .update({ active: false })
+      .in("id", removeIds);
+    if (error) return "Lưu lịch nhắc thất bại.";
+  }
+  if (toInsert.length) {
+    const { error } = await admin.from("mr_schedules").insert(toInsert);
+    if (error) return "Lưu lịch nhắc thất bại.";
+  }
+  return null;
+}
+
 /** Sau khi ghi: xóa bộ đệm phía client (Router Cache) cho toàn app rồi chuyển trang,
  *  để danh sách/Hôm nay không hiện bản cũ còn trong đệm (staleTimes). */
 function finishTo(path: string): never {
@@ -90,7 +155,6 @@ export async function saveMed(_prev: FormState, fd: FormData): Promise<FormState
   if (id) {
     const { error } = await admin.from("mr_medications").update(row).eq("id", id);
     if (error) return { error: "Lưu thuốc thất bại." };
-    await admin.from("mr_schedules").delete().eq("medication_id", id);
   } else {
     const { data, error } = await admin
       .from("mr_medications")
@@ -101,15 +165,15 @@ export async function saveMed(_prev: FormState, fd: FormData): Promise<FormState
     medId = data.id as string;
   }
 
-  const { error: sErr } = await admin.from("mr_schedules").insert(
-    times.map((t) => ({
-      medication_id: medId,
-      time_of_day: hhmmToTime(t),
-      days_of_week: days,
-      active: true,
-    })),
+  // Đối chiếu lịch theo giờ (không xóa sạch) để không làm mồ côi liều đã uống,
+  // không sinh liều trùng cho cùng mốc giờ khi sửa thuốc.
+  const sErr = await reconcileSchedules(
+    admin,
+    medId as string,
+    times.map((t) => hhmmToTime(t)),
+    days,
   );
-  if (sErr) return { error: "Lưu lịch nhắc thất bại." };
+  if (sErr) return { error: sErr };
 
   await regenerate(admin);
   // Thuốc thuộc đơn: ở lại trang đơn để thêm thuốc kế tiếp liền mạch.
