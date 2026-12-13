@@ -52,6 +52,7 @@ export default function TodayView({
   isFollower,
   myId,
   initialDoses,
+  alertAfterMinutes,
   embedded = false,
 }: {
   personName: string;
@@ -60,6 +61,8 @@ export default function TodayView({
   isFollower: boolean;
   myId: string;
   initialDoses: DoseEvent[];
+  /** Phút chưa xác nhận thì báo người theo dõi (cài đặt alert_after_minutes). */
+  alertAfterMinutes: number;
   /** Khi nhúng trong thẻ người (tab Hôm nay): bỏ thẻ tổng quan + dòng an toàn (đã có ở ngoài). */
   embedded?: boolean;
 }) {
@@ -154,8 +157,8 @@ export default function TodayView({
       <>
         {isFollower ? (
           <div className={styles.ro}>
-            Chế độ chỉ xem. Bạn được báo khi {personName} quá 30 phút chưa xác
-            nhận.
+            Chế độ chỉ xem. Bạn được báo khi {personName} quá {alertAfterMinutes}{" "}
+            phút chưa xác nhận.
           </div>
         ) : null}
         <p className={styles.note}>Hôm nay không có lịch uống thuốc.</p>
@@ -173,8 +176,8 @@ export default function TodayView({
     <>
       {isFollower ? (
         <div className={styles.ro}>
-          Chế độ chỉ xem. Bạn được báo khi {personName} quá 30 phút chưa xác
-          nhận.
+          Chế độ chỉ xem. Bạn được báo khi {personName} quá {alertAfterMinutes}{" "}
+          phút chưa xác nhận.
         </div>
       ) : null}
 

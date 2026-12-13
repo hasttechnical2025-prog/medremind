@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getMyProfile } from "@/lib/data/profile";
 import { getViewablePeople } from "@/lib/data/people";
 import { getTodayDosesByPeople } from "@/lib/data/doses";
+import { getSettings } from "@/lib/data/settings";
 import TodayRoster, { type RosterPerson } from "./TodayRoster";
 import styles from "./ui.module.css";
 
@@ -21,10 +22,13 @@ export default async function TodayPage() {
     );
   }
 
-  const dosesByPerson = await getTodayDosesByPeople(
-    supabase,
-    people.map((p) => p.id),
-  );
+  const [dosesByPerson, settings] = await Promise.all([
+    getTodayDosesByPeople(
+      supabase,
+      people.map((p) => p.id),
+    ),
+    getSettings(supabase),
+  ]);
   const rosterPeople: RosterPerson[] = people.map((p) => ({
     id: p.id,
     name: p.display_name,
@@ -39,6 +43,7 @@ export default async function TodayPage() {
       canConfirm={canConfirm}
       isFollower={profile.role === "follower"}
       myId={profile.id}
+      alertAfterMinutes={settings?.alert_after_minutes ?? 30}
     />
   );
 }
