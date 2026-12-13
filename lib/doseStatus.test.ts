@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   adherenceBadge,
   adherenceSummary,
+  buoiInfo,
   buoiLabel,
   personTodayStatus,
 } from "./doseStatus";
@@ -46,6 +47,12 @@ describe("buoiLabel", () => {
     expect(buoiLabel(12)).toBe("Trưa");
     expect(buoiLabel(15)).toBe("Chiều");
     expect(buoiLabel(20)).toBe("Tối");
+  });
+  it("buoiInfo trả key + label khớp nhau", () => {
+    expect(buoiInfo(7)).toEqual({ key: "sang", label: "Sáng" });
+    expect(buoiInfo(12)).toEqual({ key: "trua", label: "Trưa" });
+    expect(buoiInfo(15)).toEqual({ key: "chieu", label: "Chiều" });
+    expect(buoiInfo(20)).toEqual({ key: "toi", label: "Tối" });
   });
 });
 

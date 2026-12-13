@@ -78,12 +78,19 @@ export function adherenceSummary(
   return { level, total, ok, late, early, missed, label, windowDays };
 }
 
-/** Buổi trong ngày theo giờ VN (0-23), dùng làm nhãn phụ cho khung giờ. */
+/** Buổi trong ngày theo giờ VN (0-23). key dùng cho màu/biểu tượng, label là chữ hiển thị. */
+export type BuoiKey = "sang" | "trua" | "chieu" | "toi";
+
+export function buoiInfo(hour: number): { key: BuoiKey; label: string } {
+  if (hour < 11) return { key: "sang", label: "Sáng" };
+  if (hour < 14) return { key: "trua", label: "Trưa" };
+  if (hour < 18) return { key: "chieu", label: "Chiều" };
+  return { key: "toi", label: "Tối" };
+}
+
+/** Nhãn buổi (chữ) theo giờ VN. */
 export function buoiLabel(hour: number): string {
-  if (hour < 11) return "Sáng";
-  if (hour < 14) return "Trưa";
-  if (hour < 18) return "Chiều";
-  return "Tối";
+  return buoiInfo(hour).label;
 }
 
 /** Mức trạng thái "hôm nay" của một người, để hiện trên thẻ danh sách tab Hôm nay. */

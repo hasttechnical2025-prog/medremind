@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/browser";
 import { getDosesByIds } from "@/lib/data/doses";
 import { formatTime } from "@/lib/format";
 import { vnTimeTodayToISO } from "@/lib/time";
-import { buoiLabel } from "@/lib/doseStatus";
+import { buoiInfo, type BuoiKey } from "@/lib/doseStatus";
 import type { DoseEvent } from "@/lib/types";
 import TimePicker from "./TimePicker";
 import Icon from "./Icon";
@@ -44,6 +44,14 @@ function medLine(d: DoseEvent) {
     </>
   );
 }
+
+// Biểu tượng theo buổi (mặt trời mọc / mặt trời / hoàng hôn / mặt trăng).
+const BUOI_ICON: Record<BuoiKey, string> = {
+  sang: "sunrise",
+  trua: "sun",
+  chieu: "sunset",
+  toi: "moon",
+};
 
 export default function TodayView({
   personName,
@@ -201,6 +209,7 @@ export default function TodayView({
         const dn = isDone(slot);
         const isDue = slot.key === firstOpenKey;
         const hour = Number(slot.key.slice(0, 2));
+        const buoi = buoiInfo(hour);
         const badge = dn ? (
           <span className={`${styles.badge} ${styles.ok}`}>Đã xác nhận</span>
         ) : isDue ? (
@@ -222,7 +231,10 @@ export default function TodayView({
             <div className={styles.sh}>
               <div>
                 <div className={styles.st}>{slot.key}</div>
-                <div className={styles.sl}>{buoiLabel(hour)}</div>
+                <div className={`${styles.sl} ${styles[buoi.key]}`}>
+                  <Icon name={BUOI_ICON[buoi.key]} className={styles.icoPlain} />
+                  {buoi.label}
+                </div>
               </div>
               {badge}
             </div>

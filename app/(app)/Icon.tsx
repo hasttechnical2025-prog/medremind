@@ -5,6 +5,37 @@ import styles from "./ui.module.css";
  *  Màu theo currentColor; chỉnh qua className (icoAcc / icoBad / icoMute). */
 const PATHS: Record<string, ReactNode> = {
   plus: <path d="M12 5v14M5 12h14" />,
+  sunrise: (
+    <>
+      <line x1="12" y1="3" x2="12" y2="6" />
+      <path d="M6.5 7.5l1.3 1.3" />
+      <path d="M17.5 7.5l-1.3 1.3" />
+      <path d="M16.5 18a4.5 4.5 0 0 0-9 0" />
+      <line x1="3" y1="18" x2="21" y2="18" />
+    </>
+  ),
+  sun: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <line x1="12" y1="2.5" x2="12" y2="4.5" />
+      <line x1="12" y1="19.5" x2="12" y2="21.5" />
+      <line x1="2.5" y1="12" x2="4.5" y2="12" />
+      <line x1="19.5" y1="12" x2="21.5" y2="12" />
+      <line x1="5.6" y1="5.6" x2="7" y2="7" />
+      <line x1="17" y1="17" x2="18.4" y2="18.4" />
+      <line x1="18.4" y1="5.6" x2="17" y2="7" />
+      <line x1="7" y1="17" x2="5.6" y2="18.4" />
+    </>
+  ),
+  sunset: (
+    <>
+      <path d="M12 9V3" />
+      <path d="M9.5 6.5L12 9l2.5-2.5" />
+      <path d="M16.5 18a4.5 4.5 0 0 0-9 0" />
+      <line x1="3" y1="18" x2="21" y2="18" />
+    </>
+  ),
+  moon: <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />,
   pill: (
     <>
       <path d="M8.5 15.5l7-7a3.5 3.5 0 0 0-5-5l-7 7a3.5 3.5 0 0 0 5 5z" />
