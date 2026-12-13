@@ -99,7 +99,14 @@ export default function TodayView({
   }, [doses]);
 
   const isDone = (s: Slot) => s.doses.every((d) => d.status === "taken");
-  const firstOpenKey = slots.find((s) => !isDone(s))?.key ?? null;
+  // "Đến giờ" chỉ khi giờ của khung ĐÃ tới (scheduled ≤ hiện tại) và chưa xác nhận.
+  // Khung chưa tới giờ là "Sắp tới", không tô viền cam — tránh báo nhầm "Đến giờ"
+  // cho liều buổi tối khi mới sáng. So theo mốc thời gian thật (epoch), không theo chuỗi.
+  const nowMs = Date.now();
+  const dueKey =
+    slots.find(
+      (s) => !isDone(s) && new Date(s.scheduledAt).getTime() <= nowMs,
+    )?.key ?? null;
 
   const total = doses.length;
   const done = doses.filter((d) => d.status === "taken").length;
@@ -225,7 +232,7 @@ export default function TodayView({
 
       {slots.map((slot) => {
         const dn = isDone(slot);
-        const isDue = slot.key === firstOpenKey;
+        const isDue = slot.key === dueKey;
         const hour = Number(slot.key.slice(0, 2));
         const buoi = buoiInfo(hour);
         const badge = dn ? (
