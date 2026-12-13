@@ -196,6 +196,124 @@ export default function AdminAccounts({
             <div className={styles.credInset}>
               <CredCard cred={cred!} onDone={() => setCred(null)} />
             </div>
+          ) : resetFor === a.id ? (
+            // Bước xác nhận cũng lật thẻ (ẩn các nút), không rơi xuống cuối thẻ.
+            <div className={styles.credInset}>
+              <div className={styles.dngBox}>
+                <div className={styles.dngMsg}>
+                  Cấp lại mật khẩu cho “{a.username}”? Mật khẩu cũ sẽ hết hiệu lực ngay. Mật
+                  khẩu mới chỉ hiện MỘT LẦN — hãy ghi lại ngay.
+                  {a.id === callerId
+                    ? " Đây là tài khoản bạn đang đăng nhập: lần mở app sau bạn phải nhập mật khẩu mới này."
+                    : ""}
+                </div>
+                <div className={styles.dngRow}>
+                  <button
+                    type="button"
+                    className={styles.dngGo}
+                    disabled={busy}
+                    onClick={() => resetPassword(a)}
+                  >
+                    {busy ? "Đang cấp…" : "Cấp lại mật khẩu"}
+                  </button>
+                  <button type="button" className={styles.sec} onClick={() => setResetFor(null)}>
+                    Không
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : viewersFor === a.id ? (
+            <div className={styles.credInset}>
+              <div className={styles.subPanel}>
+                <div className={styles.flabel}>Chọn người được xem:</div>
+                <div className={styles.chks}>
+                  {people.map((p) => (
+                    <label key={p.id} className={styles.chk}>
+                      <input
+                        type="checkbox"
+                        checked={viewerPick.includes(p.id)}
+                        onChange={() => togglePick(viewerPick, setViewerPick, p.id)}
+                      />
+                      {p.display_name}
+                    </label>
+                  ))}
+                </div>
+                <div className={styles.dngRow}>
+                  <button type="button" className={styles.go} disabled={busy} onClick={() => saveViewers(a)}>
+                    Lưu quyền xem
+                  </button>
+                  <button type="button" className={styles.sec} onClick={() => setViewersFor(null)}>
+                    Hủy
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : addPersonFor === a.id ? (
+            <div className={styles.credInset}>
+              <div className={styles.subPanel}>
+                <div className={styles.flabel}>Thêm người dùng thuốc cho “{a.username}”:</div>
+                <input
+                  className={styles.inp}
+                  placeholder="Tên người dùng thuốc"
+                  value={addPersonName}
+                  onChange={(e) => setAddPersonName(e.target.value)}
+                />
+                <div className={styles.dngRow}>
+                  <button type="button" className={styles.go} disabled={busy} onClick={() => addPerson(a)}>
+                    Thêm
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.sec}
+                    onClick={() => {
+                      setAddPersonFor(null);
+                      setAddPersonName("");
+                    }}
+                  >
+                    Hủy
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : deleteFor === a.id ? (
+            <div className={styles.credInset}>
+              <div className={styles.dngBox}>
+                <div className={styles.dngMsg}>
+                  Xóa hẳn tài khoản “{a.username}”? Tài khoản sẽ không đăng nhập được nữa.
+                  {a.owns.length
+                    ? " Người họ đang quản sẽ thành “chưa có chủ” (không bị xóa)."
+                    : ""}{" "}
+                  Không thể hoàn tác. Gõ đúng tên đăng nhập để xác nhận.
+                </div>
+                <input
+                  className={styles.inp}
+                  placeholder={`Gõ đúng: ${a.username}`}
+                  value={deleteTyped}
+                  onChange={(e) => setDeleteTyped(e.target.value)}
+                  autoCapitalize="none"
+                />
+                <div className={styles.dngRow}>
+                  <button
+                    type="button"
+                    className={styles.dngGo}
+                    disabled={busy || deleteTyped.trim() !== a.username}
+                    onClick={() => deleteAccount(a)}
+                  >
+                    {busy ? "Đang xóa…" : "Xóa hẳn tài khoản"}
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.sec}
+                    onClick={() => {
+                      setDeleteFor(null);
+                      setDeleteTyped("");
+                    }}
+                  >
+                    Hủy
+                  </button>
+                </div>
+              </div>
+            </div>
           ) : (
             <>
           <button
@@ -276,99 +394,6 @@ export default function AdminAccounts({
             </>
           )}
 
-          {resetFor === a.id ? (
-            <div className={styles.dngBox}>
-              <div className={styles.dngMsg}>
-                Cấp lại mật khẩu cho “{a.username}”? Mật khẩu cũ sẽ hết hiệu lực ngay. Mật khẩu mới chỉ
-                hiện MỘT LẦN — hãy ghi lại ngay.
-                {a.id === callerId
-                  ? " Đây là tài khoản bạn đang đăng nhập: lần mở app sau bạn phải nhập mật khẩu mới này."
-                  : ""}
-              </div>
-              <div className={styles.dngRow}>
-                <button type="button" className={styles.dngGo} disabled={busy} onClick={() => resetPassword(a)}>
-                  {busy ? "Đang cấp…" : "Cấp lại mật khẩu"}
-                </button>
-                <button type="button" className={styles.sec} onClick={() => setResetFor(null)}>
-                  Không
-                </button>
-              </div>
-            </div>
-          ) : null}
-
-          {viewersFor === a.id ? (
-            <div className={styles.subPanel}>
-              <div className={styles.flabel}>Chọn người được xem:</div>
-              <div className={styles.chks}>
-                {people.map((p) => (
-                  <label key={p.id} className={styles.chk}>
-                    <input
-                      type="checkbox"
-                      checked={viewerPick.includes(p.id)}
-                      onChange={() => togglePick(viewerPick, setViewerPick, p.id)}
-                    />
-                    {p.display_name}
-                  </label>
-                ))}
-              </div>
-              <button type="button" className={styles.go} disabled={busy} onClick={() => saveViewers(a)}>
-                Lưu quyền xem
-              </button>
-            </div>
-          ) : null}
-
-          {addPersonFor === a.id ? (
-            <div className={styles.subPanel}>
-              <input
-                className={styles.inp}
-                placeholder="Tên người dùng thuốc"
-                value={addPersonName}
-                onChange={(e) => setAddPersonName(e.target.value)}
-              />
-              <button type="button" className={styles.go} disabled={busy} onClick={() => addPerson(a)}>
-                Thêm
-              </button>
-            </div>
-          ) : null}
-
-          {deleteFor === a.id ? (
-            <div className={styles.dngBox}>
-              <div className={styles.dngMsg}>
-                Xóa hẳn tài khoản “{a.username}”? Tài khoản sẽ không đăng nhập được nữa.
-                {a.owns.length
-                  ? " Người họ đang quản sẽ thành “chưa có chủ” (không bị xóa)."
-                  : ""}{" "}
-                Không thể hoàn tác. Gõ đúng tên đăng nhập để xác nhận.
-              </div>
-              <input
-                className={styles.inp}
-                placeholder={`Gõ đúng: ${a.username}`}
-                value={deleteTyped}
-                onChange={(e) => setDeleteTyped(e.target.value)}
-                autoCapitalize="none"
-              />
-              <div className={styles.dngRow}>
-                <button
-                  type="button"
-                  className={styles.dngGo}
-                  disabled={busy || deleteTyped.trim() !== a.username}
-                  onClick={() => deleteAccount(a)}
-                >
-                  {busy ? "Đang xóa…" : "Xóa hẳn tài khoản"}
-                </button>
-                <button
-                  type="button"
-                  className={styles.sec}
-                  onClick={() => {
-                    setDeleteFor(null);
-                    setDeleteTyped("");
-                  }}
-                >
-                  Hủy
-                </button>
-              </div>
-            </div>
-          ) : null}
             </>
           )}
         </div>
