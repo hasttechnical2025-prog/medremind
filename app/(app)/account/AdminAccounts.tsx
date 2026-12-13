@@ -67,6 +67,10 @@ export default function AdminAccounts({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [cred, setCred] = useState<{ username: string; password: string } | null>(null);
+  // Khóa/mở khóa dạng công tắc, lạc quan: gạt là đổi NGAY (không chờ Tokyo), lỗi mới hoàn lại.
+  const [optLock, setOptLock] = useState<Record<string, boolean>>({});
+  const [lockBusy, setLockBusy] = useState<string | null>(null);
+  const isActive = (a: AccountRow) => (a.id in optLock ? optLock[a.id] : a.active);
 
   // form tạo tài khoản
   const [open, setOpen] = useState(false);
@@ -121,11 +125,23 @@ export default function AdminAccounts({
     });
   }
 
-  async function lockToggle(a: AccountRow) {
-    await run(async () => {
-      await postJSON(`/api/admin/accounts/${a.id}`, { action: a.active ? "lock" : "unlock" }, "PATCH");
+  async function toggleLock(a: AccountRow) {
+    const next = !isActive(a); // trạng thái hoạt động mới (true = cho đăng nhập)
+    setOptLock((m) => ({ ...m, [a.id]: next })); // gạt công tắc đổi ngay
+    setLockBusy(a.id);
+    setError(null);
+    try {
+      await postJSON(`/api/admin/accounts/${a.id}`, { action: next ? "unlock" : "lock" }, "PATCH");
       router.refresh();
-    });
+    } catch (e) {
+      setOptLock((m) => {
+        const n = { ...m };
+        delete n[a.id]; // hoàn lại trạng thái cũ
+        return n;
+      });
+      setError(e instanceof Error ? e.message : "Có lỗi xảy ra.");
+    }
+    setLockBusy(null);
   }
 
   async function resetPassword(a: AccountRow) {
@@ -182,8 +198,8 @@ export default function AdminAccounts({
               className={styles.icoAcc}
             />
             <span className={styles.accNm}>{a.display_name}</span>
-            <span className={a.active ? styles.accRl : styles.badge}>
-              {a.active ? ROLE_LABEL[a.role] : "Đã khóa"}
+            <span className={isActive(a) ? styles.accRl : styles.badge}>
+              {isActive(a) ? ROLE_LABEL[a.role] : "Đã khóa"}
             </span>
           </div>
           <div className={styles.accSub}>
@@ -367,14 +383,31 @@ export default function AdminAccounts({
           ) : null}
           {a.id === callerId ? null : (
             <>
-              <button type="button" className={styles.rowBtn} disabled={busy} onClick={() => lockToggle(a)}>
-                <div className={`${styles.setRow} ${styles.rowDanger}`}>
+              <label className={styles.rowBtn} style={{ cursor: "pointer" }}>
+                <div className={isActive(a) ? styles.setRow : `${styles.setRow} ${styles.rowDanger}`}>
                   <Icon name="lock" className={styles.rowIco} />
                   <span className={styles.setLead}>
-                    <span className={styles.setT}>{a.active ? "Khóa tài khoản" : "Mở khóa tài khoản"}</span>
+                    <span className={styles.setT}>Khóa tài khoản</span>
+                    <span className={styles.setS}>
+                      {isActive(a) ? "Đang cho đăng nhập" : "Đã khóa — không đăng nhập được"}
+                    </span>
                   </span>
+                  <input
+                    type="checkbox"
+                    checked={!isActive(a)}
+                    disabled={lockBusy === a.id}
+                    onChange={() => toggleLock(a)}
+                  />
+                  <span
+                    className={
+                      !isActive(a)
+                        ? `${styles.switch} ${styles.switchOn} ${styles.switchBad}`
+                        : styles.switch
+                    }
+                    aria-hidden="true"
+                  />
                 </div>
-              </button>
+              </label>
               <button
                 type="button"
                 className={styles.rowBtn}

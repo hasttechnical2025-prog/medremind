@@ -1537,6 +1537,10 @@ textarea.inp {
 .switchOn::after {
   left: 21px;
 }
+/* Công tắc "Khóa tài khoản": bật (đã khóa) tô đỏ để báo trạng thái chặn. */
+.switchBad {
+  background: var(--bad);
+}
 .ghostBtn {
   min-height: 42px;
   border: 1.5px solid var(--sec-bd);
