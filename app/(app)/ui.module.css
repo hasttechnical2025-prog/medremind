@@ -1681,6 +1681,22 @@ textarea.inp {
   color: var(--mute);
   margin-top: 1px;
 }
+/* Dòng nén gọn cho "Cài đặt nhắc": thấp hơn, nhãn một dòng (cắt bớt nếu dài),
+   ô số nhỏ lại — để bằng độ nén của các dòng ở thẻ tài khoản. */
+.setRowTight {
+  min-height: 40px;
+  padding: 0.5rem 0.875rem;
+}
+.setRowTight .setT {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.setRowTight .numField {
+  width: 54px;
+  min-height: 32px;
+}
 .chev {
   color: var(--sec-bd);
   font-size: 1.1rem;

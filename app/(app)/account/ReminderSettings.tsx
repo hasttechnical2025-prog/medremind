@@ -10,7 +10,7 @@ const FIELDS: { key: keyof Settings; label: string }[] = [
   { key: "repeat_minutes", label: "Nhắc lại sau (phút)" },
   { key: "max_repeats", label: "Số lần nhắc lại tối đa" },
   { key: "alert_after_minutes", label: "Báo người theo dõi sau (phút)" },
-  { key: "critical_alert_after_minutes", label: "Báo sớm cho thuốc quan trọng sau (phút)" },
+  { key: "critical_alert_after_minutes", label: "Báo sớm thuốc quan trọng (phút)" },
   { key: "missed_after_minutes", label: "Đánh dấu bỏ lỡ sau (phút)" },
 ];
 
@@ -23,7 +23,7 @@ export default function ReminderSettings({ settings }: { settings: Settings }) {
   return (
     <form action={formAction} className={styles.cardGroup}>
       {FIELDS.map((f) => (
-        <label key={f.key} className={styles.setRow}>
+        <label key={f.key} className={`${styles.setRow} ${styles.setRowTight}`}>
           <span className={styles.setLead}>
             <span className={styles.setT}>{f.label}</span>
           </span>
