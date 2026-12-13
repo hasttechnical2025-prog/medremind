@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adherenceBadge, buoiLabel } from "./doseStatus";
+import { adherenceBadge, buoiLabel, personTodayStatus } from "./doseStatus";
 
 describe("adherenceBadge", () => {
   it("bỏ lỡ khi status = missed", () => {
@@ -41,5 +41,76 @@ describe("buoiLabel", () => {
     expect(buoiLabel(12)).toBe("Trưa");
     expect(buoiLabel(15)).toBe("Chiều");
     expect(buoiLabel(20)).toBe("Tối");
+  });
+});
+
+describe("personTodayStatus", () => {
+  const d = (scheduled_at: string, status: string, taken_at: string | null = null) =>
+    ({ scheduled_at, status, taken_at }) as never;
+  // 08:00 giờ VN = 01:00 UTC cùng ngày.
+  const now = new Date("2026-12-13T01:00:00Z");
+
+  it("không có liều -> done, 0/0", () => {
+    const s = personTodayStatus([], now);
+    expect(s.level).toBe("done");
+    expect(s.total).toBe(0);
+    expect(s.label).toBe("Không có liều hôm nay");
+  });
+
+  it("tất cả đã uống -> done, đủ", () => {
+    const s = personTodayStatus(
+      [d("2026-12-13T00:00:00Z", "taken", "2026-12-13T00:05:00Z")],
+      now,
+    );
+    expect(s.level).toBe("done");
+    expect(s.done).toBe(1);
+    expect(s.total).toBe(1);
+    expect(s.label).toBe("Đã uống đủ hôm nay");
+  });
+
+  it("liều tương lai -> upcoming (Sắp tới)", () => {
+    const s = personTodayStatus([d("2026-12-13T05:00:00Z", "scheduled")], now); // VN 12:00
+    expect(s.level).toBe("upcoming");
+    expect(s.label).toBe("Sắp tới — 12:00");
+  });
+
+  it("đến giờ trong 30' -> due", () => {
+    const s = personTodayStatus([d("2026-12-13T00:50:00Z", "scheduled")], now); // VN 07:50, 10' trước
+    expect(s.level).toBe("due");
+    expect(s.label).toBe("Đến giờ — 07:50");
+  });
+
+  it("quá 30' chưa uống -> late, 1 loại", () => {
+    const s = personTodayStatus([d("2026-12-13T00:00:00Z", "scheduled")], now); // VN 07:00, 60' trước
+    expect(s.level).toBe("late");
+    expect(s.label).toBe("Trễ — 07:00 chưa xác nhận");
+  });
+
+  it("đã uống 1 + bỏ lỡ 1 -> late, còn 1, 1/2", () => {
+    const s = personTodayStatus(
+      [
+        d("2026-12-13T00:00:00Z", "taken", "2026-12-13T00:05:00Z"),
+        d("2026-12-13T00:30:00Z", "missed"), // VN 07:30
+      ],
+      now,
+    );
+    expect(s.level).toBe("late");
+    expect(s.done).toBe(1);
+    expect(s.total).toBe(2);
+    expect(s.remaining).toBe(1);
+    expect(s.label).toBe("Trễ — 07:30 chưa xác nhận");
+  });
+
+  it("mức nặng nhất thắng + đếm 'còn N loại'", () => {
+    const s = personTodayStatus(
+      [
+        d("2026-12-13T00:00:00Z", "scheduled"), // late (VN 07:00)
+        d("2026-12-13T05:00:00Z", "scheduled"), // upcoming (VN 12:00)
+      ],
+      now,
+    );
+    expect(s.level).toBe("late");
+    expect(s.remaining).toBe(2);
+    expect(s.label).toBe("Trễ — 07:00, còn 2 loại");
   });
 });

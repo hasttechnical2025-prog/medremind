@@ -64,6 +64,101 @@
   font-weight: 600;
 }
 
+/* ----- Tab Hôm nay: danh sách người (accordion) ----- */
+.roster {
+  display: flex;
+  flex-direction: column;
+}
+.pHint {
+  color: var(--mute);
+  font-size: 0.9rem;
+  margin: 0 0 2px;
+}
+.pCard {
+  position: relative;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+.pOpen {
+  border-color: var(--acc);
+}
+.pBar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+}
+.pHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 14px 14px 14px 18px;
+  background: none;
+  border: 0;
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pOpen .pHead {
+  background: var(--accbg);
+}
+.pIcon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+.pMid {
+  flex: 1;
+  min-width: 0;
+}
+.pName {
+  display: block;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+.pSub {
+  display: block;
+  font-size: 0.9rem;
+  margin-top: 2px;
+}
+.pRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.pCount {
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+.pChev {
+  width: 22px;
+  height: 22px;
+  color: var(--mute);
+  flex: none;
+  transition: transform 0.18s;
+}
+.pOpen .pChev {
+  transform: rotate(90deg);
+}
+.pBody {
+  padding: 4px 14px 14px;
+  border-top: 1px solid var(--line);
+}
+
 .main {
   flex: 1;
   padding: 0 1.25rem 1.5rem;

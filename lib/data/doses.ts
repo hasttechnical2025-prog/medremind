@@ -22,6 +22,28 @@ export async function getTodayDoses(
   return (data as unknown as DoseEvent[] | null) ?? [];
 }
 
+/** Liều hôm nay (giờ VN) của NHIỀU người cùng lúc, gom theo person_id. */
+export async function getTodayDosesByPeople(
+  supabase: SupabaseClient,
+  personIds: string[],
+): Promise<Record<string, DoseEvent[]>> {
+  const map: Record<string, DoseEvent[]> = {};
+  for (const id of personIds) map[id] = [];
+  if (!personIds.length) return map;
+  const { startISO, endISO } = vnTodayRangeUTC();
+  const { data } = await supabase
+    .from("mr_dose_events")
+    .select(`${DOSE_SELECT}, person_id`)
+    .in("person_id", personIds)
+    .gte("scheduled_at", startISO)
+    .lt("scheduled_at", endISO)
+    .order("scheduled_at");
+  for (const row of (data ?? []) as unknown as (DoseEvent & { person_id: string })[]) {
+    (map[row.person_id] ??= []).push(row);
+  }
+  return map;
+}
+
 /** Lịch sử: các liều đã uống hoặc bỏ lỡ, mới nhất trước. */
 export async function getHistory(
   supabase: SupabaseClient,

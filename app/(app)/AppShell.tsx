@@ -106,8 +106,9 @@ export default function AppShell({
         : pathname.startsWith("/meds")
           ? "Người uống thuốc"
           : (TITLE[pathname] ?? "");
-  const showChips =
-    people.length > 1 && (pathname === "/" || pathname === "/history");
+  // Tab Hôm nay giờ dùng danh sách accordion (TodayRoster), không cần hàng chip.
+  // Chỉ Lịch sử còn chọn người bằng chip.
+  const showChips = people.length > 1 && pathname === "/history";
   const pq = selected ? `?p=${selected}` : "";
 
   return (
@@ -144,7 +145,9 @@ export default function AppShell({
         {tabsFor(profile.role).map((t) => {
           const on = t.href === "/" ? pathname === "/" : pathname.startsWith(t.href);
           const href =
-            t.href === "/account" || t.href === "/meds" ? t.href : `${t.href}${pq}`;
+            t.href === "/" || t.href === "/account" || t.href === "/meds"
+              ? t.href
+              : `${t.href}${pq}`;
           return (
             <Link
               key={t.href}

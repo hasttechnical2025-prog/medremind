@@ -1,18 +1,13 @@
 import { createClient } from "@/lib/supabase/server";
 import { getMyProfile } from "@/lib/data/profile";
 import { getViewablePeople } from "@/lib/data/people";
-import { getTodayDoses } from "@/lib/data/doses";
-import TodayView from "./TodayView";
+import { getTodayDosesByPeople } from "@/lib/data/doses";
+import TodayRoster, { type RosterPerson } from "./TodayRoster";
 import styles from "./ui.module.css";
 
 export const dynamic = "force-dynamic";
 
-export default async function TodayPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ p?: string }>;
-}) {
-  const sp = await searchParams;
+export default async function TodayPage() {
   const supabase = await createClient();
   const profile = await getMyProfile();
   if (!profile) return null;
@@ -26,20 +21,24 @@ export default async function TodayPage({
     );
   }
 
-  const person = people.find((p) => p.id === sp.p) ?? people[0];
-  const doses = await getTodayDoses(supabase, person.id);
+  const dosesByPerson = await getTodayDosesByPeople(
+    supabase,
+    people.map((p) => p.id),
+  );
+  const rosterPeople: RosterPerson[] = people.map((p) => ({
+    id: p.id,
+    name: p.display_name,
+    doses: dosesByPerson[p.id] ?? [],
+  }));
+
   const canConfirm = profile.role === "user" || profile.role === "admin";
-  const showName = profile.role !== "user" || people.length > 1;
 
   return (
-    <TodayView
-      key={person.id}
-      personName={person.display_name}
-      showName={showName}
+    <TodayRoster
+      people={rosterPeople}
       canConfirm={canConfirm}
       isFollower={profile.role === "follower"}
       myId={profile.id}
-      initialDoses={doses}
     />
   );
 }

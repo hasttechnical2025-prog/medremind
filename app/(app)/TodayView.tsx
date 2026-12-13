@@ -52,6 +52,7 @@ export default function TodayView({
   isFollower,
   myId,
   initialDoses,
+  embedded = false,
 }: {
   personName: string;
   showName: boolean;
@@ -59,6 +60,8 @@ export default function TodayView({
   isFollower: boolean;
   myId: string;
   initialDoses: DoseEvent[];
+  /** Khi nhúng trong thẻ người (tab Hôm nay): bỏ thẻ tổng quan + dòng an toàn (đã có ở ngoài). */
+  embedded?: boolean;
 }) {
   const [doses, setDoses] = useState<DoseEvent[]>(initialDoses);
   const [checked, setChecked] = useState<Record<string, boolean>>({});
@@ -175,19 +178,21 @@ export default function TodayView({
         </div>
       ) : null}
 
-      <div className={styles.sum}>
-        <div className={styles.big}>
-          {done}/{total}
-        </div>
-        <div className={styles.sumBody}>
-          <div className={styles.sumLead}>
-            {showName ? `${personName}: ${lead}` : lead}
+      {!embedded ? (
+        <div className={styles.sum}>
+          <div className={styles.big}>
+            {done}/{total}
           </div>
-          <div className={styles.bar}>
-            <span className={styles.barFill} style={{ width: `${pct}%` }} />
+          <div className={styles.sumBody}>
+            <div className={styles.sumLead}>
+              {showName ? `${personName}: ${lead}` : lead}
+            </div>
+            <div className={styles.bar}>
+              <span className={styles.barFill} style={{ width: `${pct}%` }} />
+            </div>
           </div>
         </div>
-      </div>
+      ) : null}
 
       {slots.map((slot) => {
         const dn = isDone(slot);
@@ -318,9 +323,12 @@ export default function TodayView({
         );
       })}
 
-      <p className={styles.clinNote}>
-        App chỉ nhắc và ghi lại. App không thay lời dặn của bác sĩ hoặc dược sĩ.
-      </p>
+      {!embedded ? (
+        <p className={styles.clinNote}>
+          App chỉ nhắc và ghi lại. App không thay lời dặn của bác sĩ hoặc dược
+          sĩ.
+        </p>
+      ) : null}
     </>
   );
 }
