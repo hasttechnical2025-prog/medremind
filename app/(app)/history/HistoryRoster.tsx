@@ -151,7 +151,10 @@ export default function HistoryRoster({
                 ) : (
                   groups.map((g) => (
                     <section key={g.key} className={styles.dGroup}>
-                      <div className={styles.dHead}>{g.header}</div>
+                      <div className={styles.dHead}>
+                        <span className={styles.dLbl}>{g.header}</span>
+                        <span className={styles.dLine} aria-hidden />
+                      </div>
                       {g.rows.map((d) => {
                         const badge = adherenceBadge(
                           d.status,

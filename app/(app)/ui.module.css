@@ -168,12 +168,24 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  margin-top: 0.75rem;
+  margin-top: 1.1rem;
 }
 .dHead {
-  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dLbl {
+  font-weight: 800;
   font-size: 0.95rem;
-  padding: 2px;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.dLine {
+  height: 2px;
+  border-radius: 2px;
+  background: var(--line);
+  flex: 1;
 }
 .moreBtn {
   width: 100%;
