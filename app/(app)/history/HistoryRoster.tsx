@@ -51,6 +51,28 @@ function groupByDate(doses: DoseEvent[]): Group[] {
   return groups;
 }
 
+// Tóm tắt một ngày cho đầu mục gập: chỉ ĐẾM (không phán xét y khoa). Ví dụ:
+// "3 liều · Trễ 2 · Sớm 1" hoặc "2 liều · Đúng giờ".
+function dayMini(rows: DoseEvent[]): string {
+  let ok = 0;
+  let late = 0;
+  let early = 0;
+  let missed = 0;
+  for (const d of rows) {
+    const k = adherenceBadge(d.status, d.scheduled_at, d.taken_at).kind;
+    if (k === "bad") missed++;
+    else if (k === "late") late++;
+    else if (k === "due") early++;
+    else if (k === "ok") ok++;
+  }
+  const total = ok + late + early + missed;
+  const parts: string[] = [];
+  if (missed > 0) parts.push(`Bỏ lỡ ${missed}`);
+  if (late > 0) parts.push(`Trễ ${late}`);
+  if (early > 0) parts.push(`Sớm ${early}`);
+  return `${total} liều · ${parts.length ? parts.join(" · ") : "Đúng giờ"}`;
+}
+
 /** Tab Lịch sử: danh sách người, bấm xổ ra lịch sử theo ngày (một thẻ mở tại một lúc). */
 export default function HistoryRoster({
   people,
@@ -88,6 +110,12 @@ export default function HistoryRoster({
 
   const [openId, setOpenId] = useState<string | null>(defaultOpen);
   const [allIds, setAllIds] = useState<Set<string>>(() => new Set());
+  // Gập theo ngày: mặc định ngày mới nhất (index 0) mở, ngày cũ thu lại; người dùng tự gập/mở.
+  const [dayOverride, setDayOverride] = useState<Record<string, boolean>>({});
+  const isDayOpen = (key: string, index: number) =>
+    key in dayOverride ? dayOverride[key] : index === 0;
+  const toggleDay = (key: string, index: number) =>
+    setDayOverride((o) => ({ ...o, [key]: !(key in o ? o[key] : index === 0) }));
 
   return (
     <div className={styles.roster}>
@@ -149,13 +177,37 @@ export default function HistoryRoster({
                       : "Chưa có lần uống nào."}
                   </p>
                 ) : (
-                  groups.map((g) => (
-                    <section key={g.key} className={styles.dGroup}>
-                      <div className={styles.dHead}>
+                  groups.map((g, gi) => {
+                    const dayKey = `${r.id}|${g.key}`;
+                    const dOpen = isDayOpen(dayKey, gi);
+                    return (
+                    <section
+                      key={g.key}
+                      className={dOpen ? `${styles.dGroup} ${styles.dOpen}` : styles.dGroup}
+                    >
+                      <button
+                        type="button"
+                        className={styles.dBtn}
+                        aria-expanded={dOpen}
+                        onClick={() => toggleDay(dayKey, gi)}
+                      >
+                        <svg
+                          className={styles.dChev}
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={2.2}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden
+                        >
+                          <path d="M9 6l6 6-6 6" />
+                        </svg>
                         <span className={styles.dLbl}>{g.header}</span>
-                        <span className={styles.dLine} aria-hidden />
-                      </div>
-                      {g.rows.map((d) => {
+                        <span className={styles.dMini}>{dayMini(g.rows)}</span>
+                      </button>
+                      {dOpen
+                        ? g.rows.map((d) => {
                         const badge = adherenceBadge(
                           d.status,
                           d.scheduled_at,
@@ -190,9 +242,11 @@ export default function HistoryRoster({
                             </div>
                           </div>
                         );
-                      })}
+                          })
+                        : null}
                     </section>
-                  ))
+                    );
+                  })
                 )}
 
                 {r.hasOlder ? (
