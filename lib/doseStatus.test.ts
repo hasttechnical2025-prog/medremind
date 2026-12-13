@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { adherenceBadge, buoiLabel, personTodayStatus } from "./doseStatus";
+import {
+  adherenceBadge,
+  adherenceSummary,
+  buoiLabel,
+  personTodayStatus,
+} from "./doseStatus";
 
 describe("adherenceBadge", () => {
   it("bỏ lỡ khi status = missed", () => {
@@ -112,5 +117,67 @@ describe("personTodayStatus", () => {
     expect(s.level).toBe("late");
     expect(s.remaining).toBe(2);
     expect(s.label).toBe("Trễ — 07:00, còn 2 loại");
+  });
+});
+
+describe("adherenceSummary", () => {
+  const d = (scheduled_at: string, status: string, taken_at: string | null = null) =>
+    ({ scheduled_at, status, taken_at }) as never;
+  const now = new Date("2026-12-13T01:00:00Z");
+
+  it("không có lần nào -> none", () => {
+    const s = adherenceSummary([], now);
+    expect(s.level).toBe("none");
+    expect(s.total).toBe(0);
+    expect(s.label).toBe("Chưa có lần nào trong 30 ngày");
+  });
+
+  it("tất cả đúng giờ -> ok", () => {
+    const s = adherenceSummary(
+      [
+        d("2026-12-12T00:00:00Z", "taken", "2026-12-12T00:10:00Z"),
+        d("2026-12-10T00:00:00Z", "taken", "2026-12-10T00:00:00Z"),
+      ],
+      now,
+    );
+    expect(s.level).toBe("ok");
+    expect(s.ok).toBe(2);
+    expect(s.total).toBe(2);
+    expect(s.label).toBe("Đúng giờ tất cả");
+  });
+
+  it("có bỏ lỡ -> bad, gộp nhãn", () => {
+    const s = adherenceSummary(
+      [
+        d("2026-12-12T00:00:00Z", "missed"),
+        d("2026-12-11T00:00:00Z", "taken", "2026-12-11T00:45:00Z"), // trễ 45'
+        d("2026-12-10T00:00:00Z", "taken", "2026-12-10T00:05:00Z"), // đúng giờ
+      ],
+      now,
+    );
+    expect(s.level).toBe("bad");
+    expect(s.missed).toBe(1);
+    expect(s.late).toBe(1);
+    expect(s.ok).toBe(1);
+    expect(s.total).toBe(3);
+    expect(s.label).toBe("Bỏ lỡ 1 · Trễ 1");
+  });
+
+  it("chỉ trễ -> warn", () => {
+    const s = adherenceSummary(
+      [d("2026-12-12T00:00:00Z", "taken", "2026-12-12T00:45:00Z")],
+      now,
+    );
+    expect(s.level).toBe("warn");
+    expect(s.label).toBe("Trễ 1");
+  });
+
+  it("bỏ qua lần ngoài 30 ngày", () => {
+    const s = adherenceSummary(
+      [d("2026-10-01T00:00:00Z", "missed")], // hơn 30 ngày trước
+      now,
+    );
+    expect(s.level).toBe("none");
+    expect(s.total).toBe(0);
   });
 });

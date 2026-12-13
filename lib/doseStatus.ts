@@ -20,6 +20,64 @@ export function adherenceBadge(
   return { label: `Sớm ${-d} phút`, kind: "due" };
 }
 
+/** Mức tóm tắt tuân thủ của một người trong tab Lịch sử. */
+export type HistoryLevel = "bad" | "warn" | "ok" | "none";
+
+export interface HistorySummary {
+  level: HistoryLevel;
+  total: number; // số lần đã ghi trong cửa sổ
+  ok: number;
+  late: number;
+  early: number;
+  missed: number;
+  label: string;
+  windowDays: number;
+}
+
+/**
+ * Tóm tắt tuân thủ trong N ngày gần đây (mặc định 30), để hiện trên đầu thẻ Lịch sử.
+ * Chỉ ĐẾM các sự kiện đã ghi (đúng giờ / trễ / sớm / bỏ lỡ) — không phán xét y khoa.
+ */
+export function adherenceSummary(
+  doses: MinimalDose[],
+  now: Date = new Date(),
+  windowDays = 30,
+): HistorySummary {
+  const startMs = now.getTime() - windowDays * 86400000;
+  let ok = 0;
+  let late = 0;
+  let early = 0;
+  let missed = 0;
+  for (const d of doses) {
+    if (new Date(d.scheduled_at).getTime() < startMs) continue;
+    const kind = adherenceBadge(d.status, d.scheduled_at, d.taken_at).kind;
+    if (kind === "bad") missed++;
+    else if (kind === "late") late++;
+    else if (kind === "due") early++;
+    else if (kind === "ok") ok++;
+  }
+  const total = ok + late + early + missed;
+
+  let level: HistoryLevel;
+  if (total === 0) level = "none";
+  else if (missed > 0) level = "bad";
+  else if (late > 0 || early > 0) level = "warn";
+  else level = "ok";
+
+  let label: string;
+  if (level === "none") label = `Chưa có lần nào trong ${windowDays} ngày`;
+  else if (level === "ok") label = "Đúng giờ tất cả";
+  else {
+    const parts: string[] = [];
+    if (missed > 0) parts.push(`Bỏ lỡ ${missed}`);
+    if (late > 0) parts.push(`Trễ ${late}`);
+    if (early > 0) parts.push(`Sớm ${early}`);
+    label = parts.join(" · ");
+  }
+
+  return { level, total, ok, late, early, missed, label, windowDays };
+}
+
 /** Buổi trong ngày theo giờ VN (0-23), dùng làm nhãn phụ cho khung giờ. */
 export function buoiLabel(hour: number): string {
   if (hour < 11) return "Sáng";

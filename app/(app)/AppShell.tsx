@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { formatLongDate } from "@/lib/format";
-import type { Person, Role } from "@/lib/types";
+import type { Role } from "@/lib/types";
 import styles from "./ui.module.css";
 
 const ROLE_LABEL: Record<Role, string> = {
@@ -88,16 +88,12 @@ function NavIcon({ href }: { href: string }) {
 
 export default function AppShell({
   profile,
-  people,
   children,
 }: {
   profile: { display_name: string; role: Role };
-  people: Person[];
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const selected = searchParams.get("p") ?? people[0]?.id ?? "";
   const title =
     pathname === "/" && profile.role === "follower"
       ? "Theo dõi"
@@ -106,10 +102,6 @@ export default function AppShell({
         : pathname.startsWith("/meds")
           ? "Người uống thuốc"
           : (TITLE[pathname] ?? "");
-  // Tab Hôm nay giờ dùng danh sách accordion (TodayRoster), không cần hàng chip.
-  // Chỉ Lịch sử còn chọn người bằng chip.
-  const showChips = people.length > 1 && pathname === "/history";
-  const pq = selected ? `?p=${selected}` : "";
 
   return (
     <div className={styles.shell}>
@@ -121,37 +113,15 @@ export default function AppShell({
         <span className={styles.roleBadge}>{ROLE_LABEL[profile.role]}</span>
       </header>
 
-      {showChips ? (
-        <div className={styles.who} role="group" aria-label="Người dùng thuốc">
-          {people.map((p) => {
-            const on = p.id === selected;
-            return (
-              <Link
-                key={p.id}
-                href={`${pathname}?p=${p.id}`}
-                className={on ? `${styles.chip} ${styles.chipOn}` : styles.chip}
-                aria-pressed={on}
-              >
-                {p.display_name}
-              </Link>
-            );
-          })}
-        </div>
-      ) : null}
-
       <main className={styles.main}>{children}</main>
 
       <nav className={styles.nav}>
         {tabsFor(profile.role).map((t) => {
           const on = t.href === "/" ? pathname === "/" : pathname.startsWith(t.href);
-          const href =
-            t.href === "/" || t.href === "/account" || t.href === "/meds"
-              ? t.href
-              : `${t.href}${pq}`;
           return (
             <Link
               key={t.href}
-              href={href}
+              href={t.href}
               className={on ? `${styles.navBtn} ${styles.navOn}` : styles.navBtn}
             >
               <NavIcon href={t.href} />

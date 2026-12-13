@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { getMyProfile } from "@/lib/data/profile";
-import { getViewablePeople } from "@/lib/data/people";
 import AppShell from "./AppShell";
 import ApplyLargeText from "./ApplyLargeText";
 import IntroGate from "./IntroGate";
@@ -25,15 +24,12 @@ export default async function AppLayout({
     );
   }
 
-  const people = await getViewablePeople();
-
   return (
     <>
       <ApplyLargeText value={profile.large_text} />
       <RegisterSW />
       <AppShell
         profile={{ display_name: profile.display_name, role: profile.role }}
-        people={people}
       >
         {children}
       </AppShell>

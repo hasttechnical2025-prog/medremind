@@ -60,6 +60,22 @@ export async function getHistory(
   return (data as unknown as DoseEvent[] | null) ?? [];
 }
 
+/** Lịch sử của NHIỀU người cùng lúc, gom theo person_id (mỗi người tối đa `limit` lần). */
+export async function getHistoryByPeople(
+  supabase: SupabaseClient,
+  personIds: string[],
+  limit = 300,
+): Promise<Record<string, DoseEvent[]>> {
+  const map: Record<string, DoseEvent[]> = {};
+  for (const id of personIds) map[id] = [];
+  await Promise.all(
+    personIds.map(async (id) => {
+      map[id] = await getHistory(supabase, id, limit);
+    }),
+  );
+  return map;
+}
+
 /** Tải lại một số liều theo id (sau khi xác nhận, để hiện trạng thái thật). */
 export async function getDosesByIds(
   supabase: SupabaseClient,

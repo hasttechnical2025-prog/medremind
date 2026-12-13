@@ -158,6 +158,36 @@
   padding: 4px 14px 14px;
   border-top: 1px solid var(--line);
 }
+.pTotal {
+  font-size: 0.85rem;
+  color: var(--mute);
+  white-space: nowrap;
+}
+/* Lịch sử trong thẻ: nhóm theo ngày + nút xem toàn bộ */
+.dGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.dHead {
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 2px;
+}
+.moreBtn {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 10px;
+  border: 1px solid var(--sec-bd);
+  background: var(--sec-bg);
+  color: var(--ink);
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
 
 .main {
   flex: 1;
