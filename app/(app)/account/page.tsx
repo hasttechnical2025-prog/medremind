@@ -24,7 +24,7 @@ export default async function AccountPage() {
   return (
     <>
       <div className={styles.cardGroup} style={{ marginBottom: "0.5rem" }}>
-        <div className={styles.setRow}>
+        <div className={`${styles.setRow} ${styles.setRowTight}`}>
           <Icon name="person" className={styles.rowIco} />
           <span className={styles.setLead}>
             <span className={styles.setT}>{profile.display_name}</span>
@@ -32,7 +32,7 @@ export default async function AccountPage() {
           </span>
           <span className={styles.accRl}>{ROLE_LABEL[profile.role]}</span>
         </div>
-        <div className={styles.setRow}>
+        <div className={`${styles.setRow} ${styles.setRowTight}`}>
           <Icon name="lock" className={styles.rowIco} />
           <span className={styles.setLead}>
             <span className={styles.setS}>

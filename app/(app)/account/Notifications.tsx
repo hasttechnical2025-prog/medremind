@@ -174,14 +174,14 @@ export default function Notifications({ initial }: { initial: NotifyPrefs }) {
       <div className={styles.cardGroup}>
         {/* Thông báo đẩy trên máy này */}
         {perm === "unsupported" ? (
-          <div className={styles.setRow}>
+          <div className={`${styles.setRow} ${styles.setRowTight}`}>
             <span className={styles.setLead}>
               <span className={styles.setT}>Thông báo trên máy này</span>
               <span className={styles.setS}>Máy hoặc trình duyệt này không hỗ trợ thông báo đẩy.</span>
             </span>
           </div>
         ) : !standalone ? (
-          <div className={styles.setRow}>
+          <div className={`${styles.setRow} ${styles.setRowTight}`}>
             <span className={styles.setLead}>
               <span className={styles.setT}>Thông báo trên máy này</span>
               <span className={styles.setS}>
@@ -191,7 +191,7 @@ export default function Notifications({ initial }: { initial: NotifyPrefs }) {
             </span>
           </div>
         ) : perm === "denied" ? (
-          <div className={styles.setRow}>
+          <div className={`${styles.setRow} ${styles.setRowTight}`}>
             <span className={styles.setLead}>
               <span className={styles.setT}>Thông báo trên máy này</span>
               <span className={styles.setS}>
@@ -200,7 +200,7 @@ export default function Notifications({ initial }: { initial: NotifyPrefs }) {
             </span>
           </div>
         ) : (
-          <label className={styles.setRow}>
+          <label className={`${styles.setRow} ${styles.setRowTight}`}>
             <span className={styles.setLead}>
               <span className={styles.setT}>Thông báo trên máy này</span>
               <span className={styles.setS}>Bật để máy này nhận nhắc</span>
@@ -216,7 +216,7 @@ export default function Notifications({ initial }: { initial: NotifyPrefs }) {
         )}
 
         {deviceOn ? (
-          <div className={styles.setRow}>
+          <div className={`${styles.setRow} ${styles.setRowTight}`}>
             <span className={styles.setLead}>
               <span className={styles.setS}>Kiểm tra máy có nhận được không</span>
             </span>
@@ -227,7 +227,7 @@ export default function Notifications({ initial }: { initial: NotifyPrefs }) {
         ) : null}
 
         {/* Hai kênh */}
-        <label className={styles.setRow}>
+        <label className={`${styles.setRow} ${styles.setRowTight}`}>
           <span className={styles.setLead}>
             <span className={styles.setT}>Kênh: Thông báo đẩy</span>
           </span>
@@ -241,7 +241,7 @@ export default function Notifications({ initial }: { initial: NotifyPrefs }) {
           />
           <Switch on={push} />
         </label>
-        <label className={styles.setRow}>
+        <label className={`${styles.setRow} ${styles.setRowTight}`}>
           <span className={styles.setLead}>
             <span className={styles.setT}>Kênh: Telegram</span>
           </span>
@@ -258,7 +258,7 @@ export default function Notifications({ initial }: { initial: NotifyPrefs }) {
 
         {/* Kết nối Telegram */}
         {tgConnected ? (
-          <div className={styles.setRow}>
+          <div className={`${styles.setRow} ${styles.setRowTight}`}>
             <span className={styles.setLead}>
               <span className={styles.setT}>Kết nối Telegram</span>
               <span className={styles.setS}>Đã kết nối</span>
@@ -267,8 +267,8 @@ export default function Notifications({ initial }: { initial: NotifyPrefs }) {
           </div>
         ) : linkCode ? (
           <div
-            className={styles.setRow}
-            style={{ flexDirection: "column", alignItems: "flex-start", gap: "0.375rem" }}
+            className={`${styles.setRow} ${styles.setRowTight}`}
+            style={{ flexDirection: "column", alignItems: "flex-start", gap: "0.25rem" }}
           >
             <span className={styles.setT}>Mã kết nối: {linkCode.code}</span>
             <span className={styles.setS}>
@@ -278,7 +278,7 @@ export default function Notifications({ initial }: { initial: NotifyPrefs }) {
             <span className={styles.setS}>Mã dùng một lần, hết hạn sau 15 phút.</span>
           </div>
         ) : (
-          <div className={styles.setRow}>
+          <div className={`${styles.setRow} ${styles.setRowTight}`}>
             <span className={styles.setLead}>
               <span className={styles.setT}>Kết nối Telegram</span>
               <span className={styles.setS}>Chưa kết nối</span>

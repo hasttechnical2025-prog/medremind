@@ -28,7 +28,7 @@ export default function LargeTextToggle({ initial }: { initial: boolean }) {
 
   return (
     <div className={styles.cardGroup}>
-      <label className={styles.setRow}>
+      <label className={`${styles.setRow} ${styles.setRowTight}`}>
         <span className={styles.setLead}>
           <span className={styles.setT}>Chữ lớn</span>
           <span className={styles.setS}>Phóng to toàn bộ chữ cho dễ đọc</span>
