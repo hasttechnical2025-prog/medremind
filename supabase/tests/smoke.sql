@@ -155,5 +155,17 @@ do $$ begin
     then raise exception 'onboarded_at must be set after mr_mark_onboarded'; end if;
   reset role;
 end $$;
+-- 11. xóa tài khoản đã từng xác nhận: liều ĐƯỢC GIỮ, confirmed_by -> null (không bị chặn)
+do $$ declare ev uuid; cb uuid; begin
+  select id, confirmed_by into ev, cb from mr_dose_events where confirmed_by is not null limit 1;
+  if ev is null then raise exception 'test 11 cần một liều đã xác nhận'; end if;
+  set local role service_role;
+  delete from mr_profiles where id = cb;  -- trước đây bị chặn (NO ACTION); nay SET NULL
+  reset role;
+  if not exists (select 1 from mr_dose_events where id = ev)
+    then raise exception 'liều phải được giữ sau khi xóa người xác nhận'; end if;
+  if (select confirmed_by from mr_dose_events where id = ev) is not null
+    then raise exception 'confirmed_by phải thành null sau khi xóa người xác nhận'; end if;
+end $$;
 rollback;
 select 'SMOKE TEST PASSED' as result;
