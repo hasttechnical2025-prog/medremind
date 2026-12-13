@@ -1,7 +1,9 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { REMEMBER_COOKIE } from "@/lib/supabase/remember";
 import { normalizeUsername, usernameToEmail } from "@/lib/username";
 
 export type LoginState = { error: string | null };
@@ -14,11 +16,15 @@ export async function login(
 ): Promise<LoginState> {
   const username = normalizeUsername(String(formData.get("username") ?? ""));
   const password = String(formData.get("password") ?? "");
+  // Ô "Giữ đăng nhập trên máy này": có mặt trong form = đã tick.
+  const keep = formData.get("keep") != null;
   if (!username || !password) {
     return { error: "Nhập tên đăng nhập và mật khẩu." };
   }
 
-  const supabase = await createClient();
+  // Truyền lựa chọn giữ đăng nhập để cookie phiên được ký đúng ngay từ lần này
+  // (không giữ -> cookie theo phiên trình duyệt).
+  const supabase = await createClient(keep);
   const { data: signIn, error } = await supabase.auth.signInWithPassword({
     email: usernameToEmail(username),
     password,
@@ -42,6 +48,19 @@ export async function login(
   if (data.active === false) {
     await supabase.auth.signOut();
     return { error: "Tài khoản đã bị khóa. Liên hệ quản trị viên." };
+  }
+
+  // Ghi nhớ lựa chọn cho các lần sau (middleware/server đọc cookie này khi làm mới phiên).
+  // Giữ: cookie bền ~400 ngày. Không giữ: cookie theo phiên trình duyệt (không maxAge).
+  const cookieStore = await cookies();
+  if (keep) {
+    cookieStore.set(REMEMBER_COOKIE, "1", {
+      path: "/",
+      sameSite: "lax",
+      maxAge: 60 * 60 * 24 * 400,
+    });
+  } else {
+    cookieStore.set(REMEMBER_COOKIE, "0", { path: "/", sameSite: "lax" });
   }
 
   redirect("/");
