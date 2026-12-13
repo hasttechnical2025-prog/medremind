@@ -245,6 +245,80 @@
   box-shadow: inset 0 3px 0 var(--acc);
 }
 
+/* Tab vừa chạm đang chuyển trang: tô màu nhấn + thay icon bằng spinner ngay,
+   để không còn cảm giác bấm mà không thấy gì (phản hồi tức thì). */
+.navIconWrap {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.navSpin {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--accbg);
+  border-top-color: var(--acc);
+  border-radius: 50%;
+  animation: navspin 0.6s linear infinite;
+}
+.navBtn:has([data-pending]) {
+  color: var(--acc);
+  font-weight: 700;
+}
+.navBtn:has([data-pending]) .navIconWrap > svg {
+  opacity: 0;
+}
+@keyframes navspin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Thanh tiến trình trên đỉnh: hiện khi có tab đang chuyển trang, tắt khi xong. */
+.progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  overflow: hidden;
+  transition: opacity 0.15s ease;
+}
+.shell:has([data-pending]) .progress {
+  opacity: 1;
+}
+.progress::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background: var(--acc);
+  border-radius: 0 3px 3px 0;
+  animation: progslide 0.9s ease-in-out infinite;
+}
+@keyframes progslide {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(340%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .navSpin,
+  .progress::before {
+    animation-duration: 1.6s;
+  }
+}
+
 /* ----- thẻ & phần tử chung ----- */
 .sum {
   background: var(--card);

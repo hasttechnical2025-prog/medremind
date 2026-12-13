@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { formatLongDate } from "@/lib/format";
 import type { Role } from "@/lib/types";
@@ -86,6 +86,25 @@ function NavIcon({ href }: { href: string }) {
   );
 }
 
+/**
+ * Nội dung bên trong mỗi nút tab. Dùng useLinkStatus để biết tab vừa chạm có đang
+ * chuyển trang không: nếu có thì hiện spinner + đánh dấu [data-pending] ngay lập tức,
+ * để người dùng thấy phản hồi tức thì thay vì tưởng app treo trong lúc chờ dữ liệu.
+ */
+function NavStatus({ href, label }: { href: string; label: string }) {
+  const { pending } = useLinkStatus();
+  return (
+    <>
+      <span className={styles.navIconWrap}>
+        <NavIcon href={href} />
+        {pending ? <span className={styles.navSpin} aria-hidden="true" /> : null}
+      </span>
+      <span>{label}</span>
+      {pending ? <span data-pending="true" aria-hidden="true" hidden /> : null}
+    </>
+  );
+}
+
 export default function AppShell({
   profile,
   children,
@@ -105,6 +124,9 @@ export default function AppShell({
 
   return (
     <div className={styles.shell}>
+      {/* Thanh tiến trình mảnh trên đỉnh: tự hiện khi có tab đang chuyển trang
+          (điều khiển bằng CSS :has([data-pending])), tắt khi xong. */}
+      <div className={styles.progress} aria-hidden="true" />
       <header className={styles.header}>
         <div>
           <div className={styles.date}>{formatLongDate(new Date())}</div>
@@ -124,8 +146,7 @@ export default function AppShell({
               href={t.href}
               className={on ? `${styles.navBtn} ${styles.navOn}` : styles.navBtn}
             >
-              <NavIcon href={t.href} />
-              <span>{t.label}</span>
+              <NavStatus href={t.href} label={t.label} />
             </Link>
           );
         })}

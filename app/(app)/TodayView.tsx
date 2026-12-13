@@ -111,21 +111,38 @@ export default function TodayView({
         .map((d) => d.id);
       if (!ids.length) return;
       const hhmm = times[slot.key] ?? defaultTime;
-      setBusy(slot.key);
+      const takenAt = vnTimeTodayToISO(hhmm);
+      const idSet = new Set(ids);
+
+      // LẠC QUAN: đánh dấu "đã uống" NGAY để UI phản hồi tức thì (tích xanh hiện liền,
+      // không còn đứng chờ "Đang lưu…" suốt mấy lượt gọi server). Nếu lỗi thì hoàn lại.
+      const snapshot = doses;
       setErrors((e) => ({ ...e, [slot.key]: "" }));
+      setDoses((prev) =>
+        prev.map((d) =>
+          idSet.has(d.id)
+            ? { ...d, status: "taken", taken_at: takenAt, confirmed_by: myId }
+            : d,
+        ),
+      );
+      setBusy(slot.key);
+
       try {
         const supabase = createClient();
-        const takenAt = vnTimeTodayToISO(hhmm);
         const { error } = await supabase.rpc("mr_confirm_doses", {
           p_event_ids: ids,
           p_taken_at: takenAt,
         });
         if (error) {
+          setDoses(snapshot); // hoàn lại trạng thái trước khi bấm
           setErrors((e) => ({ ...e, [slot.key]: mapRpcError(error.message) }));
           setBusy(null);
           return;
         }
-        // Tải lại trạng thái thật của các liều vừa gửi (xử lý A5: đã xác nhận nơi khác).
+        setBusy(null);
+
+        // Đối chiếu trạng thái thật ở NỀN (không chặn UI): xử lý A5 — có thể đã được
+        // xác nhận nơi khác bởi người khác. Chạy sau khi đã hiện "đã uống".
         const reloaded = await getDosesByIds(supabase, ids);
         const byId = new Map(reloaded.map((d) => [d.id, d]));
         setDoses((prev) => prev.map((d) => byId.get(d.id) ?? d));
@@ -150,14 +167,15 @@ export default function TodayView({
           }
         }
       } catch {
+        setDoses(snapshot); // mất mạng giữa chừng: hoàn lại, không báo thành công giả
         setErrors((e) => ({
           ...e,
           [slot.key]: "Chưa lưu được. Kiểm tra mạng và thử lại.",
         }));
+        setBusy(null);
       }
-      setBusy(null);
     },
-    [checked, times, defaultTime, myId, names, router],
+    [checked, times, defaultTime, myId, names, router, doses],
   );
 
   if (!total) {
