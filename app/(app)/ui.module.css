@@ -1333,6 +1333,10 @@ textarea.inp {
   gap: 0.75rem;
   font-size: 0.9375rem;
 }
+/* PA3 "thẻ lật": ô mật khẩu tạm nằm gọn bên trong thẻ tài khoản. */
+.credInset {
+  margin: 0 0.875rem 0.875rem;
+}
 
 /* ===== Pha 2 (bổ sung): khung chờ, chọn người, nút xóa ===== */
 

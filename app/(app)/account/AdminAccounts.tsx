@@ -167,10 +167,14 @@ export default function AdminAccounts({
 
   return (
     <>
-      {cred ? <CredCard cred={cred} onDone={() => setCred(null)} /> : null}
       {error ? <p className={styles.errRow}>{error}</p> : null}
 
-      {accounts.map((a) => (
+      {accounts.map((a) => {
+        // PA3 "thẻ lật": sau khi cấp lại / tạo tài khoản, thẻ của đúng tài khoản đó
+        // tạm đổi thành ô mật khẩu tạm (ẩn các nút), bấm "Đã ghi lại" thì trả về như cũ.
+        // Khớp theo username (duy nhất) nên dùng được cho cả cấp lại lẫn tạo mới.
+        const showCred = cred?.username === a.username;
+        return (
         <div key={a.id} className={styles.cardGroup} style={{ marginBottom: "0.625rem" }}>
           <div className={styles.accHd}>
             <Icon
@@ -188,6 +192,12 @@ export default function AdminAccounts({
             {a.views.length ? ` · Theo dõi: ${a.views.map((o) => o.display_name).join(", ")}` : ""}
           </div>
 
+          {showCred ? (
+            <div className={styles.credInset}>
+              <CredCard cred={cred!} onDone={() => setCred(null)} />
+            </div>
+          ) : (
+            <>
           <button
             type="button"
             className={styles.rowBtn}
@@ -359,8 +369,11 @@ export default function AdminAccounts({
               </div>
             </div>
           ) : null}
+            </>
+          )}
         </div>
-      ))}
+        );
+      })}
 
       {open ? (
         <div className={styles.subPanel}>
