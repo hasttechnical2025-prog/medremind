@@ -5,6 +5,7 @@ import ApplyLargeText from "./ApplyLargeText";
 import IntroGate from "./IntroGate";
 import LockedScreen from "./LockedScreen";
 import RegisterSW from "./RegisterSW";
+import ScrollTop from "./ScrollTop";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,7 @@ export default async function AppLayout({
     <>
       <ApplyLargeText value={profile.large_text} />
       <RegisterSW />
+      <ScrollTop />
       <AppShell
         profile={{ display_name: profile.display_name, role: profile.role }}
       >
