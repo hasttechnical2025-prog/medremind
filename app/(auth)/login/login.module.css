@@ -2,32 +2,40 @@
   max-width: 480px;
   margin: 0 auto;
   min-height: 100dvh;
-  padding: calc(3rem + env(safe-area-inset-top)) 1.5rem 2rem;
+  padding: calc(1.5rem + env(safe-area-inset-top)) 1.5rem
+    calc(1.5rem + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
-  gap: 1.125rem;
+  justify-content: center;
+  gap: 1.75rem;
+}
+/* Khối đầu trang: logo + tên app, căn giữa. */
+.head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
 }
 .logo {
-  width: 3.5rem;
-  height: 3.5rem;
-  border-radius: 1rem;
-  background: var(--acc);
-  color: var(--onacc);
-  font-size: 1.75rem;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 5.25rem;
+  height: 5.25rem;
+  display: block;
 }
 .h1 {
   margin: 0;
-  font-size: 1.75rem;
+  text-align: center;
+  text-transform: uppercase;
+  /* Font Inter rơi dấu sắc khi IN HOA chữ Việt (Ắ/Ố...). Dùng font hệ thống
+     cho riêng tiêu đề để giữ đủ dấu. */
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  font-size: 1.8rem;
   line-height: 1.2;
-}
-.sub {
-  margin: 0;
-  color: var(--mute);
-  font-size: 0.9375rem;
+  background: linear-gradient(95deg, var(--acc), #1bb39c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 .form {
   display: flex;
@@ -84,6 +92,7 @@
 .support {
   font-size: 0.8125rem;
   color: var(--mute);
+  text-align: center;
 }
 .hint {
   margin-top: 0.5rem;
