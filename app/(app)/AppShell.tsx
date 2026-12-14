@@ -113,14 +113,24 @@ export default function AppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const title =
-    pathname === "/" && profile.role === "follower"
-      ? "Theo dõi"
-      : pathname.startsWith("/account/admin")
-        ? "Quản trị gia đình"
-        : pathname.startsWith("/meds")
-          ? "Người uống thuốc"
-          : (TITLE[pathname] ?? "");
+
+  // Tab chính (title trùng nhãn tab) → header hiện DANH TÍNH: tên + vai trò, để mở app là
+  // biết mình là ai. Trang con (title mang thông tin tab không ghi) → giữ tiêu đề, tên dồn
+  // về huy hiệu góc phải. Xem design/header-identity-mockup.html.
+  const isTopLevel =
+    pathname === "/" ||
+    pathname === "/history" ||
+    pathname === "/account" ||
+    pathname === "/meds";
+
+  const subTitle = pathname.startsWith("/account/admin")
+    ? "Quản trị gia đình"
+    : pathname.startsWith("/meds")
+      ? "Người uống thuốc"
+      : (TITLE[pathname] ?? "");
+
+  const name = profile.display_name.trim();
+  const initial = (name[0] ?? "?").toUpperCase();
 
   return (
     <div className={styles.shell}>
@@ -128,11 +138,28 @@ export default function AppShell({
           (điều khiển bằng CSS :has([data-pending])), tắt khi xong. */}
       <div className={styles.progress} aria-hidden="true" />
       <header className={styles.header}>
-        <div>
-          <div className={styles.date}>{formatLongDate(new Date())}</div>
-          <h1 className={styles.ttl}>{title}</h1>
-        </div>
-        <span className={styles.roleBadge}>{ROLE_LABEL[profile.role]}</span>
+        {isTopLevel ? (
+          <div className={styles.idWrap}>
+            <div className={styles.date}>{formatLongDate(new Date())}</div>
+            <div className={styles.idRow}>
+              <span className={styles.avatar} aria-hidden="true">
+                {initial}
+              </span>
+              <div>
+                <h1 className={styles.name}>{name}</h1>
+                <div className={styles.subRole}>{ROLE_LABEL[profile.role]}</div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div>
+              <div className={styles.date}>{formatLongDate(new Date())}</div>
+              <h1 className={styles.ttl}>{subTitle}</h1>
+            </div>
+            <span className={styles.roleBadge}>{name}</span>
+          </>
+        )}
       </header>
 
       <main className={styles.main}>{children}</main>
@@ -144,6 +171,7 @@ export default function AppShell({
             <Link
               key={t.href}
               href={t.href}
+              aria-current={on ? "page" : undefined}
               className={on ? `${styles.navBtn} ${styles.navOn}` : styles.navBtn}
             >
               <NavStatus href={t.href} label={t.label} />

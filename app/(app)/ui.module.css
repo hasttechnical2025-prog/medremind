@@ -38,6 +38,43 @@
   margin-top: 0.25rem;
 }
 
+/* Header danh tính (tab chính): tên + vai trò thay cho tiêu đề trùng nhãn tab. */
+.idWrap {
+  flex: 1;
+  min-width: 0;
+}
+.idRow {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.2rem;
+}
+.avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: var(--accbg);
+  color: var(--acc);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  font-weight: 800;
+  font-size: 1rem;
+}
+.name {
+  margin: 0;
+  font-size: 1.45rem;
+  line-height: 1.15;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.subRole {
+  font-size: 0.8rem;
+  color: var(--mute);
+  margin-top: 1px;
+}
+
 .who {
   display: flex;
   gap: 0.5rem;
