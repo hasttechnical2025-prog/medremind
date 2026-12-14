@@ -44,6 +44,7 @@ export default async function TodayPage() {
       isFollower={profile.role === "follower"}
       myId={profile.id}
       alertAfterMinutes={settings?.alert_after_minutes ?? 30}
+      missedAfterMinutes={settings?.missed_after_minutes ?? 120}
     />
   );
 }

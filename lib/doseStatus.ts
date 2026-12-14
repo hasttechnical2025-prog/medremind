@@ -93,6 +93,32 @@ export function buoiLabel(hour: number): string {
   return buoiInfo(hour).label;
 }
 
+/**
+ * Trạng thái xác nhận của một khung giờ (slot) ở tab Hôm nay, quyết định cách bấm:
+ * - done: mọi liều đã uống.
+ * - due: ĐÚNG GIỜ (đã tới giờ, trong ±30') -> MỘT CHẠM xác nhận.
+ * - early: còn SỚM (chưa tới giờ) -> phải qua một bước xác nhận phụ.
+ * - late: MUỘN (quá giờ >30', chưa tới mốc bỏ lỡ) -> phải qua bước phụ.
+ * - missed: BỎ LỠ (quá mốc missed_after, hoặc đã đánh dấu missed) -> KHÔNG có nút
+ *   (chống uống bù; admin sửa trong Lịch sử nếu cần).
+ */
+export type ConfirmState = "done" | "due" | "early" | "late" | "missed";
+
+export function slotConfirmState(
+  scheduledAt: string,
+  doses: MinimalDose[],
+  now: Date = new Date(),
+  missedAfterMin = 120,
+): ConfirmState {
+  if (doses.length > 0 && doses.every((d) => d.status === "taken")) return "done";
+  const diff = (now.getTime() - new Date(scheduledAt).getTime()) / 60000;
+  const pending = doses.filter((d) => d.status !== "taken");
+  if (pending.some((d) => d.status === "missed") || diff > missedAfterMin) return "missed";
+  if (diff < 0) return "early";
+  if (diff <= LATE_AFTER_MIN) return "due";
+  return "late";
+}
+
 /** Mức trạng thái "hôm nay" của một người, để hiện trên thẻ danh sách tab Hôm nay. */
 export type TodayLevel = "late" | "due" | "upcoming" | "done";
 

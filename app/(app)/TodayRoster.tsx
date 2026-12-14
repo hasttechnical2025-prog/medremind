@@ -25,12 +25,14 @@ export default function TodayRoster({
   isFollower,
   myId,
   alertAfterMinutes,
+  missedAfterMinutes,
 }: {
   people: RosterPerson[];
   canConfirm: boolean;
   isFollower: boolean;
   myId: string;
   alertAfterMinutes: number;
+  missedAfterMinutes: number;
 }) {
   const now = useMemo(() => new Date(), []);
   const rows = useMemo(
@@ -113,6 +115,7 @@ export default function TodayRoster({
                   myId={myId}
                   initialDoses={r.doses}
                   alertAfterMinutes={alertAfterMinutes}
+                  missedAfterMinutes={missedAfterMinutes}
                   embedded
                 />
               </div>

@@ -5,7 +5,57 @@ import {
   buoiInfo,
   buoiLabel,
   personTodayStatus,
+  slotConfirmState,
 } from "./doseStatus";
+
+describe("slotConfirmState", () => {
+  // Giờ "bây giờ" cố định để test ổn định.
+  const now = new Date("2026-12-14T05:30:00Z"); // = 12:30 giờ VN
+  const d = (
+    status: "scheduled" | "taken" | "missed" | "skipped",
+    takenMin = 0,
+  ) => ({
+    scheduled_at: "2026-12-14T05:30:00Z",
+    status,
+    taken_at:
+      status === "taken"
+        ? new Date(now.getTime() + takenMin * 60000).toISOString()
+        : null,
+  });
+
+  it("done khi mọi liều đã uống", () => {
+    expect(slotConfirmState("2026-12-14T05:30:00Z", [d("taken"), d("taken")], now)).toBe("done");
+  });
+  it("due khi đúng giờ (đã tới, trong 30')", () => {
+    // scheduled = now -> diff 0 -> due
+    expect(slotConfirmState("2026-12-14T05:30:00Z", [d("scheduled")], now)).toBe("due");
+  });
+  it("due khi trễ nhẹ trong 30'", () => {
+    const sched = new Date(now.getTime() - 20 * 60000).toISOString();
+    expect(slotConfirmState(sched, [{ scheduled_at: sched, status: "scheduled", taken_at: null }], now)).toBe("due");
+  });
+  it("early khi chưa tới giờ", () => {
+    const sched = new Date(now.getTime() + 60 * 60000).toISOString();
+    expect(slotConfirmState(sched, [{ scheduled_at: sched, status: "scheduled", taken_at: null }], now)).toBe("early");
+  });
+  it("late khi quá 30' nhưng chưa tới mốc bỏ lỡ", () => {
+    const sched = new Date(now.getTime() - 60 * 60000).toISOString();
+    expect(slotConfirmState(sched, [{ scheduled_at: sched, status: "scheduled", taken_at: null }], now)).toBe("late");
+  });
+  it("missed khi quá mốc missed_after (mặc định 120')", () => {
+    const sched = new Date(now.getTime() - 150 * 60000).toISOString();
+    expect(slotConfirmState(sched, [{ scheduled_at: sched, status: "scheduled", taken_at: null }], now)).toBe("missed");
+  });
+  it("missed khi đã đánh dấu missed dù chưa quá mốc", () => {
+    const sched = new Date(now.getTime() - 40 * 60000).toISOString();
+    expect(slotConfirmState(sched, [{ scheduled_at: sched, status: "missed", taken_at: null }], now)).toBe("missed");
+  });
+  it("chưa done nếu còn liều chưa uống (một phần)", () => {
+    const sched = "2026-12-14T05:30:00Z";
+    const r = slotConfirmState(sched, [d("taken"), { scheduled_at: sched, status: "scheduled", taken_at: null }], now);
+    expect(r).toBe("due");
+  });
+});
 
 describe("adherenceBadge", () => {
   it("bỏ lỡ khi status = missed", () => {
