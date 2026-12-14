@@ -449,6 +449,11 @@ export default function TodayView({
       );
     }
 
+    // ĐÃ XONG: mọi liều đã uống -> chỉ hiện dòng đã uống, không nút.
+    if (st === "done") {
+      return <>{slot.doses.map((d) => takenRow(d))}</>;
+    }
+
     // Chỉ xem (follower): không nút.
     if (!canConfirm) {
       return (
@@ -537,7 +542,7 @@ export default function TodayView({
                 onClick={() => confirmExtra(slot)}
                 disabled={busy === slot.key}
               >
-                <Icon name="check" /> Xác nhận uống {early ? "sớm" : "muộn"}
+                <Icon name="check" /> Xác nhận
               </button>
             </div>
           </div>
