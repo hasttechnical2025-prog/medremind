@@ -22,13 +22,24 @@ export default function HistoryAdminRow({
   const [hhmm, setHhmm] = useState(takenAt ? formatTime(takenAt) : "08:00");
   const [busy, setBusy] = useState(false);
 
+  // Bọc server action trong handler client: await xong thì đóng ô thao tác và reset trạng thái.
+  // Nếu để action chạy trực tiếp, client component không unmount nên nút kẹt "Đang lưu…".
+  async function run(action: (fd: FormData) => Promise<void>, fd: FormData, closePanel = true) {
+    setBusy(true);
+    try {
+      await action(fd);
+      if (closePanel) setMode(null);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   if (status === "taken") {
     if (mode === "edit") {
       return (
         <form
-          action={editTaken}
+          action={(fd) => run(editTaken, fd)}
           className={styles.hpanel}
-          onSubmit={() => setBusy(true)}
         >
           <input type="hidden" name="event_id" value={eventId} />
           <input type="hidden" name="hhmm" value={hhmm} />
@@ -47,9 +58,8 @@ export default function HistoryAdminRow({
     if (mode === "cancel") {
       return (
         <form
-          action={cancelConfirm}
+          action={(fd) => run(cancelConfirm, fd)}
           className={`${styles.dngBox} ${styles.hpanel}`}
-          onSubmit={() => setBusy(true)}
         >
           <input type="hidden" name="event_id" value={eventId} />
           <div className={styles.dngMsg}>
@@ -94,9 +104,8 @@ export default function HistoryAdminRow({
   if (status === "missed") {
     return (
       <form
-        action={resendReminder}
+        action={(fd) => run(resendReminder, fd, false)}
         className={styles.hactions}
-        onSubmit={() => setBusy(true)}
       >
         <input type="hidden" name="event_id" value={eventId} />
         <button
