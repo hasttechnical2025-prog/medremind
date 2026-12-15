@@ -5,12 +5,11 @@ import type { DoseEvent } from "@/lib/types";
 import {
   adherenceBadge,
   adherenceSummary,
-  type BadgeKind,
   type HistoryLevel,
 } from "@/lib/doseStatus";
-import { formatDate, formatLongDate, formatTime } from "@/lib/format";
+import { formatDate, formatLongDate } from "@/lib/format";
 import Icon from "../Icon";
-import HistoryAdminRow from "./HistoryAdminRow";
+import HistoryDoseRow from "./HistoryDoseRow";
 import styles from "../ui.module.css";
 
 export type HistoryPerson = { id: string; name: string; doses: DoseEvent[] };
@@ -25,15 +24,6 @@ const TONE: Record<HistoryLevel, { color: string; sub: string; icon: string }> =
   none: { color: "var(--mute)", sub: "var(--mute)", icon: "clock" },
 };
 const RANK: Record<HistoryLevel, number> = { bad: 0, warn: 1, ok: 2, none: 3 };
-
-// Chấm trạng thái từng dòng (gọn; giờ uống + icon là đủ hiểu).
-const STAT: Record<BadgeKind, { icon: string; dot: string }> = {
-  ok: { icon: "check", dot: styles.statOk },
-  late: { icon: "clock", dot: styles.statLate },
-  due: { icon: "clock", dot: styles.statDue },
-  bad: { icon: "xCircle", dot: styles.statLate },
-  mute: { icon: "clock", dot: "" },
-};
 
 type Group = { key: string; header: string; rows: DoseEvent[] };
 
@@ -207,42 +197,13 @@ export default function HistoryRoster({
                         <span className={styles.dMini}>{dayMini(g.rows)}</span>
                       </button>
                       {dOpen
-                        ? g.rows.map((d) => {
-                        const badge = adherenceBadge(
-                          d.status,
-                          d.scheduled_at,
-                          d.taken_at,
-                        );
-                        const when = d.taken_at ? formatTime(d.taken_at) : "—";
-                        const stat = STAT[badge.kind];
-                        return (
-                          <div className={styles.hrow} key={d.id}>
-                            <div className={styles.hname}>{d.medication.name}</div>
-                            <div className={styles.hmeta}>
-                              <span
-                                className={`${styles.statDot} ${stat.dot}`}
-                                title={badge.label}
-                              >
-                                <Icon name={stat.icon} className={styles.icoPlain} />
-                              </span>
-                              <span className={styles.htime}>{when}</span>
-                              <span className={styles.hdot} aria-hidden>
-                                •
-                              </span>
-                              <span className={styles.hsched}>
-                                Lịch {formatTime(d.scheduled_at)}
-                              </span>
-                              {isAdmin ? (
-                                <HistoryAdminRow
-                                  eventId={d.id}
-                                  status={d.status}
-                                  takenAt={d.taken_at}
-                                />
-                              ) : null}
-                            </div>
-                          </div>
-                        );
-                          })
+                        ? g.rows.map((d) => (
+                            <HistoryDoseRow
+                              key={d.id}
+                              dose={d}
+                              isAdmin={isAdmin}
+                            />
+                          ))
                         : null}
                     </section>
                     );

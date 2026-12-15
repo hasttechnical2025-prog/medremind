@@ -362,29 +362,25 @@ export default function TodayView({
   }
 
   // ---- các mảnh render dùng lại ----
+  // Liều ĐÃ uống: gọn + nhạt (lùi về nền). Bỏ mô tả viên + badge "Quan trọng" (những thứ
+  // đó cần LÚC uống, không cần sau khi đã uống). Chỉ còn: ✓ · tên (nhạt) · giờ uống.
   function takenRow(d: DoseEvent) {
     const mine = d.confirmed_by === myId;
     const when = d.taken_at ? formatTime(d.taken_at) : "";
     const who =
       !mine && d.confirmed_by && names[d.confirmed_by]
-        ? ` bởi ${names[d.confirmed_by]}`
+        ? names[d.confirmed_by]
         : "";
     return (
-      <div className={styles.med} key={d.id}>
-        <div
-          className={styles.check}
-          aria-hidden="true"
-          style={{ textAlign: "center", color: "var(--acc)" }}
-        >
+      <div className={styles.tkRow} key={d.id}>
+        <span className={styles.ckSoft} aria-hidden="true">
           <Icon name="check" className={styles.icoPlain} />
-        </div>
-        <div className={styles.medBody}>
-          <div className={styles.mn}>{d.medication.name}</div>
-          <div className={styles.md}>{medLine(d)}</div>
-          <div className={mine ? styles.tk : styles.confirmed}>
-            {mine ? `Uống lúc ${when}` : `Đã xác nhận lúc ${when}${who}`}
-          </div>
-        </div>
+        </span>
+        <span className={styles.tkName}>
+          {d.medication.name}
+          {who ? <span className={styles.tkWho}> · {who}</span> : null}
+        </span>
+        <span className={styles.tkWhen}>{when}</span>
       </div>
     );
   }
