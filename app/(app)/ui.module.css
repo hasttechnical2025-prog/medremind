@@ -2678,6 +2678,56 @@ textarea.inp {
   color: var(--mute);
   padding: 0 0.875rem 0.5rem;
 }
+/* Thẻ tài khoản gập lại: header bấm được (tên + vai trò + dòng phụ + chevron). */
+.accHdBtn {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  border: 0;
+  background: none;
+  padding: 0.75rem 0.875rem;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.accHdOpen {
+  background: color-mix(in srgb, var(--accbg) 30%, var(--card));
+}
+.accMid {
+  flex: 1;
+  min-width: 0;
+}
+.accNmRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.accLine {
+  font-size: 0.78rem;
+  color: var(--mute);
+  margin-top: 3px;
+  line-height: 1.4;
+}
+.accChev {
+  flex: none;
+  display: flex;
+  color: var(--mute);
+  transition: transform 0.15s;
+}
+.accChev svg {
+  width: 20px;
+  height: 20px;
+}
+.accChevOpen {
+  transform: rotate(90deg);
+}
+/* Vùng thao tác khi thẻ mở: tách khỏi header bằng vạch trên. */
+.accBody {
+  border-top: 1px solid var(--line);
+}
 .logoutBtn {
   width: 100%;
   min-height: 48px;

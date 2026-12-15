@@ -72,6 +72,9 @@ export default function AdminAccounts({
   const [lockBusy, setLockBusy] = useState<string | null>(null);
   const isActive = (a: AccountRow) => (a.id in optLock ? optLock[a.id] : a.active);
 
+  // Gập/mở từng thẻ tài khoản: chỉ MỘT thẻ mở một lúc (đỡ ngốt).
+  const [openAccId, setOpenAccId] = useState<string | null>(null);
+
   // form tạo tài khoản
   const [open, setOpen] = useState(false);
   const [displayName, setDisplayName] = useState("");
@@ -190,24 +193,65 @@ export default function AdminAccounts({
         // tạm đổi thành ô mật khẩu tạm (ẩn các nút), bấm "Đã ghi lại" thì trả về như cũ.
         // Khớp theo username (duy nhất) nên dùng được cho cả cấp lại lẫn tạo mới.
         const showCred = cred?.username === a.username;
+        // Thẻ mở khi: người dùng bấm mở, hoặc đang có panel con (mật khẩu tạm / cấp lại / quyền xem / thêm người / xóa).
+        const subActive =
+          showCred ||
+          resetFor === a.id ||
+          viewersFor === a.id ||
+          addPersonFor === a.id ||
+          deleteFor === a.id;
+        const expanded = openAccId === a.id || subActive;
         return (
         <div key={a.id} className={styles.cardGroup} style={{ marginBottom: "0.625rem" }}>
-          <div className={styles.accHd}>
+          <button
+            type="button"
+            className={expanded ? `${styles.accHdBtn} ${styles.accHdOpen}` : styles.accHdBtn}
+            aria-expanded={expanded}
+            onClick={() => {
+              // Chuyển thẻ: đóng mọi panel con để chỉ một thẻ mở một lúc.
+              setResetFor(null);
+              setViewersFor(null);
+              setAddPersonFor(null);
+              setDeleteFor(null);
+              setOpenAccId((cur) => (cur === a.id ? null : a.id));
+            }}
+          >
             <Icon
               name={a.role === "admin" ? "shield" : a.role === "follower" ? "eye" : "person"}
               className={styles.icoAcc}
             />
-            <span className={styles.accNm}>{a.display_name}</span>
-            <span className={isActive(a) ? styles.accRl : styles.badge}>
-              {isActive(a) ? ROLE_LABEL[a.role] : "Đã khóa"}
+            <span className={styles.accMid}>
+              <span className={styles.accNmRow}>
+                <span className={styles.accNm}>{a.display_name}</span>
+                <span className={isActive(a) ? styles.accRl : styles.badge}>
+                  {isActive(a) ? ROLE_LABEL[a.role] : "Đã khóa"}
+                </span>
+              </span>
+              <span className={styles.accLine}>
+                Đăng nhập: {a.username}
+                {a.owns.length ? ` · Chủ của: ${a.owns.map((o) => o.display_name).join(", ")}` : ""}
+                {a.views.length ? ` · Theo dõi: ${a.views.map((o) => o.display_name).join(", ")}` : ""}
+              </span>
             </span>
-          </div>
-          <div className={styles.accSub}>
-            Đăng nhập: {a.username}
-            {a.owns.length ? ` · Chủ của: ${a.owns.map((o) => o.display_name).join(", ")}` : ""}
-            {a.views.length ? ` · Theo dõi: ${a.views.map((o) => o.display_name).join(", ")}` : ""}
-          </div>
+            <span
+              className={expanded ? `${styles.accChev} ${styles.accChevOpen}` : styles.accChev}
+              aria-hidden="true"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="m9 6 6 6-6 6" />
+              </svg>
+            </span>
+          </button>
 
+          {expanded ? (
+            <div className={styles.accBody}>
           {showCred ? (
             <div className={styles.credInset}>
               <CredCard cred={cred!} onDone={() => setCred(null)} />
@@ -429,6 +473,8 @@ export default function AdminAccounts({
 
             </>
           )}
+            </div>
+          ) : null}
         </div>
         );
       })}
