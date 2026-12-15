@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useFormStatus } from "react-dom";
 import type { DoseEvent } from "@/lib/types";
 import { adherenceBadge } from "@/lib/doseStatus";
 import { formatTime } from "@/lib/format";
@@ -9,21 +10,91 @@ import TimePicker from "../TimePicker";
 import { editTaken, cancelConfirm, resendReminder } from "./actions";
 import styles from "../ui.module.css";
 
+// Nút lưu giờ (icon ✓) — hiện spinner quay khi đang lưu (useFormStatus: bám đúng thời gian gửi).
+function SaveTimeButton() {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="submit"
+      className={`${styles.iconBtn} ${styles.iconGo}`}
+      aria-label="Lưu giờ"
+      title="Lưu giờ"
+      disabled={pending}
+    >
+      {pending ? (
+        <span className={styles.iconSpin} aria-hidden="true" />
+      ) : (
+        <Icon name="check" className={styles.icoPlain} />
+      )}
+    </button>
+  );
+}
+
+// Nút hủy ô sửa giờ (khóa trong lúc đang lưu để khỏi bấm nhầm).
+function CancelEditButton({ onClick }: { onClick: () => void }) {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="button"
+      className={styles.iconBtn}
+      aria-label="Hủy"
+      title="Hủy"
+      onClick={onClick}
+      disabled={pending}
+    >
+      <Icon name="x" className={styles.icoPlain} />
+    </button>
+  );
+}
+
+function ResendButton() {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" className={styles.hPill} disabled={pending}>
+      {pending ? (
+        <span className={styles.iconSpin} aria-hidden="true" />
+      ) : (
+        <Icon name="bell" className={styles.icoPlain} />
+      )}{" "}
+      {pending ? "Đang gửi…" : "Gửi lại nhắc"}
+    </button>
+  );
+}
+
+function CancelConfirmButton() {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" className={styles.dngGo} disabled={pending}>
+      {pending ? "Đang gỡ…" : "Gỡ xác nhận"}
+    </button>
+  );
+}
+
 // Một dòng liều trong Lịch sử (dạng GỌN, đảo thứ bậc: giờ to trước, tên thuốc nhỏ sau).
 // Nút admin cất sau nút "⋯": chạm mới lộ 2 nút gọn (Sửa giờ / Gỡ xác nhận; liều bỏ lỡ: Gửi lại nhắc).
+// Chỉ MỘT liều mở "⋯" tại một lúc — mở liều khác thì liều này tự đóng (trạng thái open ở cha).
 export default function HistoryDoseRow({
   dose,
   isAdmin,
+  open,
+  onToggle,
+  onClose,
 }: {
   dose: DoseEvent;
   isAdmin: boolean;
+  open: boolean;
+  onToggle: () => void;
+  onClose: () => void;
 }) {
-  const [menu, setMenu] = useState(false);
   const [mode, setMode] = useState<null | "edit" | "cancel">(null);
   const [hhmm, setHhmm] = useState(
     dose.taken_at ? formatTime(dose.taken_at) : "08:00",
   );
-  const [busy, setBusy] = useState(false);
+
+  // Khi thẻ bị đóng (vì mở "⋯" ở liều khác), thu ô thao tác đang mở.
+  useEffect(() => {
+    if (!open) setMode(null);
+  }, [open]);
 
   const badge = adherenceBadge(dose.status, dose.scheduled_at, dose.taken_at);
   const when = dose.taken_at ? formatTime(dose.taken_at) : "—";
@@ -40,18 +111,10 @@ export default function HistoryDoseRow({
   const canAdmin =
     isAdmin && (dose.status === "taken" || dose.status === "missed");
 
-  async function run(
-    action: (fd: FormData) => Promise<void>,
-    fd: FormData,
-  ) {
-    setBusy(true);
-    try {
-      await action(fd);
-      setMode(null);
-      setMenu(false);
-    } finally {
-      setBusy(false);
-    }
+  async function run(action: (fd: FormData) => Promise<void>, fd: FormData) {
+    await action(fd);
+    setMode(null);
+    onClose();
   }
 
   return (
@@ -74,10 +137,10 @@ export default function HistoryDoseRow({
             type="button"
             className={styles.hMore}
             aria-label="Thao tác"
-            aria-expanded={menu}
+            aria-expanded={open}
             onClick={() => {
               setMode(null);
-              setMenu((m) => !m);
+              onToggle();
             }}
           >
             <Icon name="more" className={styles.icoPlain} />
@@ -86,7 +149,7 @@ export default function HistoryDoseRow({
       </div>
 
       {/* Menu ⋯ : 2 nút gọn, căn phải. */}
-      {canAdmin && menu && !mode ? (
+      {canAdmin && open && !mode ? (
         dose.status === "taken" ? (
           <div className={styles.hActs}>
             <button
@@ -110,50 +173,26 @@ export default function HistoryDoseRow({
             className={styles.hActs}
           >
             <input type="hidden" name="event_id" value={dose.id} />
-            <button type="submit" className={styles.hPill} disabled={busy}>
-              <Icon name="bell" className={styles.icoPlain} />{" "}
-              {busy ? "Đang gửi…" : "Gửi lại nhắc"}
-            </button>
+            <ResendButton />
           </form>
         )
       ) : null}
 
-      {/* Sửa giờ: ô chọn giờ + 2 nút icon (như trước). */}
-      {canAdmin && mode === "edit" ? (
+      {/* Sửa giờ: ô chọn giờ + 2 nút icon. */}
+      {canAdmin && open && mode === "edit" ? (
         <form action={(fd) => run(editTaken, fd)} className={styles.hEdit}>
           <input type="hidden" name="event_id" value={dose.id} />
           <input type="hidden" name="hhmm" value={hhmm} />
           <div className={styles.dngRow}>
             <TimePicker value={hhmm} onChange={setHhmm} />
-            <button
-              type="submit"
-              className={`${styles.iconBtn} ${styles.iconGo}`}
-              aria-label="Lưu giờ"
-              title="Lưu giờ"
-              disabled={busy}
-            >
-              {busy ? (
-                <span className={styles.iconSpin} aria-hidden="true" />
-              ) : (
-                <Icon name="check" className={styles.icoPlain} />
-              )}
-            </button>
-            <button
-              type="button"
-              className={styles.iconBtn}
-              aria-label="Hủy"
-              title="Hủy"
-              onClick={() => setMode(null)}
-              disabled={busy}
-            >
-              <Icon name="x" className={styles.icoPlain} />
-            </button>
+            <SaveTimeButton />
+            <CancelEditButton onClick={() => setMode(null)} />
           </div>
         </form>
       ) : null}
 
       {/* Gỡ xác nhận: cảnh báo + nút. */}
-      {canAdmin && mode === "cancel" ? (
+      {canAdmin && open && mode === "cancel" ? (
         <form
           action={(fd) => run(cancelConfirm, fd)}
           className={`${styles.dngBox} ${styles.hEdit}`}
@@ -164,9 +203,7 @@ export default function HistoryDoseRow({
             hoàn lại số thuốc đã trừ. Có thể xác nhận lại sau.
           </div>
           <div className={styles.dngRow}>
-            <button type="submit" className={styles.dngGo} disabled={busy}>
-              {busy ? "Đang gỡ…" : "Gỡ xác nhận"}
-            </button>
+            <CancelConfirmButton />
             <button
               type="button"
               className={styles.sec}

@@ -100,12 +100,16 @@ export default function HistoryRoster({
 
   const [openId, setOpenId] = useState<string | null>(defaultOpen);
   const [allIds, setAllIds] = useState<Set<string>>(() => new Set());
+  // Chỉ MỘT liều mở "⋯" tại một lúc trong toàn danh sách.
+  const [openRowId, setOpenRowId] = useState<string | null>(null);
   // Gập theo ngày: mặc định ngày mới nhất (index 0) mở, ngày cũ thu lại; người dùng tự gập/mở.
   const [dayOverride, setDayOverride] = useState<Record<string, boolean>>({});
   const isDayOpen = (key: string, index: number) =>
     key in dayOverride ? dayOverride[key] : index === 0;
-  const toggleDay = (key: string, index: number) =>
+  const toggleDay = (key: string, index: number) => {
+    setOpenRowId(null);
     setDayOverride((o) => ({ ...o, [key]: !(key in o ? o[key] : index === 0) }));
+  };
 
   return (
     <div className={styles.roster}>
@@ -128,7 +132,10 @@ export default function HistoryRoster({
               type="button"
               className={styles.pHead}
               aria-expanded={open}
-              onClick={() => setOpenId(open ? null : r.id)}
+              onClick={() => {
+                setOpenRowId(null);
+                setOpenId(open ? null : r.id);
+              }}
             >
               <span className={styles.pIcon} style={{ background: tone.color }}>
                 <Icon name={tone.icon} className={styles.icoPlain} />
@@ -202,6 +209,13 @@ export default function HistoryRoster({
                               key={d.id}
                               dose={d}
                               isAdmin={isAdmin}
+                              open={openRowId === d.id}
+                              onToggle={() =>
+                                setOpenRowId((cur) =>
+                                  cur === d.id ? null : d.id,
+                                )
+                              }
+                              onClose={() => setOpenRowId(null)}
                             />
                           ))
                         : null}
