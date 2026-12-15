@@ -334,63 +334,62 @@ export default function AdminAccounts({
               </div>
             </div>
           ) : addPersonFor === a.id ? (
-            <div className={styles.credInset}>
-              <div className={styles.subPanel}>
-                <div className={styles.flabel}>Thêm người cho “{a.username}” xác nhận:</div>
-                {unowned.length ? (
-                  <>
-                    <div className={styles.subLbl}>Chọn người đã tạo (chưa có người xác nhận):</div>
-                    <div className={styles.chks}>
-                      {unowned.map((p) => (
-                        <label key={p.id} className={styles.chk}>
-                          <input
-                            type="checkbox"
-                            checked={addPersonPick.includes(p.id)}
-                            onChange={() => togglePick(addPersonPick, setAddPersonPick, p.id)}
-                          />
-                          {p.display_name}
-                        </label>
-                      ))}
-                    </div>
-                    <button
-                      type="button"
-                      className={styles.go}
-                      disabled={busy || addPersonPick.length === 0}
-                      onClick={() => attachPeople(a)}
-                    >
-                      {busy ? "Đang giao…" : "Giao người đã chọn"}
-                    </button>
-                    <div className={styles.orDiv}>hoặc</div>
-                  </>
-                ) : null}
-                <div className={styles.subLbl}>Tạo người mới:</div>
-                <input
-                  className={styles.inp}
-                  placeholder="Tên người dùng thuốc"
-                  value={addPersonName}
-                  onChange={(e) => setAddPersonName(e.target.value)}
-                />
-                <div className={styles.dngRow}>
+            // Panel phẳng: nội dung nằm ngay trên nền thẻ, nối liền header (không hộp xám lồng).
+            <div className={styles.bodyPad}>
+              <div className={styles.bodyTtl}>Thêm người cho “{a.username}” xác nhận</div>
+              {unowned.length ? (
+                <>
+                  <div className={styles.subLbl}>Chọn người đã tạo (chưa có người xác nhận):</div>
+                  <div className={styles.pickList}>
+                    {unowned.map((p) => (
+                      <label key={p.id} className={styles.pickItem}>
+                        <input
+                          type="checkbox"
+                          checked={addPersonPick.includes(p.id)}
+                          onChange={() => togglePick(addPersonPick, setAddPersonPick, p.id)}
+                        />
+                        {p.display_name}
+                      </label>
+                    ))}
+                  </div>
                   <button
                     type="button"
                     className={styles.go}
-                    disabled={busy || !addPersonName.trim()}
-                    onClick={() => addPerson(a)}
+                    disabled={busy || addPersonPick.length === 0}
+                    onClick={() => attachPeople(a)}
                   >
-                    {busy ? "Đang tạo…" : "Tạo & giao"}
+                    {busy ? "Đang giao…" : "Giao người đã chọn"}
                   </button>
-                  <button
-                    type="button"
-                    className={styles.sec}
-                    onClick={() => {
-                      setAddPersonFor(null);
-                      setAddPersonName("");
-                      setAddPersonPick([]);
-                    }}
-                  >
-                    Hủy
-                  </button>
-                </div>
+                  <div className={styles.orDiv}>hoặc</div>
+                </>
+              ) : null}
+              <div className={styles.subLbl}>Tạo người mới:</div>
+              <input
+                className={styles.inp}
+                placeholder="Tên người dùng thuốc"
+                value={addPersonName}
+                onChange={(e) => setAddPersonName(e.target.value)}
+              />
+              <div className={styles.dngRow} style={{ marginTop: "0.625rem" }}>
+                <button
+                  type="button"
+                  className={styles.go}
+                  disabled={busy || !addPersonName.trim()}
+                  onClick={() => addPerson(a)}
+                >
+                  {busy ? "Đang tạo…" : "Tạo & giao"}
+                </button>
+                <button
+                  type="button"
+                  className={styles.sec}
+                  onClick={() => {
+                    setAddPersonFor(null);
+                    setAddPersonName("");
+                    setAddPersonPick([]);
+                  }}
+                >
+                  Hủy
+                </button>
               </div>
             </div>
           ) : deleteFor === a.id ? (

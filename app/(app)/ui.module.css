@@ -2759,6 +2759,39 @@ textarea.inp {
 .accBody {
   border-top: 1px solid var(--line);
 }
+/* Panel phẳng trong thẻ tài khoản: nội dung nằm trực tiếp trên nền thẻ (không hộp xám lồng). */
+.bodyPad {
+  padding: 0.875rem;
+}
+.bodyTtl {
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+.pickList {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+}
+.pickItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--tap);
+  padding: 0 0.75rem;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.pickItem + .pickItem {
+  border-top: 1px solid var(--line);
+}
+.pickItem input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--acc);
+  flex: none;
+}
 .logoutBtn {
   width: 100%;
   min-height: 48px;
