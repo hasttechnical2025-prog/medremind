@@ -92,48 +92,44 @@ function SubmitPending({ label }: { label: string }) {
   );
 }
 
-/** Form chọn một tài khoản có sẵn (dùng cho chủ xác nhận). */
-function PickExistingForm({
+/** Chọn một tài khoản (role user) làm người xác nhận — CHỈ chọn 1: chấm radio rồi bấm Giao. */
+function OwnerPickForm({
   personId,
-  action,
   candidates,
-  submitLabel,
-  onDone,
+  onCancel,
 }: {
   personId: string;
-  action: (fd: FormData) => Promise<void>;
   candidates: CareAccount[];
-  submitLabel: string;
-  onDone: () => void;
+  onCancel: () => void;
 }) {
-  if (!candidates.length) {
-    return (
-      <div className={styles.subPanel}>
-        <p className={styles.hint}>Chưa có tài khoản phù hợp. Hãy tạo tài khoản mới.</p>
-        <button type="button" className={`${styles.sec} ${styles.block}`} onClick={onDone}>
-          Đóng
-        </button>
-      </div>
-    );
-  }
+  const [sel, setSel] = useState(candidates[0].id);
   return (
-    <form action={action} className={styles.subPanel}>
+    <form action={setOwnerExisting} className={styles.pickForm}>
       <input type="hidden" name="person_id" value={personId} />
-      <label className={styles.field}>
-        <span className={styles.flabel}>Chọn tài khoản</span>
-        <select className={styles.inp} name="profile_id" defaultValue={candidates[0].id}>
-          {candidates.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.display_name} (@{c.username})
-            </option>
-          ))}
-        </select>
-      </label>
+      <input type="hidden" name="profile_id" value={sel} />
+      {candidates.map((c) => (
+        <button
+          type="button"
+          key={c.id}
+          className={`${styles.pickRow} ${sel === c.id ? styles.pickRowSel : ""}`}
+          onClick={() => setSel(c.id)}
+          aria-pressed={sel === c.id}
+        >
+          <div className={styles.pMeta}>
+            <div className={styles.pName}>{c.display_name}</div>
+            <div className={styles.pUser}>
+              @{c.username}
+              {c.active ? "" : " · đã khóa"}
+            </div>
+          </div>
+          <span className={styles.radio} aria-hidden="true" />
+        </button>
+      ))}
       <div className={styles.btnRow}>
-        <button type="button" className={styles.sec} onClick={onDone}>
+        <button type="button" className={styles.sec} onClick={onCancel}>
           Hủy
         </button>
-        <SubmitPending label={submitLabel} />
+        <SubmitPending label="Giao xác nhận" />
       </div>
     </form>
   );
@@ -222,9 +218,9 @@ export default function CareSection({
   const router = useRouter();
   // Cả khối thu gọn mặc định; bấm mới bung ra quản lý.
   const [expanded, setExpanded] = useState(false);
-  // Người xác nhận: một nút mở panel; trong panel chọn Tạo mới / Dùng có sẵn.
+  // Người xác nhận: một nút mở panel "Giao"; trong panel chọn 1 người (radio) hoặc tạo mới.
   const [ownerOpen, setOwnerOpen] = useState(false);
-  const [ownerKind, setOwnerKind] = useState<"create" | "pick">("create");
+  const [ownerCreating, setOwnerCreating] = useState(false);
   // Người theo dõi: panel "Thêm" (chọn người chưa theo dõi) + cờ đang tạo tài khoản mới.
   const [followerOpen, setFollowerOpen] = useState(false);
   const [followerCreating, setFollowerCreating] = useState(false);
@@ -308,7 +304,7 @@ export default function CareSection({
               </div>
               <form action={unlinkOwner} className={styles.accActions}>
                 <input type="hidden" name="person_id" value={personId} />
-                <button type="submit" className={`${styles.sec} ${styles.secDng}`}>
+                <button type="submit" className={styles.unlinkBtn}>
                   Gỡ tài khoản xác nhận
                 </button>
               </form>
@@ -323,53 +319,61 @@ export default function CareSection({
                   type="button"
                   className={styles.careBtn}
                   onClick={() => {
-                    setOwnerKind("create");
+                    setOwnerCreating(false);
                     setOwnerOpen(true);
                   }}
                 >
                   <Icon name="plus" className={styles.icoPlain} />
                   Giao người xác nhận
                 </button>
+              ) : ownerCreating ? (
+                <CreateAccountForm
+                  personId={personId}
+                  relation="owner"
+                  defaultName={personName}
+                  onDone={() => {
+                    setOwnerCreating(false);
+                    setOwnerOpen(false);
+                    router.refresh();
+                  }}
+                />
               ) : (
-                <>
+                <div className={styles.addPanel}>
+                  <div className={styles.addHd}>
+                    <span className={styles.addTtl}>Chọn 1 người rồi bấm Giao</span>
+                    <button
+                      type="button"
+                      className={styles.addX}
+                      onClick={() => setOwnerOpen(false)}
+                    >
+                      Đóng
+                    </button>
+                  </div>
+                  <div className={styles.oneNote}>
+                    <Icon name="info" className={styles.oneNoteIco} />
+                    Chỉ một người được chọn để xác nhận uống thuốc.
+                  </div>
                   {ownerCandidates.length ? (
-                    <div className={styles.apChoice}>
-                      <button
-                        type="button"
-                        className={`${styles.apSeg} ${ownerKind === "create" ? styles.apSegOn : ""}`}
-                        onClick={() => setOwnerKind("create")}
-                      >
-                        Tạo tài khoản mới
-                      </button>
-                      <button
-                        type="button"
-                        className={`${styles.apSeg} ${ownerKind === "pick" ? styles.apSegOn : ""}`}
-                        onClick={() => setOwnerKind("pick")}
-                      >
-                        Dùng tài khoản có sẵn
-                      </button>
-                    </div>
-                  ) : null}
-                  {ownerKind === "create" ? (
-                    <CreateAccountForm
+                    <OwnerPickForm
                       personId={personId}
-                      relation="owner"
-                      defaultName={personName}
-                      onDone={() => {
-                        setOwnerOpen(false);
-                        router.refresh();
-                      }}
+                      candidates={ownerCandidates}
+                      onCancel={() => setOwnerOpen(false)}
                     />
                   ) : (
-                    <PickExistingForm
-                      personId={personId}
-                      action={setOwnerExisting}
-                      candidates={ownerCandidates}
-                      submitLabel="Giao xác nhận"
-                      onDone={() => setOwnerOpen(false)}
-                    />
+                    <p className={styles.addTtl} style={{ fontWeight: 400 }}>
+                      Chưa có tài khoản xác nhận để chọn — tạo mới bên dưới.
+                    </p>
                   )}
-                </>
+                  <hr className={styles.addDiv} />
+                  <button
+                    type="button"
+                    className={styles.newBtn}
+                    onClick={() => setOwnerCreating(true)}
+                  >
+                    <Icon name="plus" className={styles.icoPlain} />
+                    Tạo tài khoản xác nhận mới
+                  </button>
+                </div>
               )}
             </div>
           </>

@@ -110,6 +110,13 @@ const PATHS: Record<string, ReactNode> = {
       <circle cx="12" cy="17" r="0.9" fill="currentColor" stroke="none" />
     </>
   ),
+  info: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5" />
+      <circle cx="12" cy="7.8" r="0.9" fill="currentColor" stroke="none" />
+    </>
+  ),
   pencil: (
     <>
       <path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z" />
