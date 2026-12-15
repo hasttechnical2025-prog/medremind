@@ -657,10 +657,41 @@
 
 /* ===== Hôm nay: nhóm theo buổi (gập), chống bấm nhầm ===== */
 .bGroup {
+  position: relative;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 16px;
   overflow: hidden;
+}
+/* Dải màu buổi: vạch dọc bên trái + nền nhạt ở đầu buổi + tên buổi tô theo màu buổi
+   (tách buổi rõ khi một người có nhiều buổi, cùng ngôn ngữ với dải màu ở Lịch sử). */
+.bBar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  z-index: 1;
+}
+.gSang .bBar { background: var(--buoi-sang); }
+.gTrua .bBar { background: var(--buoi-trua); }
+.gChieu .bBar { background: var(--buoi-chieu); }
+.gToi .bBar { background: var(--buoi-toi); }
+.gSang .bHead { background: var(--buoi-sang-bg); }
+.gTrua .bHead { background: var(--buoi-trua-bg); }
+.gChieu .bHead { background: var(--buoi-chieu-bg); }
+.gToi .bHead { background: var(--buoi-toi-bg); }
+.gSang .bName { color: var(--buoi-sang); }
+.gTrua .bName { color: var(--buoi-trua); }
+.gChieu .bName { color: var(--buoi-chieu); }
+.gToi .bName { color: var(--buoi-toi); }
+/* Giờ (chữ phụ trong tên) và phụ đề vẫn màu mực phụ, không tô theo buổi. */
+.gSang .bTime, .gTrua .bTime, .gChieu .bTime, .gToi .bTime { color: var(--mute); }
+/* Nhãn "Sắp tới" (khóa) đặt trên nền tô nên dùng nền thẻ + viền mảnh cho rõ. */
+.bSoon {
+  background: var(--card);
+  color: var(--mute);
+  border: 1px solid var(--line);
 }
 .bGroup + .bGroup {
   margin-top: 0.625rem;

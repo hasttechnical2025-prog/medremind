@@ -5,6 +5,8 @@
   --warn:#8A3F06; --warnbg:#FDECD3; --due-border:#E9B26B;
   --bad:#8E1F1F; --badbg:#F9DADA;
   --buoi-sang:#B07400; --buoi-trua:#C25A00; --buoi-chieu:#A84B1A; --buoi-toi:#3B5BA5;
+  /* Nền nhạt theo buổi (dải màu đầu buổi ở tab Hôm nay). */
+  --buoi-sang-bg:#FBF2DC; --buoi-trua-bg:#FBECDD; --buoi-chieu-bg:#FAE6DB; --buoi-toi-bg:#E6ECF8;
   --radius-card:16px; --radius-btn:14px; --radius-chip:22px; --tap:44px;
   --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
 }
@@ -13,4 +15,5 @@
   --acc:#4FC3B4; --accbg:#173A35; --onacc:#0F1613; --sec-bg:#222C27; --sec-bd:#3C4A44;
   --warn:#F2B66B; --warnbg:#3B2A12; --bad:#F2A0A0; --badbg:#3F1B1B;
   --buoi-sang:#E0A93B; --buoi-trua:#E8863E; --buoi-chieu:#D9794E; --buoi-toi:#8FA6E0;
+  --buoi-sang-bg:#2E2510; --buoi-trua-bg:#2E1F10; --buoi-chieu-bg:#2C1C12; --buoi-toi-bg:#1A2236;
 }}

@@ -36,6 +36,13 @@ const BUOI_LABEL: Record<BuoiKey, string> = {
   chieu: "Chiều",
   toi: "Tối",
 };
+// Lớp dải màu theo buổi cho thẻ buổi (vạch + nền + tên). Màu lấy từ tokens.css.
+const BUOI_GROUP_CLS: Record<BuoiKey, string> = {
+  sang: styles.gSang,
+  trua: styles.gTrua,
+  chieu: styles.gChieu,
+  toi: styles.gToi,
+};
 const BUOI_ORDER: BuoiKey[] = ["sang", "trua", "chieu", "toi"];
 
 function mapRpcError(message: string): string {
@@ -580,6 +587,7 @@ export default function TodayView({
       tagCls = styles.late;
     } else if (pendN > 0) {
       tagLabel = "Sắp tới";
+      tagCls = styles.bSoon;
       locked = true;
     } else {
       tagLabel = "Đã uống";
@@ -668,7 +676,11 @@ export default function TodayView({
       {groups.map((g) => {
         const open = openSet.has(g.key);
         return (
-          <section key={g.key} className={styles.bGroup}>
+          <section
+            key={g.key}
+            className={`${styles.bGroup} ${BUOI_GROUP_CLS[g.key]}`}
+          >
+            <span className={styles.bBar} aria-hidden="true" />
             {groupHeader(g, open)}
             {open ? (
               <div className={styles.bBody}>
