@@ -1870,6 +1870,184 @@ textarea.inp {
   color: var(--acc);
   box-shadow: inset 0 0 0 1px var(--acc);
 }
+
+/* Người theo dõi: danh sách công tắc (chỉ hiện người đang theo dõi; người chưa theo dõi nằm trong panel Thêm). */
+.togList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+}
+.togRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.6875rem 0.8125rem;
+  background: var(--card);
+  min-height: var(--tap);
+  margin: 0;
+}
+.togRowOn {
+  border-color: var(--acc);
+  background: color-mix(in srgb, var(--accbg) 38%, var(--card));
+}
+.togMeta {
+  flex: 1;
+  min-width: 0;
+}
+.togName {
+  font-size: 0.96rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.togUser {
+  font-size: 0.78rem;
+  color: var(--mute);
+  margin-top: 1px;
+}
+.togStat {
+  font-size: 0.72rem;
+  font-weight: 700;
+  margin-top: 3px;
+}
+.togStatOn {
+  color: var(--acc);
+}
+.togStatOff {
+  color: var(--mute);
+}
+.togSaving {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--mute);
+  margin-top: 3px;
+}
+.spin {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border: 2px solid var(--sec-bd);
+  border-top-color: var(--acc);
+  border-radius: 50%;
+  display: inline-block;
+  animation: togSpin 0.7s linear infinite;
+}
+@keyframes togSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin {
+    animation: none;
+  }
+}
+/* Công tắc */
+.sw {
+  position: relative;
+  width: 46px;
+  height: 28px;
+  flex: none;
+  cursor: pointer;
+}
+.sw input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.swTrack {
+  position: absolute;
+  inset: 0;
+  background: var(--sec-bd);
+  border-radius: 999px;
+  transition: background 0.15s;
+}
+.swKnob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: left 0.15s;
+}
+.sw input:checked ~ .swTrack {
+  background: var(--acc);
+}
+.sw input:checked ~ .swKnob {
+  left: 21px;
+}
+.sw input:focus-visible ~ .swTrack {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+.swBusy {
+  opacity: 0.55;
+  pointer-events: none;
+}
+/* Panel "Thêm người theo dõi": hiện người CHƯA theo dõi để bật công tắc + tạo mới. */
+.addPanel {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.8125rem;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.addHd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.addTtl {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--mute);
+}
+.addX {
+  border: 0;
+  background: none;
+  color: var(--mute);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.25rem 0.25rem;
+  cursor: pointer;
+}
+.addDiv {
+  border: 0;
+  border-top: 1px dashed var(--line);
+  margin: 0.25rem 0 0;
+}
+.newBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  align-self: flex-start;
+  min-height: 38px;
+  border: 1px dashed var(--sec-bd);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--acc);
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 0 0.8125rem;
+  cursor: pointer;
+}
 .acc {
   background: var(--card);
   border: 1px solid var(--line);

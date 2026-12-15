@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useFormStatus } from "react-dom";
 import { useRouter } from "next/navigation";
 import type { CareAccount, PersonCare } from "@/lib/types";
 import {
@@ -81,7 +82,17 @@ function CreateAccountForm({
   );
 }
 
-/** Form chọn một tài khoản có sẵn. */
+/** Nút submit có trạng thái "đang lưu" (dùng cho form chọn chủ xác nhận có sẵn). */
+function SubmitPending({ label }: { label: string }) {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" className={styles.go} disabled={pending}>
+      {pending ? "Đang lưu…" : label}
+    </button>
+  );
+}
+
+/** Form chọn một tài khoản có sẵn (dùng cho chủ xác nhận). */
 function PickExistingForm({
   personId,
   action,
@@ -122,10 +133,77 @@ function PickExistingForm({
         <button type="button" className={styles.sec} onClick={onDone}>
           Hủy
         </button>
-        <button type="submit" className={styles.go}>
-          {submitLabel}
-        </button>
+        <SubmitPending label={submitLabel} />
       </div>
+    </form>
+  );
+}
+
+/** Nội dung một hàng công tắc theo dõi (phải nằm trong <form> để dùng useFormStatus). */
+function FollowerToggleRow({
+  profile,
+  following,
+}: {
+  profile: CareAccount;
+  following: boolean;
+}) {
+  const { pending } = useFormStatus();
+  return (
+    <>
+      <div className={styles.togMeta}>
+        <div className={styles.togName}>{profile.display_name}</div>
+        <div className={styles.togUser}>
+          @{profile.username}
+          {profile.active ? "" : " · đã khóa"}
+        </div>
+        {pending ? (
+          <div className={styles.togSaving}>
+            <span className={styles.spin} aria-hidden="true" />
+            Đang lưu…
+          </div>
+        ) : (
+          <div className={`${styles.togStat} ${following ? styles.togStatOn : styles.togStatOff}`}>
+            {following ? "Đang theo dõi" : "Chưa theo dõi"}
+          </div>
+        )}
+      </div>
+      <label className={`${styles.sw} ${pending ? styles.swBusy : ""}`}>
+        <input
+          type="checkbox"
+          defaultChecked={following}
+          disabled={pending}
+          onChange={(e) => e.currentTarget.form?.requestSubmit()}
+          aria-label={
+            following
+              ? `Bỏ theo dõi ${profile.display_name}`
+              : `Cho ${profile.display_name} theo dõi`
+          }
+        />
+        <span className={styles.swTrack} aria-hidden="true" />
+        <span className={styles.swKnob} aria-hidden="true" />
+      </label>
+    </>
+  );
+}
+
+/** Một hàng công tắc = một form; bật = cho theo dõi, tắt = bỏ. Gạt công tắc tự submit. */
+function FollowerToggleForm({
+  personId,
+  profile,
+  following,
+}: {
+  personId: string;
+  profile: CareAccount;
+  following: boolean;
+}) {
+  return (
+    <form
+      action={following ? removeFollower : addFollowerExisting}
+      className={`${styles.togRow} ${following ? styles.togRowOn : ""}`}
+    >
+      <input type="hidden" name="person_id" value={personId} />
+      <input type="hidden" name="profile_id" value={profile.id} />
+      <FollowerToggleRow profile={profile} following={following} />
     </form>
   );
 }
@@ -142,13 +220,14 @@ export default function CareSection({
   candidates: CareAccount[];
 }) {
   const router = useRouter();
-  // Hướng 3: cả khối thu gọn mặc định; bấm mới bung ra quản lý.
+  // Cả khối thu gọn mặc định; bấm mới bung ra quản lý.
   const [expanded, setExpanded] = useState(false);
-  // Hướng 2: mỗi vai trò một nút mở panel; trong panel chọn Tạo mới / Dùng có sẵn.
+  // Người xác nhận: một nút mở panel; trong panel chọn Tạo mới / Dùng có sẵn.
   const [ownerOpen, setOwnerOpen] = useState(false);
   const [ownerKind, setOwnerKind] = useState<"create" | "pick">("create");
+  // Người theo dõi: panel "Thêm" (chọn người chưa theo dõi) + cờ đang tạo tài khoản mới.
   const [followerOpen, setFollowerOpen] = useState(false);
-  const [followerKind, setFollowerKind] = useState<"create" | "pick">("create");
+  const [followerCreating, setFollowerCreating] = useState(false);
 
   const followerIds = new Set(care.followers.map((f) => f.id));
   const ownerCandidates = candidates.filter(
@@ -297,87 +376,84 @@ export default function CareSection({
         )}
       </div>
 
-      {/* Người theo dõi */}
+      {/* Người theo dõi — chỉ hiện người ĐANG theo dõi; người chưa theo dõi nằm trong panel "Thêm". */}
       <div className={styles.careGrp}>
         <div className={styles.flabel}>
           <Icon name="eye" className={styles.icoAcc} />
           Người theo dõi (chỉ xem + nhận nhắc)
         </div>
-        {care.followers.length ? null : (
-          <p className={styles.careNote}>Chưa có người theo dõi.</p>
-        )}
+        {care.followers.length === 0 && !followerOpen ? (
+          <p className={styles.careNote}>Chưa có ai theo dõi.</p>
+        ) : null}
         <div className={styles.careBody}>
-          {care.followers.map((f) => (
-            <div key={f.id} className={styles.acc}>
-              <div className={styles.accTop}>
-                <div>
-                  <div className={styles.mn}>{f.display_name}</div>
-                  <div className={styles.md}>
-                    Đăng nhập: @{f.username}
-                    {f.active ? "" : " · đã khóa"}
-                  </div>
-                </div>
-              </div>
-              <form action={removeFollower} className={styles.accActions}>
-                <input type="hidden" name="person_id" value={personId} />
-                <input type="hidden" name="profile_id" value={f.id} />
-                <button type="submit" className={`${styles.sec} ${styles.secDng}`}>
-                  Bỏ theo dõi
-                </button>
-              </form>
+          {care.followers.length ? (
+            <div className={styles.togList}>
+              {care.followers.map((f) => (
+                <FollowerToggleForm key={f.id} personId={personId} profile={f} following />
+              ))}
             </div>
-          ))}
+          ) : null}
+
           {!followerOpen ? (
             <button
               type="button"
               className={styles.careBtn}
               onClick={() => {
-                setFollowerKind("create");
+                setFollowerCreating(false);
                 setFollowerOpen(true);
               }}
             >
               <Icon name="plus" className={styles.icoPlain} />
               Thêm người theo dõi
             </button>
+          ) : followerCreating ? (
+            <CreateAccountForm
+              personId={personId}
+              relation="follower"
+              onDone={() => {
+                setFollowerCreating(false);
+                setFollowerOpen(false);
+                router.refresh();
+              }}
+            />
           ) : (
-            <>
+            <div className={styles.addPanel}>
+              <div className={styles.addHd}>
+                <span className={styles.addTtl}>Bật công tắc để cho theo dõi</span>
+                <button
+                  type="button"
+                  className={styles.addX}
+                  onClick={() => setFollowerOpen(false)}
+                >
+                  Đóng
+                </button>
+              </div>
               {followerCandidates.length ? (
-                <div className={styles.apChoice}>
-                  <button
-                    type="button"
-                    className={`${styles.apSeg} ${followerKind === "create" ? styles.apSegOn : ""}`}
-                    onClick={() => setFollowerKind("create")}
-                  >
-                    Tạo tài khoản mới
-                  </button>
-                  <button
-                    type="button"
-                    className={`${styles.apSeg} ${followerKind === "pick" ? styles.apSegOn : ""}`}
-                    onClick={() => setFollowerKind("pick")}
-                  >
-                    Dùng tài khoản có sẵn
-                  </button>
+                <div className={styles.togList}>
+                  {followerCandidates.map((c) => (
+                    <FollowerToggleForm
+                      key={c.id}
+                      personId={personId}
+                      profile={c}
+                      following={false}
+                    />
+                  ))}
                 </div>
-              ) : null}
-              {followerKind === "create" ? (
-                <CreateAccountForm
-                  personId={personId}
-                  relation="follower"
-                  onDone={() => {
-                    setFollowerOpen(false);
-                    router.refresh();
-                  }}
-                />
               ) : (
-                <PickExistingForm
-                  personId={personId}
-                  action={addFollowerExisting}
-                  candidates={followerCandidates}
-                  submitLabel="Cho theo dõi"
-                  onDone={() => setFollowerOpen(false)}
-                />
+                <p className={styles.addTtl} style={{ fontWeight: 400 }}>
+                  Chưa có tài khoản theo dõi nào để bật — tạo mới bên dưới.
+                </p>
               )}
-            </>
+              <hr className={styles.addDiv} />
+              <button
+                type="button"
+                className={styles.newBtn}
+                onClick={() => setFollowerCreating(true)}
+              >
+                <Icon name="plus" className={styles.icoPlain} />
+                Tạo người theo dõi mới
+              </button>
+            </div>
           )}
         </div>
       </div>
