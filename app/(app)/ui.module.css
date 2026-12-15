@@ -985,6 +985,21 @@
   color: var(--bad);
   background: var(--card);
 }
+/* Nút icon chính (Lưu giờ): nền teal nổi hơn 2 nút trung tính bên cạnh. */
+.iconGo {
+  border-color: var(--acc);
+  background: var(--acc);
+  color: var(--onacc);
+}
+/* Vòng quay trong nút icon khi đang lưu (dùng chung keyframes navspin). */
+.iconSpin {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--onacc);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: navspin 0.6s linear infinite;
+}
 .iconBtn[disabled] {
   opacity: 0.5;
 }

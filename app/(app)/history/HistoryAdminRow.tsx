@@ -43,13 +43,30 @@ export default function HistoryAdminRow({
         >
           <input type="hidden" name="event_id" value={eventId} />
           <input type="hidden" name="hhmm" value={hhmm} />
-          <div className={styles.dngRow} style={{ flexWrap: "wrap" }}>
+          <div className={styles.dngRow}>
             <TimePicker value={hhmm} onChange={setHhmm} />
-            <button type="submit" className={styles.doneBtn} disabled={busy}>
-              {busy ? "Đang lưu…" : "Lưu giờ"}
+            <button
+              type="submit"
+              className={`${styles.iconBtn} ${styles.iconGo}`}
+              aria-label="Lưu giờ"
+              title="Lưu giờ"
+              disabled={busy}
+            >
+              {busy ? (
+                <span className={styles.iconSpin} aria-hidden="true" />
+              ) : (
+                <Icon name="check" className={styles.icoPlain} />
+              )}
             </button>
-            <button type="button" className={styles.sec} onClick={() => setMode(null)}>
-              Hủy
+            <button
+              type="button"
+              className={styles.iconBtn}
+              aria-label="Hủy"
+              title="Hủy"
+              onClick={() => setMode(null)}
+              disabled={busy}
+            >
+              <Icon name="x" className={styles.icoPlain} />
             </button>
           </div>
         </form>
