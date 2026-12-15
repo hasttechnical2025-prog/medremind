@@ -207,22 +207,26 @@ async function PersonView({
       />
 
       <div className={styles.adminWrap}>
-        <div className={styles.sectionTitle}>
-          <Icon name="trash" className={styles.icoBad} />
-          Xóa người uống thuốc
+        <div className={styles.careGrp}>
+          <div className={styles.sectionTitle}>
+            <Icon name="trash" className={styles.icoBad} />
+            Xóa người uống thuốc
+          </div>
+          <p className={styles.careNote}>
+            Xóa “{personName}” sẽ xóa luôn toàn bộ thuốc và lịch sử uống của người này. Không khôi
+            phục được. Thường chỉ dùng để dọn dữ liệu thử.
+          </p>
+          <div className={styles.careBody}>
+            <DangerAction
+              action={deletePerson}
+              fields={{ id: personId }}
+              trigger={`Xóa người “${personName}”`}
+              message={`Xóa hẳn “${personName}” cùng mọi thuốc và lịch sử uống? Không thể hoàn tác. Gõ đúng tên bên dưới để xác nhận.`}
+              confirmLabel="Xóa hẳn người này"
+              requireType={personName}
+            />
+          </div>
         </div>
-        <p className={styles.hint}>
-          Xóa “{personName}” sẽ xóa luôn toàn bộ thuốc và lịch sử uống của người này. Không khôi
-          phục được. Thường chỉ dùng để dọn dữ liệu thử.
-        </p>
-        <DangerAction
-          action={deletePerson}
-          fields={{ id: personId }}
-          trigger={`Xóa người “${personName}”`}
-          message={`Xóa hẳn “${personName}” cùng mọi thuốc và lịch sử uống? Không thể hoàn tác. Gõ đúng tên bên dưới để xác nhận.`}
-          confirmLabel="Xóa hẳn người này"
-          requireType={personName}
-        />
       </div>
     </>
   );

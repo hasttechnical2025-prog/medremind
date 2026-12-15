@@ -1739,6 +1739,28 @@ textarea.inp {
   font-size: 1.0625rem;
   font-weight: 700;
 }
+/* Mục con trong "Ai lo thuốc" / "Xóa người": gom tiêu đề + ghi chú SÁT nhau,
+   tách cụm thoáng hơn (nhóm theo khoảng cách). Ghi chú thụt theo icon tiêu đề. */
+.careGrp {
+  display: flex;
+  flex-direction: column;
+}
+.careGrp + .careGrp {
+  margin-top: 0.5rem;
+}
+.careNote {
+  font-size: 0.75rem;
+  color: var(--mute);
+  line-height: 1.5;
+  margin-top: 0.2rem;
+  padding-left: 1.5rem;
+}
+.careBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin-top: 0.625rem;
+}
 .acc {
   background: var(--card);
   border: 1px solid var(--line);
