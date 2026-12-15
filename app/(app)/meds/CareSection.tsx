@@ -142,8 +142,13 @@ export default function CareSection({
   candidates: CareAccount[];
 }) {
   const router = useRouter();
-  const [ownerMode, setOwnerMode] = useState<null | "create" | "pick">(null);
-  const [followerMode, setFollowerMode] = useState<null | "create" | "pick">(null);
+  // Hướng 3: cả khối thu gọn mặc định; bấm mới bung ra quản lý.
+  const [expanded, setExpanded] = useState(false);
+  // Hướng 2: mỗi vai trò một nút mở panel; trong panel chọn Tạo mới / Dùng có sẵn.
+  const [ownerOpen, setOwnerOpen] = useState(false);
+  const [ownerKind, setOwnerKind] = useState<"create" | "pick">("create");
+  const [followerOpen, setFollowerOpen] = useState(false);
+  const [followerKind, setFollowerKind] = useState<"create" | "pick">("create");
 
   const followerIds = new Set(care.followers.map((f) => f.id));
   const ownerCandidates = candidates.filter(
@@ -153,12 +158,54 @@ export default function CareSection({
     (c) => c.role === "follower" && !followerIds.has(c.id),
   );
 
+  // Dòng tóm tắt khi thu gọn (chỉ nêu tình trạng, không phán xét).
+  const ownerText = care.owner
+    ? `${care.owner.display_name} xác nhận`
+    : "Admin đang xác nhận";
+  const followerText =
+    care.followers.length > 0
+      ? `${care.followers.length} người theo dõi`
+      : "Chưa có người theo dõi";
+  const summary = `${ownerText} · ${followerText}`;
+
+  if (!expanded) {
+    return (
+      <div className={styles.adminWrap}>
+        <button
+          type="button"
+          className={styles.careFold}
+          onClick={() => setExpanded(true)}
+          aria-expanded={false}
+        >
+          <Icon name="heart" className={`${styles.icoAcc} ${styles.careFoldIco}`} />
+          <span className={styles.careFoldMeta}>
+            <span className={styles.careFoldTtl}>Ai lo thuốc cho {personName}</span>
+            <span className={styles.careFoldSub}>{summary}</span>
+          </span>
+          <span className={styles.careChev}>
+            <Icon name="chevron" className={styles.icoPlain} />
+          </span>
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.adminWrap}>
-      <div className={styles.sectionTitle}>
-        <Icon name="heart" className={styles.icoAcc} />
-        Ai lo thuốc cho {personName}
-      </div>
+      <button
+        type="button"
+        className={styles.careHdToggle}
+        onClick={() => setExpanded(false)}
+        aria-expanded
+      >
+        <span className={styles.sectionTitle}>
+          <Icon name="heart" className={styles.icoAcc} />
+          Ai lo thuốc cho {personName}
+        </span>
+        <span className={styles.careChevOpen}>
+          <Icon name="chevron" className={styles.icoPlain} />
+        </span>
+      </button>
 
       {/* Người xác nhận (chủ) */}
       <div className={styles.careGrp}>
@@ -190,44 +237,61 @@ export default function CareSection({
           </div>
         ) : (
           <>
-            <p className={styles.careNote}>
-              Chưa có. Hiện admin xác nhận giúp. Cấp tài khoản để {personName} tự xác nhận, hoặc giao cho người nhà.
-            </p>
+            <p className={styles.careNote}>Chưa có — admin đang xác nhận giúp.</p>
             <div className={styles.careBody}>
-              {ownerMode === null ? (
-                <div className={styles.accActions}>
-                  <button type="button" className={styles.sec} onClick={() => setOwnerMode("create")}>
-                    <Icon name="personPlus" />
-                    Cho {personName} tự đăng nhập
-                  </button>
-                  {ownerCandidates.length ? (
-                    <button type="button" className={styles.sec} onClick={() => setOwnerMode("pick")}>
-                      <Icon name="person" />
-                      Giao cho tài khoản có sẵn
-                    </button>
-                  ) : null}
-                </div>
-              ) : null}
-              {ownerMode === "create" ? (
-                <CreateAccountForm
-                  personId={personId}
-                  relation="owner"
-                  defaultName={personName}
-                  onDone={() => {
-                    setOwnerMode(null);
-                    router.refresh();
+              {!ownerOpen ? (
+                <button
+                  type="button"
+                  className={styles.careBtn}
+                  onClick={() => {
+                    setOwnerKind("create");
+                    setOwnerOpen(true);
                   }}
-                />
-              ) : null}
-              {ownerMode === "pick" ? (
-                <PickExistingForm
-                  personId={personId}
-                  action={setOwnerExisting}
-                  candidates={ownerCandidates}
-                  submitLabel="Giao xác nhận"
-                  onDone={() => setOwnerMode(null)}
-                />
-              ) : null}
+                >
+                  <Icon name="plus" className={styles.icoPlain} />
+                  Giao người xác nhận
+                </button>
+              ) : (
+                <>
+                  {ownerCandidates.length ? (
+                    <div className={styles.apChoice}>
+                      <button
+                        type="button"
+                        className={`${styles.apSeg} ${ownerKind === "create" ? styles.apSegOn : ""}`}
+                        onClick={() => setOwnerKind("create")}
+                      >
+                        Tạo tài khoản mới
+                      </button>
+                      <button
+                        type="button"
+                        className={`${styles.apSeg} ${ownerKind === "pick" ? styles.apSegOn : ""}`}
+                        onClick={() => setOwnerKind("pick")}
+                      >
+                        Dùng tài khoản có sẵn
+                      </button>
+                    </div>
+                  ) : null}
+                  {ownerKind === "create" ? (
+                    <CreateAccountForm
+                      personId={personId}
+                      relation="owner"
+                      defaultName={personName}
+                      onDone={() => {
+                        setOwnerOpen(false);
+                        router.refresh();
+                      }}
+                    />
+                  ) : (
+                    <PickExistingForm
+                      personId={personId}
+                      action={setOwnerExisting}
+                      candidates={ownerCandidates}
+                      submitLabel="Giao xác nhận"
+                      onDone={() => setOwnerOpen(false)}
+                    />
+                  )}
+                </>
+              )}
             </div>
           </>
         )}
@@ -263,39 +327,58 @@ export default function CareSection({
               </form>
             </div>
           ))}
-          {followerMode === null ? (
-            <div className={styles.accActions}>
-              <button type="button" className={styles.sec} onClick={() => setFollowerMode("create")}>
-                <Icon name="personPlus" />
-                Tạo người theo dõi mới
-              </button>
-              {followerCandidates.length ? (
-                <button type="button" className={styles.sec} onClick={() => setFollowerMode("pick")}>
-                  <Icon name="eye" />
-                  Chọn người theo dõi có sẵn
-                </button>
-              ) : null}
-            </div>
-          ) : null}
-          {followerMode === "create" ? (
-            <CreateAccountForm
-              personId={personId}
-              relation="follower"
-              onDone={() => {
-                setFollowerMode(null);
-                router.refresh();
+          {!followerOpen ? (
+            <button
+              type="button"
+              className={styles.careBtn}
+              onClick={() => {
+                setFollowerKind("create");
+                setFollowerOpen(true);
               }}
-            />
-          ) : null}
-          {followerMode === "pick" ? (
-            <PickExistingForm
-              personId={personId}
-              action={addFollowerExisting}
-              candidates={followerCandidates}
-              submitLabel="Cho theo dõi"
-              onDone={() => setFollowerMode(null)}
-            />
-          ) : null}
+            >
+              <Icon name="plus" className={styles.icoPlain} />
+              Thêm người theo dõi
+            </button>
+          ) : (
+            <>
+              {followerCandidates.length ? (
+                <div className={styles.apChoice}>
+                  <button
+                    type="button"
+                    className={`${styles.apSeg} ${followerKind === "create" ? styles.apSegOn : ""}`}
+                    onClick={() => setFollowerKind("create")}
+                  >
+                    Tạo tài khoản mới
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.apSeg} ${followerKind === "pick" ? styles.apSegOn : ""}`}
+                    onClick={() => setFollowerKind("pick")}
+                  >
+                    Dùng tài khoản có sẵn
+                  </button>
+                </div>
+              ) : null}
+              {followerKind === "create" ? (
+                <CreateAccountForm
+                  personId={personId}
+                  relation="follower"
+                  onDone={() => {
+                    setFollowerOpen(false);
+                    router.refresh();
+                  }}
+                />
+              ) : (
+                <PickExistingForm
+                  personId={personId}
+                  action={addFollowerExisting}
+                  candidates={followerCandidates}
+                  submitLabel="Cho theo dõi"
+                  onDone={() => setFollowerOpen(false)}
+                />
+              )}
+            </>
+          )}
         </div>
       </div>
     </div>

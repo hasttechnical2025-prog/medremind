@@ -63,6 +63,7 @@ const PATHS: Record<string, ReactNode> = {
     </>
   ),
   heart: <path d="M12 20s-7-4.3-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.7-7 9-7 9z" />,
+  chevron: <path d="m6 9 6 6 6-6" />,
   userCheck: (
     <>
       <circle cx="9" cy="8" r="3.2" />
