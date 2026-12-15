@@ -2673,6 +2673,37 @@ textarea.inp {
   background: var(--accbg);
   color: var(--acc);
 }
+/* Màu chip theo vai trò (đi kèm .accRl, ghi đè nền/chữ). Quản trị giữ teal của .accRl. */
+.chipUser {
+  background: var(--buoi-toi-bg);
+  color: var(--buoi-toi);
+}
+.chipFollower {
+  background: var(--warnbg);
+  color: var(--warn);
+}
+/* Nhãn phụ + vạch "hoặc" trong panel thêm người. */
+.subLbl {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--mute);
+  margin: 0.25rem 0 0.4rem;
+}
+.orDiv {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0.75rem 0;
+  color: var(--mute);
+  font-size: 0.75rem;
+}
+.orDiv::before,
+.orDiv::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
 .accSub {
   font-size: 0.78rem;
   color: var(--mute);

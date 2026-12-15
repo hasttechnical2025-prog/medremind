@@ -14,6 +14,14 @@ const ROLE_LABEL: Record<Role, string> = {
   follower: "Người theo dõi",
 };
 
+// Chip vai trò tô màu riêng để dễ nhận biết: Quản trị teal, Người dùng thuốc xanh dương,
+// Người theo dõi hổ phách (tài khoản bị khóa dùng chip xám .badge, xử lý nơi hiển thị).
+const ROLE_CHIP: Record<Role, string> = {
+  admin: styles.accRl,
+  user: `${styles.accRl} ${styles.chipUser}`,
+  follower: `${styles.accRl} ${styles.chipFollower}`,
+};
+
 async function postJSON(url: string, body: unknown, method = "POST") {
   const res = await fetch(url, {
     method,
@@ -88,6 +96,7 @@ export default function AdminAccounts({
   const [viewerPick, setViewerPick] = useState<string[]>([]);
   const [addPersonFor, setAddPersonFor] = useState<string | null>(null);
   const [addPersonName, setAddPersonName] = useState("");
+  const [addPersonPick, setAddPersonPick] = useState<string[]>([]);
   const [deleteFor, setDeleteFor] = useState<string | null>(null);
   const [deleteTyped, setDeleteTyped] = useState("");
   const [resetFor, setResetFor] = useState<string | null>(null);
@@ -169,6 +178,22 @@ export default function AdminAccounts({
       await postJSON(`/api/admin/accounts/${a.id}`, { action: "add_person", name: addPersonName }, "PATCH");
       setAddPersonFor(null);
       setAddPersonName("");
+      setAddPersonPick([]);
+      router.refresh();
+    });
+  }
+
+  // Giao người ĐÃ TẠO (chưa có chủ) cho tài khoản này xác nhận — không tạo người mới.
+  async function attachPeople(a: AccountRow) {
+    await run(async () => {
+      await postJSON(
+        `/api/admin/accounts/${a.id}`,
+        { action: "attach_people", person_ids: addPersonPick },
+        "PATCH",
+      );
+      setAddPersonFor(null);
+      setAddPersonName("");
+      setAddPersonPick([]);
       router.refresh();
     });
   }
@@ -223,7 +248,7 @@ export default function AdminAccounts({
             <span className={styles.accMid}>
               <span className={styles.accNmRow}>
                 <span className={styles.accNm}>{a.display_name}</span>
-                <span className={isActive(a) ? styles.accRl : styles.badge}>
+                <span className={isActive(a) ? ROLE_CHIP[a.role] : styles.badge}>
                   {isActive(a) ? ROLE_LABEL[a.role] : "Đã khóa"}
                 </span>
               </span>
@@ -311,7 +336,34 @@ export default function AdminAccounts({
           ) : addPersonFor === a.id ? (
             <div className={styles.credInset}>
               <div className={styles.subPanel}>
-                <div className={styles.flabel}>Thêm người dùng thuốc cho “{a.username}”:</div>
+                <div className={styles.flabel}>Thêm người cho “{a.username}” xác nhận:</div>
+                {unowned.length ? (
+                  <>
+                    <div className={styles.subLbl}>Chọn người đã tạo (chưa có người xác nhận):</div>
+                    <div className={styles.chks}>
+                      {unowned.map((p) => (
+                        <label key={p.id} className={styles.chk}>
+                          <input
+                            type="checkbox"
+                            checked={addPersonPick.includes(p.id)}
+                            onChange={() => togglePick(addPersonPick, setAddPersonPick, p.id)}
+                          />
+                          {p.display_name}
+                        </label>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      className={styles.go}
+                      disabled={busy || addPersonPick.length === 0}
+                      onClick={() => attachPeople(a)}
+                    >
+                      {busy ? "Đang giao…" : "Giao người đã chọn"}
+                    </button>
+                    <div className={styles.orDiv}>hoặc</div>
+                  </>
+                ) : null}
+                <div className={styles.subLbl}>Tạo người mới:</div>
                 <input
                   className={styles.inp}
                   placeholder="Tên người dùng thuốc"
@@ -319,8 +371,13 @@ export default function AdminAccounts({
                   onChange={(e) => setAddPersonName(e.target.value)}
                 />
                 <div className={styles.dngRow}>
-                  <button type="button" className={styles.go} disabled={busy} onClick={() => addPerson(a)}>
-                    Thêm
+                  <button
+                    type="button"
+                    className={styles.go}
+                    disabled={busy || !addPersonName.trim()}
+                    onClick={() => addPerson(a)}
+                  >
+                    {busy ? "Đang tạo…" : "Tạo & giao"}
                   </button>
                   <button
                     type="button"
@@ -328,6 +385,7 @@ export default function AdminAccounts({
                     onClick={() => {
                       setAddPersonFor(null);
                       setAddPersonName("");
+                      setAddPersonPick([]);
                     }}
                   >
                     Hủy
@@ -414,7 +472,11 @@ export default function AdminAccounts({
               type="button"
               className={styles.rowBtn}
               disabled={busy}
-              onClick={() => setAddPersonFor(addPersonFor === a.id ? null : a.id)}
+              onClick={() => {
+                setAddPersonFor(addPersonFor === a.id ? null : a.id);
+                setAddPersonName("");
+                setAddPersonPick([]);
+              }}
             >
               <div className={styles.setRow}>
                 <Icon name="personPlus" className={styles.rowIco} />
