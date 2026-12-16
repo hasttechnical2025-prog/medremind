@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup — Lịch sử: danh sách theo người (accordion)</title>
+<style>
+:root{
+  --bg:#F6F7F4; --card:#FFFFFF; --ink:#14201C; --mute:#4B5B55; --line:#E1E7E3;
+  --acc:#0F766E; --accbg:#D8F0EA; --sec-bg:#EDF1EF; --sec-bd:#C2CDC8;
+  --warn:#8A3F06; --warnbg:#FDECD3; --bad:#8E1F1F; --badbg:#F9DADA;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0F1613; --card:#18211D; --ink:#EAF1EE; --mute:#A9B9B2; --line:#2A3731;
+  --acc:#4FC3B4; --accbg:#173A35; --sec-bg:#222C27; --sec-bd:#3C4A44;
+  --warn:#F2B66B; --warnbg:#3B2A12; --bad:#F2A0A0; --badbg:#3F1B1B;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;}
+.app{max-width:460px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;}
+.banner{background:var(--acc);color:#fff;font-size:.8rem;text-align:center;padding:7px 12px;font-weight:600;}
+.header{display:flex;justify-content:space-between;align-items:flex-start;padding:16px 18px 6px;}
+.date{font-size:.95rem;color:var(--mute);}
+.ttl{font-size:2rem;font-weight:800;margin:2px 0 0;}
+.roleBadge{font-size:.85rem;font-weight:600;color:var(--ink);background:var(--sec-bg);border:1px solid var(--sec-bd);border-radius:20px;padding:7px 14px;white-space:nowrap;}
+.hint{color:var(--mute);font-size:.9rem;padding:2px 18px 6px;}
+
+.pCard{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;margin:10px 18px 0;overflow:hidden;}
+.pCard.open{border-color:var(--acc);}
+.pBar{position:absolute;left:0;top:0;bottom:0;width:6px;}
+.pHead{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:14px 14px 14px 18px;background:none;border:0;text-align:left;font-family:inherit;color:inherit;cursor:pointer;}
+.pCard.open .pHead{background:var(--accbg);}
+.pIcon{width:32px;height:32px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;}
+.pIcon svg{width:18px;height:18px;}
+.pMid{flex:1;min-width:0;}
+.pName{display:block;font-weight:700;font-size:1.1rem;}
+.pSub{display:block;font-size:.9rem;margin-top:2px;font-weight:600;}
+.pRight{display:flex;align-items:center;gap:8px;flex:none;}
+.pTotal{font-size:.85rem;color:var(--mute);white-space:nowrap;}
+.pChev{width:22px;height:22px;color:var(--mute);transition:transform .18s;}
+.pCard.open .pChev{transform:rotate(90deg);}
+.pBody{display:none;padding:6px 14px 14px;border-top:1px solid var(--line);}
+.pCard.open .pBody{display:block;}
+
+/* nội dung lịch sử trong thẻ (như tab hiện tại) */
+.dgroup{margin-top:10px;}
+.dhead{font-weight:700;font-size:.95rem;padding:2px 2px 6px;}
+.hrow{display:flex;flex-direction:column;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;}
+.hname{font-weight:700;font-size:1.05rem;}
+.hmeta{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:.9rem;}
+.statDot{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;}
+.statDot svg{width:16px;height:16px;}
+.dOk{background:var(--accbg);color:var(--acc);}
+.dBad{background:var(--badbg);color:var(--bad);}
+.dLate{background:var(--warnbg);color:var(--warn);}
+.htime{font-weight:600;color:var(--ink);}
+.hsched{}
+.hactions{margin-left:auto;display:flex;gap:6px;}
+.iconBtn{width:38px;height:38px;border-radius:10px;border:1px solid var(--sec-bd);background:var(--sec-bg);display:flex;align-items:center;justify-content:center;color:var(--acc);}
+.iconBtn svg{width:19px;height:19px;}
+.moreBtn{width:100%;min-height:46px;margin-top:4px;border:1px solid var(--sec-bd);background:var(--sec-bg);color:var(--ink);border-radius:12px;font-size:1rem;font-weight:600;font-family:inherit;cursor:pointer;}
+.moreHidden{display:none;}
+.pCard.showall .moreHidden{display:block;}
+
+.nav{margin-top:auto;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 8px 12px;position:sticky;bottom:0;}
+.navBtn{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.75rem;color:var(--mute);border-radius:12px;}
+.navBtn svg{width:22px;height:22px;}
+.navOn{color:var(--acc);font-weight:700;background:var(--accbg);box-shadow:inset 0 3px 0 var(--acc);}
+svg{stroke-linecap:round;stroke-linejoin:round;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="banner">MOCKUP — Lịch sử kiểu accordion (bỏ chip). Bấm thử được.</div>
+
+  <div class="header">
+    <div><div class="date">Chủ Nhật, 13/12/2026</div><div class="ttl">Lịch sử</div></div>
+    <span class="roleBadge">Quản trị</span>
+  </div>
+  <div class="hint">Bấm vào từng người để xem lịch sử uống thuốc.</div>
+
+  <!-- MẸ: có bỏ lỡ -> đỏ, mở sẵn -->
+  <div class="pCard open" id="p1">
+    <span class="pBar" style="background:var(--bad)"></span>
+    <button class="pHead" onclick="toggle('p1')">
+      <span class="pIcon" style="background:var(--bad)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 7.5v6"/><circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none"/></svg></span>
+      <span class="pMid"><span class="pName">Mẹ</span><span class="pSub" style="color:var(--bad)">Bỏ lỡ 1 · Trễ 2</span></span>
+      <span class="pRight"><span class="pTotal">28 lần</span>
+        <svg class="pChev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span>
+    </button>
+    <div class="pBody">
+      <div class="dgroup">
+        <div class="dhead">Chủ Nhật, 13/12/2026</div>
+        <div class="hrow">
+          <div class="hname">Huyết áp</div>
+          <div class="hmeta">
+            <span class="statDot dBad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M15 9l-6 6M9 9l6 6"/></svg></span>
+            <span class="htime">—</span><span>•</span><span class="hsched">Lịch 07:00</span>
+            <span class="hactions">
+              <span class="iconBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5l3 3"/></svg></span>
+              <span class="iconBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6z"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg></span>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="dgroup">
+        <div class="dhead">Thứ Bảy, 12/12/2026</div>
+        <div class="hrow">
+          <div class="hname">Huyết áp</div>
+          <div class="hmeta">
+            <span class="statDot dLate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/></svg></span>
+            <span class="htime">07:52</span><span>•</span><span class="hsched">Lịch 07:00</span>
+            <span class="hactions">
+              <span class="iconBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5l3 3"/></svg></span>
+              <span class="iconBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9a8 8 0 1 1-1 4"/><path d="M4 4v5h5"/></svg></span>
+            </span>
+          </div>
+        </div>
+        <div class="hrow">
+          <div class="hname">Vitamin D</div>
+          <div class="hmeta">
+            <span class="statDot dOk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+            <span class="htime">12:03</span><span>•</span><span class="hsched">Lịch 12:00</span>
+            <span class="hactions">
+              <span class="iconBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5l3 3"/></svg></span>
+              <span class="iconBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9a8 8 0 1 1-1 4"/><path d="M4 4v5h5"/></svg></span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phần cũ hơn 30 ngày, ẩn cho tới khi bấm "Xem toàn bộ" -->
+      <div class="dgroup moreHidden">
+        <div class="dhead">Thứ Năm, 06/11/2026</div>
+        <div class="hrow">
+          <div class="hname">Huyết áp</div>
+          <div class="hmeta">
+            <span class="statDot dOk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+            <span class="htime">07:05</span><span>•</span><span class="hsched">Lịch 07:00</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="moreBtn" onclick="toggleAll('p1', this)">Xem toàn bộ (28 lần)</button>
+    </div>
+  </div>
+
+  <!-- MINH ANH: đều đặn -> teal -->
+  <div class="pCard" id="p2">
+    <span class="pBar" style="background:var(--acc)"></span>
+    <button class="pHead" onclick="toggle('p2')">
+      <span class="pIcon" style="background:var(--acc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+      <span class="pMid"><span class="pName">Minh Anh</span><span class="pSub" style="color:var(--mute)">Đúng giờ tất cả</span></span>
+      <span class="pRight"><span class="pTotal">30 lần</span>
+        <svg class="pChev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span>
+    </button>
+    <div class="pBody">
+      <div class="dgroup">
+        <div class="dhead">Chủ Nhật, 13/12/2026</div>
+        <div class="hrow">
+          <div class="hname">Vitamin tổng hợp</div>
+          <div class="hmeta">
+            <span class="statDot dOk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+            <span class="htime">08:05</span><span>•</span><span class="hsched">Lịch 08:00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <div class="navBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.2l2.6 2.6 5-5.4"/></svg><span>Hôm nay</span></div>
+    <div class="navBtn navOn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M6.2 3.4v3.2h3.2"/><path d="M12 8v4.3l2.8 1.6"/></svg><span>Lịch sử</span></div>
+    <div class="navBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8.5" r="3"/><path d="M3.8 19a5.2 5.2 0 0 1 10.4 0"/><path d="M15.5 6.2a3 3 0 0 1 0 5.6"/><path d="M16.8 14.3a5 5 0 0 1 3.4 4.4"/></svg><span>Người uống</span></div>
+    <div class="navBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h7"/><path d="M15 7h5"/><circle cx="13" cy="7" r="2"/><path d="M4 17h5"/><path d="M13 17h7"/><circle cx="11" cy="17" r="2"/></svg><span>Tài khoản</span></div>
+  </nav>
+</div>
+
+<script>
+function toggle(id){
+  var el=document.getElementById(id), wasOpen=el.classList.contains('open');
+  document.querySelectorAll('.pCard.open').forEach(function(p){p.classList.remove('open');});
+  if(!wasOpen){ el.classList.add('open'); el.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+}
+function toggleAll(id, btn){
+  var el=document.getElementById(id), now=el.classList.toggle('showall');
+  btn.textContent = now ? 'Thu gọn (30 ngày gần đây)' : 'Xem toàn bộ (28 lần)';
+}
+</script>
+</body>
+</html>

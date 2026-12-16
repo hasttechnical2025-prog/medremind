@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tài khoản gia đình — gập lại (mockup)</title>
+<link rel="stylesheet" href="./tokens.css">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);
+       -webkit-font-smoothing:antialiased;padding:20px 14px 60px}
+  .wrap{max-width:390px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+  h1{font-size:1.05rem;margin:0 0 2px}
+  .lead{font-size:0.82rem;color:var(--mute);line-height:1.5;margin:0}
+  .grpTitle{font-size:0.72rem;font-weight:700;letter-spacing:.06em;color:var(--mute);
+      text-transform:uppercase;margin:0 0 10px}
+
+  /* thẻ tài khoản */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);
+      overflow:hidden;margin-bottom:12px}
+  .hd{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;
+      padding:14px 14px;cursor:pointer;color:inherit;font:inherit;text-align:left}
+  .hd.open{background:color-mix(in srgb,var(--accbg) 30%,var(--card))}
+  .hico{width:22px;height:22px;flex:none;color:var(--acc)}
+  .hmid{flex:1;min-width:0}
+  .hrow1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .hnm{font-size:1.05rem;font-weight:700}
+  .rl{font-size:0.68rem;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--accbg);color:var(--acc)}
+  .rlLocked{background:var(--badbg);color:var(--bad)}
+  .hsub{font-size:0.8rem;color:var(--mute);margin-top:3px;line-height:1.4}
+  .chev{width:20px;height:20px;flex:none;color:var(--mute);transition:transform .15s}
+  .chev.down{transform:rotate(90deg)}
+
+  /* hàng thao tác */
+  .rows{border-top:1px solid var(--line)}
+  .row{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;
+      padding:13px 14px;cursor:pointer;color:inherit;font:inherit;text-align:left;min-height:var(--tap)}
+  .row + .row{border-top:1px solid var(--line)}
+  .rico{width:20px;height:20px;flex:none;color:var(--acc)}
+  .rlead{flex:1;min-width:0}
+  .rt{display:block;font-size:1rem;font-weight:600}
+  .rs{display:block;font-size:0.78rem;color:var(--mute);margin-top:2px}
+  .rchev{width:18px;height:18px;flex:none;color:var(--mute)}
+  .rowDanger .rico{color:var(--bad)}
+  .rowDanger .rt{color:var(--bad)}
+
+  /* công tắc khóa */
+  .sw{position:relative;width:46px;height:28px;flex:none}
+  .track{position:absolute;inset:0;background:var(--sec-bd);border-radius:999px}
+  .knob{position:absolute;top:3px;left:3px;width:22px;height:22px;background:#fff;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+
+  .ghost{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;
+      border:1px dashed var(--sec-bd);border-radius:var(--radius-btn);background:transparent;
+      color:var(--acc);font-size:0.95rem;font-weight:700;cursor:pointer;margin-top:4px}
+  .cap{font-size:0.72rem;color:var(--mute);line-height:1.5;margin:8px 2px 0}
+  .note{font-size:0.78rem;color:var(--mute);line-height:1.55;margin:0}
+  .note b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div>
+    <h1>Tài khoản gia đình — gập lại</h1>
+    <p class="lead">Mỗi tài khoản thu gọn còn tên + vai trò + dòng phụ. Chạm để xổ nút thao tác;
+    mở tài khoản này thì tài khoản kia tự gập (một thẻ mở một lúc) → nhìn đỡ ngốt.</p>
+  </div>
+
+  <!-- PHẦN 1: thu gọn mặc định -->
+  <section>
+    <p class="grpTitle">Thu gọn (mặc định) — tất cả đóng</p>
+
+    <div class="card">
+      <button class="hd">
+        <svg class="hico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span class="hmid">
+          <span class="hrow1"><span class="hnm">Quản trị</span><span class="rl">Quản trị</span></span>
+          <span class="hsub">Đăng nhập: admin</span>
+        </span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+    </div>
+
+    <div class="card">
+      <button class="hd">
+        <svg class="hico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></svg>
+        <span class="hmid">
+          <span class="hrow1"><span class="hnm">Trần Kiên</span><span class="rl">Người theo dõi</span></span>
+          <span class="hsub">Đăng nhập: trankien · Theo dõi: Minh Anh</span>
+        </span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+    </div>
+
+    <div class="card">
+      <button class="hd">
+        <svg class="hico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 19.5a6.5 6.5 0 0 1 13 0"/></svg>
+        <span class="hmid">
+          <span class="hrow1"><span class="hnm">Minh Anh</span><span class="rl">Người dùng thuốc</span></span>
+          <span class="hsub">Đăng nhập: minhanh · Chủ của: Minh Anh</span>
+        </span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+    </div>
+
+    <button class="ghost">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M18 8.5v5M15.5 11h5"/></svg>
+      Tạo tài khoản mới
+    </button>
+    <p class="cap">3 thẻ ngắn gọn — không còn một màn hình dài đầy nút.</p>
+  </section>
+
+  <!-- PHẦN 2: mở 1 user -->
+  <section>
+    <p class="grpTitle">Chạm "Trần Kiên" → xổ nút (các thẻ khác vẫn gập)</p>
+
+    <div class="card">
+      <button class="hd">
+        <svg class="hico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span class="hmid">
+          <span class="hrow1"><span class="hnm">Quản trị</span><span class="rl">Quản trị</span></span>
+          <span class="hsub">Đăng nhập: admin</span>
+        </span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+    </div>
+
+    <div class="card">
+      <button class="hd open">
+        <svg class="hico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></svg>
+        <span class="hmid">
+          <span class="hrow1"><span class="hnm">Trần Kiên</span><span class="rl">Người theo dõi</span></span>
+          <span class="hsub">Đăng nhập: trankien · Theo dõi: Minh Anh</span>
+        </span>
+        <svg class="chev down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+      <div class="rows">
+        <button class="row">
+          <svg class="rico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="16" r="3.3"/><path d="M10.4 13.6l6.8-6.8 2 2-1.6 1.6"/><path d="M17.2 8.8l1.4 1.4"/></svg>
+          <span class="rlead"><span class="rt">Cấp lại mật khẩu</span></span>
+          <svg class="rchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+        <button class="row">
+          <svg class="rico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></svg>
+          <span class="rlead"><span class="rt">Sửa quyền xem</span></span>
+          <svg class="rchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+        <label class="row">
+          <svg class="rico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          <span class="rlead"><span class="rt">Khóa tài khoản</span><span class="rs">Đang cho đăng nhập</span></span>
+          <span class="sw"><span class="track"></span><span class="knob"></span></span>
+        </label>
+        <button class="row rowDanger">
+          <svg class="rico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.8h6V7"/><path d="M6.5 7l.9 13h9.2l.9-13"/></svg>
+          <span class="rlead"><span class="rt">Xóa tài khoản</span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <button class="hd">
+        <svg class="hico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5.5 19.5a6.5 6.5 0 0 1 13 0"/></svg>
+        <span class="hmid">
+          <span class="hrow1"><span class="hnm">Minh Anh</span><span class="rl">Người dùng thuốc</span></span>
+          <span class="hsub">Đăng nhập: minhanh · Chủ của: Minh Anh</span>
+        </span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+    </div>
+    <p class="cap">Thẻ mở có nền đầu nhạt + mũi tên chỉ xuống. Mở "Minh Anh" thì "Trần Kiên" tự gập.</p>
+  </section>
+
+  <p class="note"><b>Tóm tắt:</b> gập/mở đúng như tab Lịch sử & "Ai lo thuốc". Giữ nguyên toàn bộ nút + luồng (cấp lại mật khẩu, sửa quyền xem, thêm người, khóa công tắc, xóa) — chỉ cất sau một lớp gập. Tài khoản đang đăng nhập (Quản trị) không có Khóa/Xóa như hiện tại. Không đổi API, không migration.</p>
+
+</div>
+</body>
+</html>

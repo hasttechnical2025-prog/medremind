@@ -289,16 +289,25 @@ export default function MedForm({
               />
             </label>
             <label className={styles.field}>
-              <span className={styles.flabel}>Số viên còn lại</span>
+              <span className={styles.flabel}>Đơn vị</span>
               <input
                 className={styles.inp}
-                name="stock_qty"
-                inputMode="decimal"
-                placeholder="(không bắt buộc)"
-                defaultValue={med?.stock_qty != null ? String(med.stock_qty) : ""}
+                name="unit"
+                placeholder="viên"
+                defaultValue={med?.unit ?? "viên"}
               />
             </label>
           </div>
+          <label className={styles.field}>
+            <span className={styles.flabel}>Số còn lại trong kho</span>
+            <input
+              className={styles.inp}
+              name="stock_qty"
+              inputMode="decimal"
+              placeholder="(để trống nếu không theo dõi)"
+              defaultValue={med?.stock_qty != null ? String(med.stock_qty) : ""}
+            />
+          </label>
 
           {prescriptions.length > 0 ? (
             <label className={styles.field}>

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Người xác nhận — Kiểu 2 + ghi chú (mockup)</title>
+<link rel="stylesheet" href="./tokens.css">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);
+       -webkit-font-smoothing:antialiased;padding:20px 14px 60px}
+  .wrap{max-width:390px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+  h1{font-size:1.05rem;margin:0 0 2px}
+  .lead{font-size:0.82rem;color:var(--mute);line-height:1.5;margin:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);padding:16px 15px}
+  .state{font-size:0.72rem;font-weight:700;letter-spacing:.02em;padding:3px 10px;border-radius:999px;
+         background:var(--sec-bg);color:var(--mute);display:inline-block;margin-bottom:13px}
+
+  .flabel{display:flex;align-items:center;gap:.4rem;font-size:0.92rem;font-weight:700;margin-bottom:.5rem}
+  .ico{width:1.15em;height:1.15em;flex:none;color:var(--acc)}
+  .careNote{font-size:0.75rem;color:var(--mute);line-height:1.5;margin:.1rem 0 .6rem;padding-left:1.55rem}
+
+  /* thẻ người xác nhận hiện tại */
+  .acc{border:1px solid var(--line);border-radius:14px;padding:12px 13px;background:var(--card)}
+  .accTop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .mn{font-size:0.98rem;font-weight:700;display:flex;align-items:center;gap:8px}
+  .md{font-size:0.8rem;color:var(--mute);margin-top:2px}
+  .badge{font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accbg);color:var(--acc)}
+  .unlinkNew{margin-top:11px;border:1px solid var(--bad);background:transparent;color:var(--bad);
+      font-size:0.85rem;font-weight:700;border-radius:999px;padding:7px 14px;cursor:pointer}
+
+  .newBtn{display:inline-flex;align-items:center;gap:7px;min-height:38px;border:1px dashed var(--sec-bd);
+      border-radius:10px;background:transparent;color:var(--acc);font-size:0.88rem;font-weight:700;
+      padding:0 13px;cursor:pointer}
+
+  /* panel chọn */
+  .addPanel{border:1px solid var(--line);border-radius:14px;padding:13px;background:var(--bg);
+      display:flex;flex-direction:column;gap:8px}
+  .addHd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .addTtl{font-size:0.8rem;font-weight:700;color:var(--mute)}
+  .addX{border:0;background:none;color:var(--mute);font-size:0.8rem;font-weight:700;cursor:pointer}
+  .addDiv{border:0;border-top:1px dashed var(--line);margin:4px 0 0}
+  /* ghi chú chỉ một người */
+  .oneNote{display:flex;align-items:flex-start;gap:6px;font-size:0.74rem;color:var(--mute);
+      line-height:1.45;margin:-2px 0 2px}
+  .oneNote svg{width:14px;height:14px;flex:none;margin-top:1px;color:var(--acc)}
+
+  /* hàng chọn người (radio) */
+  .pickRow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);
+      border-radius:14px;padding:11px 13px;background:var(--card);min-height:var(--tap);cursor:pointer;color:inherit;font:inherit}
+  .pickRow:active{background:var(--sec-bg)}
+  .pMeta{flex:1;min-width:0}
+  .pName{font-size:0.96rem;font-weight:700}
+  .pUser{font-size:0.78rem;color:var(--mute);margin-top:1px}
+  .saving{display:flex;align-items:center;gap:5px;font-size:0.72rem;font-weight:600;color:var(--mute);margin-top:3px}
+  .spin{width:12px;height:12px;border:2px solid var(--sec-bd);border-top-color:var(--acc);border-radius:50%;
+      display:inline-block;animation:sp .7s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .radio{width:22px;height:22px;border-radius:50%;border:2px solid var(--sec-bd);flex:none;position:relative}
+  .pickRow.sel{border-color:var(--acc);background:color-mix(in srgb,var(--accbg) 38%,var(--card))}
+  .pickRow.sel .radio{border-color:var(--acc)}
+  .pickRow.sel .radio::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--acc)}
+
+  .goRow{display:flex;gap:10px;margin-top:2px}
+  .sec{flex:1;min-height:46px;border:1.5px solid var(--sec-bd);background:var(--sec-bg);color:var(--ink);
+      font-weight:700;border-radius:var(--radius-btn);cursor:pointer}
+  .go{flex:1;min-height:46px;border:none;background:var(--acc);color:var(--onacc);font-weight:700;
+      border-radius:var(--radius-btn);cursor:pointer}
+
+  .cap{font-size:0.72rem;color:var(--mute);line-height:1.5;margin:10px 0 0}
+  .note{font-size:0.78rem;color:var(--mute);line-height:1.55;margin:0}
+  .note b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div>
+    <h1>Người xác nhận — Kiểu 2 (chọn rồi Giao)</h1>
+    <p class="lead">Chọn 1 người bằng chấm radio rồi bấm "Giao xác nhận". Thêm ghi chú
+    <b>"Chỉ một người được chọn để xác nhận uống thuốc"</b> để rõ là chỉ giao được cho một người.</p>
+  </div>
+
+  <!-- STATE 1: đã có người xác nhận -->
+  <section class="card">
+    <span class="state">1 · Đã có người xác nhận</span>
+    <div class="flabel"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 11l2 2 4-4"/><path d="M2 21a8 8 0 0 1 13.292-6"/><circle cx="10" cy="8" r="4"/></svg>Người xác nhận đã uống</div>
+    <div class="acc">
+      <div class="accTop">
+        <div>
+          <div class="mn">Minh Anh <span class="badge">Đã bật</span></div>
+          <div class="md">Đăng nhập: @minhanh</div>
+        </div>
+      </div>
+      <button class="unlinkNew">Gỡ tài khoản xác nhận</button>
+    </div>
+  </section>
+
+  <!-- STATE 2: bấm Giao → panel Kiểu 2 + ghi chú -->
+  <section class="card">
+    <span class="state">2 · Bấm "Giao" → chọn 1 người</span>
+    <div class="flabel"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 11l2 2 4-4"/><path d="M2 21a8 8 0 0 1 13.292-6"/><circle cx="10" cy="8" r="4"/></svg>Người xác nhận đã uống</div>
+    <p class="careNote">Chưa có — admin đang xác nhận giúp.</p>
+
+    <div class="addPanel">
+      <div class="addHd"><span class="addTtl">Chọn 1 người rồi bấm Giao</span><button class="addX">Đóng</button></div>
+      <div class="oneNote">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        Chỉ một người được chọn để xác nhận uống thuốc.
+      </div>
+      <button class="pickRow sel">
+        <div class="pMeta"><div class="pName">Minh Anh</div><div class="pUser">@minhanh</div></div>
+        <span class="radio"></span>
+      </button>
+      <button class="pickRow">
+        <div class="pMeta"><div class="pName">Bố</div><div class="pUser">@bo</div></div>
+        <span class="radio"></span>
+      </button>
+      <div class="goRow">
+        <button class="sec">Hủy</button>
+        <button class="go">Giao xác nhận</button>
+      </div>
+      <hr class="addDiv">
+      <button class="newBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Tạo tài khoản xác nhận mới
+      </button>
+    </div>
+  </section>
+
+  <!-- STATE 3: đang lưu sau khi bấm Giao -->
+  <section class="card">
+    <span class="state">3 · Sau khi bấm Giao (đang lưu)</span>
+    <div class="flabel"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 11l2 2 4-4"/><path d="M2 21a8 8 0 0 1 13.292-6"/><circle cx="10" cy="8" r="4"/></svg>Người xác nhận đã uống</div>
+    <p class="careNote">Chưa có — admin đang xác nhận giúp.</p>
+    <div class="addPanel">
+      <div class="addHd"><span class="addTtl">Chọn 1 người rồi bấm Giao</span><button class="addX">Đóng</button></div>
+      <div class="oneNote">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        Chỉ một người được chọn để xác nhận uống thuốc.
+      </div>
+      <button class="pickRow sel">
+        <div class="pMeta"><div class="pName">Minh Anh</div><div class="pUser">@minhanh</div></div>
+        <span class="radio"></span>
+      </button>
+      <div class="goRow">
+        <button class="sec" disabled style="opacity:.5">Hủy</button>
+        <button class="go" style="display:flex;align-items:center;justify-content:center;gap:7px;opacity:.75">
+          <span class="spin" style="border-color:rgba(255,255,255,.5);border-top-color:#fff"></span>Đang lưu…
+        </button>
+      </div>
+    </div>
+    <p class="cap">Bấm "Giao xác nhận" → nút hiện "Đang lưu…" (không đơ), xong panel đóng, thẻ người xác nhận hiện như Trạng thái 1.</p>
+  </section>
+
+  <p class="note"><b>Tóm tắt:</b> Kiểu 2 — hàng có chấm radio, chọn 1 rồi bấm "Giao xác nhận"; có ghi chú "Chỉ một người được chọn…". Bỏ dropdown + segmented. Không đổi server action (<b>setOwnerExisting</b> / <b>unlinkOwner</b> / tạo mới), không migration.</p>
+
+</div>
+</body>
+</html>

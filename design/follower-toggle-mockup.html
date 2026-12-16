@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Người theo dõi — chỉ hiện người đang theo dõi (mockup)</title>
+<link rel="stylesheet" href="./tokens.css">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);
+       -webkit-font-smoothing:antialiased;padding:20px 14px 60px}
+  .wrap{max-width:390px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+  h1{font-size:1.05rem;margin:0 0 2px}
+  .lead{font-size:0.82rem;color:var(--mute);line-height:1.5;margin:0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);padding:16px 15px}
+  .state{font-size:0.72rem;font-weight:700;letter-spacing:.02em;padding:3px 10px;border-radius:999px;
+         background:var(--sec-bg);color:var(--mute);display:inline-block;margin-bottom:13px}
+
+  .flabel{display:flex;align-items:center;gap:.4rem;font-size:0.92rem;font-weight:700;margin-bottom:.5rem}
+  .ico{width:1.15em;height:1.15em;flex:none;color:var(--acc)}
+  .careNote{font-size:0.75rem;color:var(--mute);line-height:1.5;margin:.1rem 0 .2rem;padding-left:1.55rem}
+
+  /* hàng công tắc */
+  .togList{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+  .togRow{display:flex;align-items:center;gap:12px;border:1px solid var(--line);
+      border-radius:14px;padding:11px 13px;background:var(--card);min-height:var(--tap)}
+  .togRow.on{border-color:var(--acc);background:color-mix(in srgb,var(--accbg) 38%,var(--card))}
+  .togMeta{flex:1;min-width:0}
+  .togName{font-size:0.96rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .togUser{font-size:0.78rem;color:var(--mute);margin-top:1px}
+  .togState{font-size:0.72rem;font-weight:700;margin-top:3px}
+  .togState.on{color:var(--acc)} .togState.off{color:var(--mute)}
+  .saving{font-size:0.72rem;color:var(--mute);font-weight:600;margin-top:3px;display:flex;align-items:center;gap:5px}
+  .spin{width:12px;height:12px;border:2px solid var(--sec-bd);border-top-color:var(--acc);
+      border-radius:50%;display:inline-block;animation:sp .7s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  .sw{position:relative;width:46px;height:28px;flex:none;cursor:pointer}
+  .sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+  .track{position:absolute;inset:0;background:var(--sec-bd);border-radius:999px;transition:background .15s}
+  .knob{position:absolute;top:3px;left:3px;width:22px;height:22px;background:#fff;border-radius:50%;
+      box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
+  .sw input:checked + .track{background:var(--acc)}
+  .sw input:checked + .track + .knob{left:21px}
+  .sw.busy{opacity:.55;pointer-events:none}
+
+  .careBtn{align-self:flex-start;display:inline-flex;align-items:center;gap:.4rem;min-height:40px;
+      padding:0 15px;border:1px dashed var(--sec-bd);background:transparent;color:var(--acc);
+      font-size:0.92rem;font-weight:700;border-radius:var(--radius-btn);margin-top:10px;cursor:pointer}
+
+  /* khối "Thêm" xổ ra */
+  .addPanel{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:13px;background:var(--bg)}
+  .addHd{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+  .addTtl{font-size:0.82rem;font-weight:700;color:var(--mute)}
+  .addX{border:none;background:transparent;color:var(--mute);font-size:0.8rem;font-weight:700;cursor:pointer}
+  .divn{border:0;border-top:1px dashed var(--line);margin:12px 0 11px}
+  .newBtn{display:inline-flex;align-items:center;gap:.4rem;min-height:38px;padding:0 13px;
+      border:1px dashed var(--sec-bd);background:transparent;color:var(--acc);
+      font-size:0.88rem;font-weight:700;border-radius:12px;cursor:pointer}
+
+  .cap{font-size:0.72rem;color:var(--mute);line-height:1.5;margin:10px 0 0}
+  .note{font-size:0.78rem;color:var(--mute);line-height:1.55;margin:0}
+  .note b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div>
+    <h1>Người theo dõi — chỉ hiện người đang theo dõi</h1>
+    <p class="lead">Khối chỉ dài bằng <b>số người đang theo dõi</b> (thường 0–2), không phụ thuộc tổng số tài khoản.
+    Người chưa theo dõi nằm sau nút "+ Thêm", bấm mới xổ ra.</p>
+  </div>
+
+  <!-- STATE 1: có người theo dõi, panel đóng -->
+  <section class="card">
+    <span class="state">1 · Bình thường (đang có người theo dõi)</span>
+    <div class="flabel"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>Người theo dõi (chỉ xem + nhận nhắc)</div>
+
+    <div class="togList">
+      <div class="togRow on">
+        <div class="togMeta">
+          <div class="togName">Trần Kiên</div>
+          <div class="togUser">@trankien</div>
+          <div class="togState on">Đang theo dõi</div>
+        </div>
+        <label class="sw"><input type="checkbox" checked><span class="track"></span><span class="knob"></span></label>
+      </div>
+      <div class="togRow on">
+        <div class="togMeta">
+          <div class="togName">Lan Anh</div>
+          <div class="togUser">@lananh</div>
+          <div class="togState on">Đang theo dõi</div>
+        </div>
+        <label class="sw"><input type="checkbox" checked><span class="track"></span><span class="knob"></span></label>
+      </div>
+    </div>
+
+    <button class="careBtn">
+      <svg class="ico" style="color:currentColor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Thêm người theo dõi
+    </button>
+    <p class="cap">Chỉ 2 hàng dù trong nhà có 10 tài khoản. Gạt tắt = bỏ theo dõi (hiện "Đang lưu…" nên không đơ).</p>
+  </section>
+
+  <!-- STATE 2: bấm "Thêm" → xổ danh sách người chưa theo dõi -->
+  <section class="card">
+    <span class="state">2 · Bấm "Thêm" → chọn người chưa theo dõi</span>
+    <div class="flabel"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>Người theo dõi (chỉ xem + nhận nhắc)</div>
+
+    <div class="togList">
+      <div class="togRow on">
+        <div class="togMeta">
+          <div class="togName">Trần Kiên</div>
+          <div class="togUser">@trankien</div>
+          <div class="togState on">Đang theo dõi</div>
+        </div>
+        <label class="sw"><input type="checkbox" checked><span class="track"></span><span class="knob"></span></label>
+      </div>
+    </div>
+
+    <div class="addPanel">
+      <div class="addHd">
+        <span class="addTtl">Bật công tắc để cho theo dõi</span>
+        <button class="addX">Đóng</button>
+      </div>
+      <div class="togList">
+        <div class="togRow">
+          <div class="togMeta">
+            <div class="togName">Lan Anh</div>
+            <div class="togUser">@lananh</div>
+          </div>
+          <label class="sw"><input type="checkbox"><span class="track"></span><span class="knob"></span></label>
+        </div>
+        <div class="togRow">
+          <div class="togMeta">
+            <div class="togName">Bà Nội</div>
+            <div class="togUser">@banoi</div>
+            <div class="saving"><span class="spin"></span>Đang lưu…</div>
+          </div>
+          <label class="sw busy"><input type="checkbox" checked disabled><span class="track"></span><span class="knob"></span></label>
+        </div>
+      </div>
+      <hr class="divn">
+      <button class="newBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Tạo người theo dõi mới
+      </button>
+    </div>
+    <p class="cap">Người chưa theo dõi chỉ xuất hiện trong panel này — bật xong tự biến khỏi danh sách chờ.</p>
+  </section>
+
+  <!-- STATE 3: chưa có ai theo dõi -->
+  <section class="card">
+    <span class="state">3 · Chưa có người theo dõi</span>
+    <div class="flabel"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>Người theo dõi (chỉ xem + nhận nhắc)</div>
+    <p class="careNote">Chưa có ai theo dõi.</p>
+    <button class="careBtn">
+      <svg class="ico" style="color:currentColor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Thêm người theo dõi
+    </button>
+  </section>
+
+  <p class="note"><b>Tóm tắt:</b> danh sách ngoài chỉ gồm người đang theo dõi → luôn ngắn. Gạt tắt = bỏ. "+ Thêm" mới hiện người chưa theo dõi (bật công tắc) kèm nút tạo tài khoản mới. Không đổi server action, không migration. Mục "Người xác nhận" giữ nguyên.</p>
+
+</div>
+</body>
+</html>

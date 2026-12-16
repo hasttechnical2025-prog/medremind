@@ -161,6 +161,26 @@ const PATHS: Record<string, ReactNode> = {
       <path d="M8 8l-4 4 4 4" />
     </>
   ),
+  track: (
+    <>
+      <path d="M4 7h16M4 12h16M4 17h10" />
+      <circle cx="19" cy="17" r="2.4" />
+    </>
+  ),
+  alertTri: (
+    <>
+      <path d="M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+      <path d="M12 9v4" />
+      <path d="M12 17h.01" />
+    </>
+  ),
+  box: (
+    <>
+      <path d="M3 7h13v10H3zM16 10h3l2 3v4h-5" />
+      <circle cx="7" cy="18" r="1.6" />
+      <circle cx="18" cy="18" r="1.6" />
+    </>
+  ),
 };
 
 export default function Icon({ name, className }: { name: keyof typeof PATHS | string; className?: string }) {

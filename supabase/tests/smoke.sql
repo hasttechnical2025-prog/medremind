@@ -167,5 +167,19 @@ do $$ declare ev uuid; cb uuid; begin
   if (select confirmed_by from mr_dose_events where id = ev) is not null
     then raise exception 'confirmed_by phải thành null sau khi xóa người xác nhận'; end if;
 end $$;
+-- 12. nhắc mua (M1): cột đơn vị mặc định 'viên'; thuốc sắp hết được claim đúng một lần
+do $$ declare a int; b int; begin
+  if (select unit from mr_medications where id='20000000-0000-0000-0000-000000000001') <> 'viên'
+    then raise exception 'unit mặc định phải là viên'; end if;
+  -- Amlodipine: 1 viên/lần, lịch mỗi ngày -> 1/ngày; còn 3 viên <= low_stock_days(5) = sắp hết
+  update mr_medications set stock_qty=3, low_stock_notified_at=null
+   where id='20000000-0000-0000-0000-000000000001';
+  set local role service_role;
+  select count(*) into a from mr_claim_low_stock();
+  select count(*) into b from mr_claim_low_stock();
+  reset role;
+  if a <> 1 then raise exception 'low-stock claim phải trả đúng 1 thuốc, got %', a; end if;
+  if b <> 0 then raise exception 'low-stock claim lần 2 phải 0 (chống nhắc trùng), got %', b; end if;
+end $$;
 rollback;
 select 'SMOKE TEST PASSED' as result;

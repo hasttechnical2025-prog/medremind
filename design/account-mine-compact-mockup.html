@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mockup: Phần "Của tôi" nén lại</title>
+<style>
+  :root{
+    --acc:#0F766E; --accbg:#D8F0EA; --line:#E1E7E3; --mute:#4B5B55;
+    --ink:#14201C; --card:#fff; --bg:#F4F7F5; --sw-off:#c5cdc9;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;padding:0 0 2rem}
+  .wrap{max-width:430px;margin:0 auto;padding:1rem 1rem 0}
+  .note{background:#FFF8E6;border:1px solid #E7D9A8;border-radius:12px;
+    padding:.7rem .9rem;font-size:.86rem;line-height:1.55;color:#6b5a1a;margin-bottom:.4rem}
+  .note b{color:#5a4a10}
+
+  .bigsec{font-size:.78rem;font-weight:800;letter-spacing:.05em;color:#fff;background:var(--mute);
+    display:inline-block;padding:.2rem .6rem;border-radius:7px;margin:1.6rem 0 .6rem}
+  .bigsec.new{background:var(--acc)}
+
+  .zone{font-weight:800;font-size:1.05rem;margin:.2rem 0 .7rem;padding-left:.55rem;
+    border-left:3px solid var(--acc)}
+  .grp{font-size:.74rem;font-weight:800;letter-spacing:.06em;color:var(--mute);
+    text-transform:uppercase;margin:0 0 .4rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .ico{width:20px;height:20px;color:var(--acc);flex:none}
+
+  /* đơn vị chung của một dòng */
+  .row{display:flex;align-items:center;gap:.7rem}
+  .lead{flex:1;min-width:0;display:flex;flex-direction:column}
+  .t{font-size:.95rem;font-weight:700}
+  .s{font-size:.8rem;color:var(--mute);margin-top:1px}
+  .badge{font-size:.72rem;font-weight:700;color:var(--acc);background:var(--accbg);
+    padding:.12rem .5rem;border-radius:999px;flex:none}
+  .pill{border:1.5px solid var(--acc);color:var(--acc);background:transparent;border-radius:9px;
+    font-weight:700;font-size:.82rem;padding:.3rem .8rem;flex:none}
+  .sw{width:44px;height:26px;border-radius:999px;background:var(--sw-off);position:relative;flex:none}
+  .sw.on{background:var(--acc)}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;
+    background:#fff}
+  .sw.on::after{left:21px}
+
+  /* HIỆN TẠI: thoáng */
+  .old .row{padding:.75rem .875rem;min-height:44px}
+  .old .row + .row{border-top:1px solid var(--line)}
+  /* GỌN: nén */
+  .new .row{padding:.5rem .875rem;min-height:40px}
+  .new .row + .row{border-top:1px solid var(--line)}
+  .new .t{font-size:.92rem}
+  .gap{height:.7rem}
+  .gapCard{height:.55rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="note">
+    Nén các dòng phần <b>“Của tôi”</b> (thẻ đăng nhập, Hiển thị, Thông báo) cho bằng độ nén
+    của Cài đặt nhắc: padding dòng nhỏ lại, khoảng cách giữa các thẻ sát hơn — bớt rời rạc.
+  </div>
+
+  <!-- ============ HIỆN TẠI ============ -->
+  <div class="bigsec">Hiện tại — thoáng</div>
+
+  <div class="old">
+    <div class="card" style="margin-bottom:.9rem">
+      <div class="row">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+        <span class="lead"><span class="t">Quản trị</span><span class="s">Đăng nhập: admin</span></span>
+        <span class="badge">Quản trị</span>
+      </div>
+      <div class="row">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <span class="lead"><span class="s">Đăng nhập được giữ trên máy này. Chỉ bấm Đăng xuất khi đổi máy.</span></span>
+      </div>
+    </div>
+
+    <div class="grp">Hiển thị</div>
+    <div class="card" style="margin-bottom:.9rem">
+      <div class="row">
+        <span class="lead"><span class="t">Chữ lớn</span><span class="s">Phóng to toàn bộ chữ cho dễ đọc</span></span>
+        <span class="sw"></span>
+      </div>
+    </div>
+
+    <div class="grp">Thông báo</div>
+    <div class="card">
+      <div class="row"><span class="lead"><span class="t">Thông báo trên máy này</span><span class="s">Bật để máy này nhận nhắc</span></span><span class="sw on"></span></div>
+      <div class="row"><span class="lead"><span class="s">Kiểm tra máy có nhận được không</span></span><span class="pill">Gửi thử</span></div>
+      <div class="row"><span class="lead"><span class="t">Kênh: Thông báo đẩy</span></span><span class="sw on"></span></div>
+      <div class="row"><span class="lead"><span class="t">Kênh: Telegram</span></span><span class="sw on"></span></div>
+      <div class="row"><span class="lead"><span class="t">Kết nối Telegram</span><span class="s">Chưa kết nối</span></span><span class="pill">Tạo mã</span></div>
+    </div>
+  </div>
+
+  <!-- ============ GỌN LẠI ============ -->
+  <div class="bigsec new">Gọn lại — nén</div>
+
+  <div class="new">
+    <div class="card" style="margin-bottom:.55rem">
+      <div class="row">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+        <span class="lead"><span class="t">Quản trị</span><span class="s">Đăng nhập: admin</span></span>
+        <span class="badge">Quản trị</span>
+      </div>
+      <div class="row">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <span class="lead"><span class="s">Đăng nhập được giữ trên máy này. Chỉ bấm Đăng xuất khi đổi máy.</span></span>
+      </div>
+    </div>
+
+    <div class="grp">Hiển thị</div>
+    <div class="card" style="margin-bottom:.55rem">
+      <div class="row">
+        <span class="lead"><span class="t">Chữ lớn</span><span class="s">Phóng to toàn bộ chữ cho dễ đọc</span></span>
+        <span class="sw"></span>
+      </div>
+    </div>
+
+    <div class="grp">Thông báo</div>
+    <div class="card">
+      <div class="row"><span class="lead"><span class="t">Thông báo trên máy này</span><span class="s">Bật để máy này nhận nhắc</span></span><span class="sw on"></span></div>
+      <div class="row"><span class="lead"><span class="s">Kiểm tra máy có nhận được không</span></span><span class="pill">Gửi thử</span></div>
+      <div class="row"><span class="lead"><span class="t">Kênh: Thông báo đẩy</span></span><span class="sw on"></span></div>
+      <div class="row"><span class="lead"><span class="t">Kênh: Telegram</span></span><span class="sw on"></span></div>
+      <div class="row"><span class="lead"><span class="t">Kết nối Telegram</span><span class="s">Chưa kết nối</span></span><span class="pill">Tạo mã</span></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

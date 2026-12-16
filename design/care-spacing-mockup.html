@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mockup — Khoảng cách "Ai lo thuốc" (gần–xa)</title>
+<style>
+  :root{
+    --bg:#F6F7F4; --card:#FFFFFF; --ink:#14201C; --mute:#4B5B55; --line:#E1E7E3;
+    --acc:#0F766E; --accbg:#D8F0EA; --onacc:#FFFFFF; --sec-bg:#EDF1EF; --sec-bd:#C2CDC8;
+    --bad:#8E1F1F; --badbg:#F9DADA;
+    --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --bg:#0F1613; --card:#18211D; --ink:#EAF1EE; --mute:#A9B9B2; --line:#2A3731;
+    --acc:#4FC3B4; --accbg:#173A35; --onacc:#0F1613; --sec-bg:#222C27; --sec-bd:#3C4A44;
+    --bad:#F2A0A0; --badbg:#3F1B1B;
+  }}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);
+    -webkit-font-smoothing:antialiased;padding:24px 14px 64px}
+  .wrap{max-width:430px;margin:0 auto}
+  .lead{font-size:0.9rem;color:var(--mute);margin:0 4px 10px;line-height:1.5}
+  .secTtl{font-size:0.82rem;font-weight:800;letter-spacing:.02em;color:var(--mute);
+    text-transform:uppercase;margin:34px 4px 10px}
+  .cap{font-size:0.82rem;color:var(--mute);margin:8px 4px 2px;line-height:1.5}
+  .phone{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:16px 16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  svg{display:block;flex:none}
+  .ico{width:18px;height:18px}
+  .icoAcc{color:var(--acc)} .icoBad{color:var(--bad)}
+
+  /* nút phụ */
+  .acts{display:flex;flex-wrap:wrap;gap:0.5rem}
+  .sec{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--sec-bd);
+    background:var(--sec-bg);color:var(--ink);border-radius:12px;padding:9px 13px;
+    font-size:0.9rem;font-weight:600;cursor:pointer}
+  .secDng{border-color:var(--bad);color:var(--bad);background:var(--card)}
+
+  .sectionTitle{display:flex;align-items:center;gap:8px;font-size:1.0625rem;font-weight:700}
+  .flabel{display:flex;align-items:center;gap:7px;font-size:0.875rem;font-weight:600;color:var(--ink)}
+  .hint{font-size:0.75rem;color:var(--mute);line-height:1.5}
+
+  /* ===================== HIỆN TẠI ===================== */
+  /* .adminWrap: gap đều 0.75rem cho MỌI dòng -> ghi chú lơ lửng */
+  .now{display:flex;flex-direction:column;gap:0.75rem}
+  .now + .nowBlk{margin-top:0.75rem;padding-top:0.875rem;border-top:1px solid var(--line)}
+
+  /* ===================== KIỂU A — gom nhóm (gần–xa) ===================== */
+  .A .grp{display:flex;flex-direction:column}
+  .A .grp .hint{margin-top:3px}           /* ghi chú SÁT tiêu đề */
+  .A .grp .acts{margin-top:10px}          /* nội dung cách vừa */
+  .A .grp + .grp{margin-top:20px}         /* tách cụm thoáng hơn */
+  .A .sectionTitle{margin-bottom:0}
+  .A .blkDanger{margin-top:20px;padding-top:0.875rem;border-top:1px solid var(--line)}
+  .A .blkDanger .hint{margin-top:3px}
+  .A .blkDanger .acts{margin-top:10px}
+
+  /* ===================== KIỂU B — như A + ghi chú thụt theo icon ===================== */
+  .B .grp{display:flex;flex-direction:column}
+  .B .grp .hint{margin-top:3px;padding-left:25px} /* thụt bằng icon+gap (18+7) */
+  .B .grp .acts{margin-top:10px}
+  .B .grp + .grp{margin-top:20px}
+  .B .sectionTitle{margin-bottom:0}
+  .B .blkDanger{margin-top:20px;padding-top:0.875rem;border-top:1px solid var(--line)}
+  .B .blkDanger .hint{margin-top:3px;padding-left:25px}
+  .B .blkDanger .acts{margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="lead"><b>Khoảng cách mục "Ai lo thuốc".</b> Vấn đề: ghi chú diễn giải cách tiêu
+  đề của nó quá xa (bằng khoảng cách tới cụm trên) nên nhìn bị rời. Dưới là bản hiện tại và
+  2 cách gom nhóm "gần–xa" — DK chọn 1.</p>
+
+  <!-- ============ HIỆN TẠI ============ -->
+  <div class="secTtl">Hiện tại — khoảng cách đều, ghi chú lơ lửng</div>
+  <div class="phone">
+    <div class="now">
+      <div class="sectionTitle"><svg class="ico icoAcc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.5-1.5 3-3.3 3-5.5A3.5 3.5 0 0 0 12 6 3.5 3.5 0 0 0 2 8.5c0 2.2 1.5 4 3 5.5l7 7z"/></svg>Ai lo thuốc cho Mẹ (test)</div>
+
+      <div class="flabel"><svg class="ico icoAcc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 11a4 4 0 1 0-8 0M4 20a8 8 0 0 1 16 0"/><path d="m16 11 2 2 4-4"/></svg>Người xác nhận đã uống</div>
+      <p class="hint">Chưa có. Hiện admin xác nhận giúp. Cấp tài khoản để Mẹ (test) tự xác nhận, hoặc giao cho người nhà.</p>
+      <div class="acts"><button class="sec">Cho Mẹ (test) tự đăng nhập</button><button class="sec">Giao cho tài khoản có sẵn</button></div>
+
+      <div class="flabel"><svg class="ico icoAcc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Người theo dõi (chỉ xem + nhận nhắc)</div>
+      <p class="hint">Chưa có người theo dõi.</p>
+      <div class="acts"><button class="sec">Tạo người theo dõi mới</button><button class="sec">Chọn người theo dõi có sẵn</button></div>
+    </div>
+
+    <div class="now nowBlk">
+      <div class="sectionTitle"><svg class="ico icoBad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>Xóa người uống thuốc</div>
+      <p class="hint">Xóa "Mẹ (test)" sẽ xóa luôn toàn bộ thuốc và lịch sử uống của người này. Không khôi phục được. Thường chỉ dùng để dọn dữ liệu thử.</p>
+      <div class="acts"><button class="sec secDng">Xóa người "Mẹ (test)"</button></div>
+    </div>
+  </div>
+
+  <!-- ============ KIỂU A ============ -->
+  <div class="secTtl">Kiểu A — ghi chú sát tiêu đề, tách cụm thoáng</div>
+  <p class="cap">Ghi chú nằm ngay dưới tiêu đề của nó (cách ~3px), cụm sau cách thoáng hơn.</p>
+  <div class="phone A">
+    <div class="sectionTitle" style="margin-bottom:16px"><svg class="ico icoAcc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.5-1.5 3-3.3 3-5.5A3.5 3.5 0 0 0 12 6 3.5 3.5 0 0 0 2 8.5c0 2.2 1.5 4 3 5.5l7 7z"/></svg>Ai lo thuốc cho Mẹ (test)</div>
+
+    <div class="grp">
+      <div class="flabel"><svg class="ico icoAcc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 11a4 4 0 1 0-8 0M4 20a8 8 0 0 1 16 0"/><path d="m16 11 2 2 4-4"/></svg>Người xác nhận đã uống</div>
+      <p class="hint">Chưa có. Hiện admin xác nhận giúp. Cấp tài khoản để Mẹ (test) tự xác nhận, hoặc giao cho người nhà.</p>
+      <div class="acts"><button class="sec">Cho Mẹ (test) tự đăng nhập</button><button class="sec">Giao cho tài khoản có sẵn</button></div>
+    </div>
+
+    <div class="grp">
+      <div class="flabel"><svg class="ico icoAcc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Người theo dõi (chỉ xem + nhận nhắc)</div>
+      <p class="hint">Chưa có người theo dõi.</p>
+      <div class="acts"><button class="sec">Tạo người theo dõi mới</button><button class="sec">Chọn người theo dõi có sẵn</button></div>
+    </div>
+
+    <div class="blkDanger">
+      <div class="sectionTitle"><svg class="ico icoBad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>Xóa người uống thuốc</div>
+      <p class="hint">Xóa "Mẹ (test)" sẽ xóa luôn toàn bộ thuốc và lịch sử uống của người này. Không khôi phục được. Thường chỉ dùng để dọn dữ liệu thử.</p>
+      <div class="acts"><button class="sec secDng">Xóa người "Mẹ (test)"</button></div>
+    </div>
+  </div>
+
+  <!-- ============ KIỂU B ============ -->
+  <div class="secTtl">Kiểu B — như A + ghi chú thụt theo icon tiêu đề</div>
+  <p class="cap">Thêm: ghi chú lùi vào bằng icon (thẳng hàng chữ tiêu đề) để gắn chặt hơn.</p>
+  <div class="phone B">
+    <div class="sectionTitle" style="margin-bottom:16px"><svg class="ico icoAcc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.5-1.5 3-3.3 3-5.5A3.5 3.5 0 0 0 12 6 3.5 3.5 0 0 0 2 8.5c0 2.2 1.5 4 3 5.5l7 7z"/></svg>Ai lo thuốc cho Mẹ (test)</div>
+
+    <div class="grp">
+      <div class="flabel"><svg class="ico icoAcc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 11a4 4 0 1 0-8 0M4 20a8 8 0 0 1 16 0"/><path d="m16 11 2 2 4-4"/></svg>Người xác nhận đã uống</div>
+      <p class="hint">Chưa có. Hiện admin xác nhận giúp. Cấp tài khoản để Mẹ (test) tự xác nhận, hoặc giao cho người nhà.</p>
+      <div class="acts"><button class="sec">Cho Mẹ (test) tự đăng nhập</button><button class="sec">Giao cho tài khoản có sẵn</button></div>
+    </div>
+
+    <div class="grp">
+      <div class="flabel"><svg class="ico icoAcc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Người theo dõi (chỉ xem + nhận nhắc)</div>
+      <p class="hint">Chưa có người theo dõi.</p>
+      <div class="acts"><button class="sec">Tạo người theo dõi mới</button><button class="sec">Chọn người theo dõi có sẵn</button></div>
+    </div>
+
+    <div class="blkDanger">
+      <div class="sectionTitle"><svg class="ico icoBad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>Xóa người uống thuốc</div>
+      <p class="hint">Xóa "Mẹ (test)" sẽ xóa luôn toàn bộ thuốc và lịch sử uống của người này. Không khôi phục được. Thường chỉ dùng để dọn dữ liệu thử.</p>
+      <div class="acts"><button class="sec secDng">Xóa người "Mẹ (test)"</button></div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

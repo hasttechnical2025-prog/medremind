@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mockup: Trang đăng nhập mới</title>
+<style>
+  :root{
+    --acc:#0F766E; --acc2:#12998e; --accbg:#D8F0EA; --line:#E1E7E3; --mute:#4B5B55;
+    --ink:#14201C; --card:#fff; --bg:#F4F7F5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#e9efec;color:var(--ink);
+    font-family:-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;padding:1.5rem 1rem 3rem}
+  .page{max-width:460px;margin:0 auto}
+  .note{background:#FFF8E6;border:1px solid #E7D9A8;border-radius:12px;
+    padding:.7rem .9rem;font-size:.86rem;line-height:1.55;color:#6b5a1a;margin-bottom:1.2rem}
+  .note b{color:#5a4a10}
+  .secLbl{font-size:.78rem;font-weight:800;letter-spacing:.05em;color:var(--mute);
+    text-transform:uppercase;margin:1.6rem 0 .6rem}
+
+  .logo{width:84px;height:84px;display:block;margin:0 auto}
+  .logoSm{width:54px;height:54px}
+
+  /* ====== 3 kiểu tiêu đề ====== */
+  .pick{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1.3rem 1rem;
+    text-align:center;margin-bottom:.7rem}
+  .pick .tag{font-size:.72rem;font-weight:700;color:var(--mute);margin-bottom:.9rem}
+
+  .hA{margin:0;text-transform:uppercase;font-weight:800;letter-spacing:.04em;
+    font-size:1.75rem;color:var(--ink)}
+
+  .hB{margin:0;text-transform:uppercase;font-weight:800;letter-spacing:.06em;
+    font-size:1.75rem;color:var(--acc);line-height:1.15}
+  .hB .rule{display:block;width:56px;height:4px;border-radius:3px;background:var(--acc);
+    margin:.55rem auto 0;opacity:.85}
+
+  .hC{margin:0;text-transform:uppercase;font-weight:800;letter-spacing:.05em;font-size:1.8rem;
+    background:linear-gradient(95deg,var(--acc),#1BB39C);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+
+  .hD{margin:0;text-transform:uppercase;font-weight:800;letter-spacing:.14em;font-size:1.35rem;
+    color:var(--acc)}
+  .hD .top{display:block;font-size:.95rem;letter-spacing:.3em;font-weight:700;color:var(--mute);margin-bottom:.15rem}
+
+  /* ====== Khung điện thoại — bố cục đầy đủ ====== */
+  .phone{background:var(--bg);border:1px solid var(--line);border-radius:28px;
+    padding:2.2rem 1.5rem;min-height:680px;display:flex;flex-direction:column;
+    justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+  .top-spacer{flex:0 0 auto}
+  .head{text-align:center;margin-bottom:2rem}
+  .head .logo{margin-bottom:1rem}
+
+  .fld{margin-bottom:1.1rem}
+  .fld label{display:block;font-weight:700;font-size:.95rem;margin-bottom:.45rem}
+  .fld input{width:100%;min-height:54px;border:1px solid var(--line);border-radius:14px;
+    background:#fff;padding:0 1rem;font-size:1rem;font-family:inherit}
+  .keep{display:flex;align-items:center;gap:.6rem;font-size:.98rem;margin:.2rem 0 1.6rem}
+  .keep .box{width:26px;height:26px;border-radius:7px;background:var(--acc);flex:none;
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:.9rem}
+  .go{width:100%;min-height:58px;border:0;border-radius:16px;background:var(--acc);color:#fff;
+    font-weight:800;font-size:1.1rem}
+  .support{text-align:center;color:var(--mute);font-size:.92rem;margin:1.1rem 0 0}
+</style>
+</head>
+<body>
+<!-- logo dùng chung -->
+<svg width="0" height="0" style="position:absolute"><defs><symbol id="logo" viewBox="0 0 512 512">
+  <rect x="2" y="2" width="508" height="508" rx="114" fill="#ffffff" stroke="#e5e7eb" stroke-width="4"/>
+  <path d="M 137.2 149.1 L 143.0 142.5 L 149.2 136.2 L 155.9 130.2 L 163.0 124.6 L 170.4 119.2 L 178.3 114.2 L 186.5 109.6 L 195.1 105.5 L 204.0 101.7 L 213.2 98.5 L 222.6 95.7 L 232.2 93.5 L 242.0 91.7 L 252.0 90.6 L 262.0 89.9 L 272.2 89.8 L 282.3 90.3 L 292.4 91.4 L 302.4 93.0 L 312.3 95.2 L 322.1 98.0 L 331.6 101.3 L 341.0 105.1 L 350.0 109.5 L 358.7 114.3 L 367.1 119.7 L 375.0 125.5 L 382.6 131.7 L 389.6 138.3 L 396.2 145.3 L 402.3 152.7 L 407.8 160.3 L 412.8 168.3 L 417.2 176.4 L 421.0 184.8 L 424.3 193.3 L 426.9 201.9 L 429.0 210.6 L 430.4 219.4 L 431.3 228.2 L 431.6 236.9 L 431.3 245.7 L 430.4 254.3 L 429.0 262.8 L 427.1 271.2 L 424.6 279.4 L 421.7 287.4 L 418.3 295.1 L 418.3 295.1 L 419.1 286.9 L 419.5 278.6 L 419.3 270.5 L 418.7 262.4 L 417.6 254.4 L 416.0 246.6 L 414.0 238.9 L 411.6 231.3 L 408.8 223.9 L 405.6 216.8 L 402.0 209.8 L 398.1 203.0 L 393.9 196.5 L 389.4 190.1 L 384.5 184.1 L 379.4 178.2 L 374.0 172.6 L 368.4 167.3 L 362.5 162.2 L 356.4 157.3 L 350.1 152.8 L 343.6 148.5 L 336.9 144.4 L 330.0 140.6 L 322.9 137.2 L 315.7 133.9 L 308.3 131.0 L 300.7 128.4 L 293.0 126.0 L 285.2 124.0 L 277.2 122.3 L 269.1 120.9 L 261.0 119.8 L 252.7 119.1 L 244.3 118.7 L 235.9 118.7 L 227.5 119.1 L 219.0 119.8 L 210.5 120.9 L 202.0 122.4 L 193.5 124.3 L 185.1 126.6 L 176.7 129.3 L 168.5 132.4 L 160.4 136.0 L 152.5 139.9 L 144.7 144.3 L 137.2 149.1 Z" fill="#0F766E"/>
+  <path d="M 374.8 362.9 L 369.0 369.5 L 362.8 375.8 L 356.1 381.8 L 349.0 387.4 L 341.6 392.8 L 333.7 397.8 L 325.5 402.4 L 316.9 406.5 L 308.0 410.3 L 298.8 413.5 L 289.4 416.3 L 279.8 418.5 L 270.0 420.3 L 260.0 421.4 L 250.0 422.1 L 239.8 422.2 L 229.7 421.7 L 219.6 420.6 L 209.6 419.0 L 199.7 416.8 L 189.9 414.0 L 180.4 410.7 L 171.0 406.9 L 162.0 402.5 L 153.3 397.7 L 144.9 392.3 L 137.0 386.5 L 129.4 380.3 L 122.4 373.7 L 115.8 366.7 L 109.7 359.3 L 104.2 351.7 L 99.2 343.7 L 94.8 335.6 L 91.0 327.2 L 87.7 318.7 L 85.1 310.1 L 83.0 301.4 L 81.6 292.6 L 80.7 283.8 L 80.4 275.1 L 80.7 266.3 L 81.6 257.7 L 83.0 249.2 L 84.9 240.8 L 87.4 232.6 L 90.3 224.6 L 93.7 216.9 L 93.7 216.9 L 92.9 225.1 L 92.5 233.4 L 92.7 241.5 L 93.3 249.6 L 94.4 257.6 L 96.0 265.4 L 98.0 273.1 L 100.4 280.7 L 103.2 288.1 L 106.4 295.2 L 110.0 302.2 L 113.9 309.0 L 118.1 315.5 L 122.6 321.9 L 127.5 327.9 L 132.6 333.8 L 138.0 339.4 L 143.6 344.7 L 149.5 349.8 L 155.6 354.7 L 161.9 359.2 L 168.4 363.5 L 175.1 367.6 L 182.0 371.4 L 189.1 374.8 L 196.3 378.1 L 203.7 381.0 L 211.3 383.6 L 219.0 386.0 L 226.8 388.0 L 234.8 389.7 L 242.9 391.1 L 251.0 392.2 L 259.3 392.9 L 267.7 393.3 L 276.1 393.3 L 284.5 392.9 L 293.0 392.2 L 301.5 391.1 L 310.0 389.6 L 318.5 387.7 L 326.9 385.4 L 335.3 382.7 L 343.5 379.6 L 351.6 376.0 L 359.5 372.1 L 367.3 367.7 L 374.8 362.9 Z" fill="#0F766E"/>
+  <rect x="212" y="156" width="88" height="200" rx="22" fill="#E23A3A"/>
+  <rect x="156" y="212" width="200" height="88" rx="22" fill="#E23A3A"/>
+</symbol></defs></svg>
+
+<div class="page">
+  <div class="note">
+    Trang đăng nhập mới: <b>logo app</b> thật (vòng cung + chữ thập) căn giữa · tiêu đề <b>IN HOA căn giữa</b> ·
+    bỏ dòng mô tả · ô nhập & nút giữ nguyên · dòng "Quên mật khẩu…" căn giữa · bố cục dồn <b>giữa màn hình</b>.
+    Bên dưới là <b>4 kiểu tiêu đề (word art)</b> để bạn chọn, rồi tới bản đầy đủ.
+  </div>
+
+  <div class="secLbl">Chọn kiểu tiêu đề</div>
+
+  <div class="pick"><div class="tag">Kiểu 1 — IN HOA đậm, giãn chữ (đơn giản, dễ đọc)</div>
+    <h1 class="hA">Nhắc uống thuốc</h1></div>
+
+  <div class="pick"><div class="tag">Kiểu 2 — Wordmark teal + gạch nhấn (giống logo chữ) · gợi ý</div>
+    <h1 class="hB">Nhắc uống thuốc<span class="rule"></span></h1></div>
+
+  <div class="pick"><div class="tag">Kiểu 3 — Chữ gradient teal (điệu hơn)</div>
+    <h1 class="hC">Nhắc uống thuốc</h1></div>
+
+  <div class="pick"><div class="tag">Kiểu 4 — Hai tầng, giãn chữ rộng (kiểu nhãn)</div>
+    <h1 class="hD"><span class="top">Ứng dụng</span>Nhắc uống thuốc</h1></div>
+
+  <div class="secLbl">Bản đầy đủ (dùng Kiểu 2)</div>
+
+  <div class="phone">
+    <div class="head">
+      <svg class="logo"><use href="#logo"/></svg>
+      <h1 class="hB">Nhắc uống thuốc<span class="rule"></span></h1>
+    </div>
+
+    <div class="fld">
+      <label>Tên đăng nhập</label>
+      <input />
+    </div>
+    <div class="fld">
+      <label>Mật khẩu</label>
+      <input type="password" />
+    </div>
+    <label class="keep"><span class="box">✓</span> Giữ đăng nhập trên máy này</label>
+    <button class="go">Đăng nhập</button>
+    <p class="support">Quên mật khẩu? Nhờ quản trị viên cấp lại.</p>
+  </div>
+</div>
+</body>
+</html>

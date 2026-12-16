@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>M1 — Theo dõi thuốc (tồn kho, không hạn dùng)</title>
+<style>
+  :root{
+    --bg:#F6F7F4; --card:#FFFFFF; --ink:#14201C; --mute:#4B5B55; --line:#E1E7E3;
+    --acc:#0F766E; --accbg:#D8F0EA; --onacc:#FFFFFF; --sec-bg:#EDF1EF; --sec-bd:#C2CDC8;
+    --warn:#8A3F06; --warnbg:#FDECD3; --due-border:#E9B26B; --bad:#8E1F1F; --badbg:#F9DADA;
+    --buoi-toi:#3B5BA5; --buoi-toi-bg:#E6ECF8;
+    --radius-card:16px; --radius-btn:14px; --radius-chip:22px; --tap:44px;
+    --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  }
+  .dark{
+    --bg:#0F1613; --card:#18211D; --ink:#EAF1EE; --mute:#A9B9B2; --line:#2A3731;
+    --acc:#4FC3B4; --accbg:#173A35; --onacc:#0F1613; --sec-bg:#222C27; --sec-bd:#3C4A44;
+    --warn:#F2B66B; --warnbg:#3B2A12; --due-border:#7a5a2a; --bad:#F2A0A0; --badbg:#3F1B1B;
+    --buoi-toi:#8FA6E0; --buoi-toi-bg:#1A2236;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);background:#e9ebe6;padding:16px;color:#333}
+  .wrap{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+  .lbl{font-size:12px;font-weight:700;color:#555;margin:0 0 6px 2px;text-transform:uppercase;letter-spacing:.04em}
+  .phone{width:375px;background:var(--bg);color:var(--ink);border-radius:20px;padding:0;border:1px solid var(--line);overflow:hidden}
+
+  .hd{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .hIco{width:26px;height:26px;color:var(--acc);flex:none}
+  .hTtl{font-weight:800;font-size:1.05rem;margin:0}
+  .body{padding:14px 16px 18px}
+
+  /* ===== Dòng dẫn "Theo dõi thuốc" ở trang Người uống ===== */
+  .navRow{display:flex;align-items:center;gap:12px;width:100%;background:var(--accbg);border:1px solid var(--acc);border-radius:var(--radius-card);padding:13px 14px;cursor:pointer;color:inherit;text-align:left;font-family:inherit;margin-bottom:16px}
+  .navRow .nIco{width:24px;height:24px;color:var(--acc);flex:none}
+  .navRow .nMid{flex:1;min-width:0}
+  .navRow .nT{font-weight:700;font-size:.95rem}
+  .navRow .nS{font-size:.78rem;color:var(--mute);margin-top:2px}
+  .navRow .nChev{width:20px;height:20px;color:var(--acc);flex:none}
+
+  /* Thẻ người (trang Người uống) */
+  .person{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);padding:12px 13px;margin-bottom:10px}
+  .person .pAv{width:38px;height:38px;border-radius:50%;background:var(--sec-bg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+  .person .pName{font-weight:700;font-size:.95rem;flex:1}
+  .person .pCnt{font-size:.8rem;color:var(--mute)}
+  .person .nChev{width:20px;height:20px;color:var(--mute);flex:none}
+
+  /* Chip lọc người */
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .fchip{font-size:.8rem;font-weight:600;padding:7px 14px;border-radius:var(--radius-chip);border:1px solid var(--sec-bd);background:var(--card);color:var(--ink);min-height:36px;display:inline-flex;align-items:center;cursor:pointer}
+  .fchip.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+
+  /* Banner cảnh báo gộp */
+  .alert{display:flex;gap:10px;align-items:flex-start;background:var(--warnbg);border:1px solid var(--due-border);border-radius:var(--radius-card);padding:11px 13px;margin-bottom:16px}
+  .alert svg{width:20px;height:20px;color:var(--warn);flex:none;margin-top:1px}
+  .alert b{color:var(--warn)}
+  .alert .aTxt{font-size:.85rem;line-height:1.4}
+
+  .pHead{font-size:.72rem;font-weight:800;letter-spacing:.05em;color:var(--mute);text-transform:uppercase;margin:4px 2px 8px}
+
+  /* Thẻ thuốc (màn Theo dõi) */
+  .med{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);padding:12px 13px;margin-bottom:10px;position:relative;overflow:hidden}
+  .med.low{border-color:var(--due-border)}
+  .med .bar{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--acc)}
+  .med.low .bar{background:var(--warn)}
+  .med.none .bar{background:var(--line)}
+  .mTop{display:flex;align-items:flex-start;gap:10px}
+  .mName{font-weight:700;font-size:.98rem;flex:1;min-width:0;line-height:1.3}
+  .mQty{font-weight:800;font-size:1.02rem;white-space:nowrap;color:var(--acc)}
+  .mQty.low{color:var(--warn)}
+  .mQty.na{color:var(--mute);font-weight:600;font-size:.85rem}
+  .mSub{font-size:.8rem;color:var(--mute);margin-top:3px;line-height:1.35}
+  .mFoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px}
+  .bdg{font-size:.7rem;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+  .bdgOk{background:var(--accbg);color:var(--acc)}
+  .bdgLow{background:var(--warnbg);color:var(--warn)}
+  .bdgNa{background:var(--sec-bg);color:var(--mute)}
+  .eta{font-size:.78rem;color:var(--mute)}
+  .addLink{font-size:.82rem;color:var(--acc);font-weight:600;text-decoration:none}
+
+  /* dòng trong danh sách Người uống (chi tiết người) */
+  .mini{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);padding:12px 13px;margin-bottom:10px}
+  .mini .r1{display:flex;align-items:center;gap:8px}
+  .mini .nm{font-weight:700;font-size:.95rem;flex:1}
+  .stockTag{display:inline-flex;align-items:center;gap:5px;font-size:.78rem;font-weight:600;color:var(--mute)}
+  .stockTag.low{color:var(--warn)}
+  .stockTag svg{width:14px;height:14px}
+  .mini .r2{font-size:.8rem;color:var(--mute);margin-top:3px}
+
+  /* Push preview */
+  .push{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;gap:11px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  .push .pIco{width:34px;height:34px;border-radius:9px;background:var(--acc);color:var(--onacc);display:flex;align-items:center;justify-content:center;flex:none}
+  .push .pIco svg{width:19px;height:19px}
+  .push .pT{font-weight:700;font-size:.9rem}
+  .push .pB{font-size:.83rem;color:var(--mute);margin-top:2px;line-height:1.4}
+  .push .pApp{font-size:.7rem;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+
+  .note{font-size:.78rem;color:var(--mute);margin:14px 2px 0;line-height:1.5}
+  .cap{max-width:375px;font-size:12.5px;color:#444;line-height:1.5;margin:8px 2px 0}
+  .cap b{color:#111}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ PANEL 1: trang Người uống + dòng dẫn ============ -->
+  <div>
+    <p class="lbl">1 · Trang Người uống — có dòng dẫn</p>
+    <div class="phone">
+      <div class="hd">
+        <svg class="hIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><path d="M17 11h4M19 9v4"/></svg>
+        <h1 class="hTtl">Người uống thuốc</h1>
+      </div>
+      <div class="body">
+
+        <button class="navRow">
+          <svg class="nIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="19" cy="17" r="2.4"/></svg>
+          <span class="nMid">
+            <span class="nT">Theo dõi thuốc</span>
+            <span class="nS">Xem số còn lại của mọi thuốc · 2 sắp hết</span>
+          </span>
+          <svg class="nChev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+
+        <div class="person">
+          <span class="pAv">M</span>
+          <span class="pName">Minh Anh</span>
+          <span class="pCnt">3 thuốc</span>
+          <svg class="nChev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+        </div>
+        <div class="person">
+          <span class="pAv">B</span>
+          <span class="pName">Bố</span>
+          <span class="pCnt">2 thuốc</span>
+          <svg class="nChev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+        </div>
+      </div>
+    </div>
+    <p class="cap"><b>1.</b> Vào màn "Theo dõi thuốc" bằng <b>một dòng dẫn nổi (nền teal)</b> ngay đầu trang Người uống — không thêm tab thứ 5. Dòng dẫn kèm tóm tắt "2 sắp hết" để biết ngay có cần chú ý.</p>
+  </div>
+
+  <!-- ============ PANEL 2: màn Theo dõi thuốc (không hạn dùng) ============ -->
+  <div>
+    <p class="lbl">2 · Màn "Theo dõi thuốc" (gộp hết)</p>
+    <div class="phone">
+      <div class="hd">
+        <svg class="hIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="19" cy="17" r="2.4"/></svg>
+        <h1 class="hTtl">Theo dõi thuốc</h1>
+      </div>
+      <div class="body">
+        <div class="filters">
+          <span class="fchip on">Tất cả</span>
+          <span class="fchip">Minh Anh</span>
+          <span class="fchip">Bố</span>
+        </div>
+
+        <div class="alert">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+          <div class="aTxt"><b>2 thuốc sắp hết.</b> Nên mua thêm.</div>
+        </div>
+
+        <div class="pHead">Minh Anh</div>
+
+        <div class="med low">
+          <span class="bar"></span>
+          <div class="mTop">
+            <div class="mName">Amlodipin 5mg</div>
+            <div class="mQty low">còn 4 viên</div>
+          </div>
+          <div class="mSub">viên tròn trắng, vỉ xanh · uống 2 viên/ngày</div>
+          <div class="mFoot">
+            <span class="bdg bdgLow">Sắp hết</span>
+            <span class="eta">đủ dùng đến ~18/12/2026 (2 ngày)</span>
+          </div>
+        </div>
+
+        <div class="med">
+          <span class="bar"></span>
+          <div class="mTop">
+            <div class="mName">Vitamin D3</div>
+            <div class="mQty">còn 48 viên</div>
+          </div>
+          <div class="mSub">viên nang vàng · uống 1 viên/ngày</div>
+          <div class="mFoot">
+            <span class="bdg bdgOk">Đủ dùng</span>
+            <span class="eta">đủ dùng đến ~02/02/2027</span>
+          </div>
+        </div>
+
+        <div class="med none">
+          <span class="bar"></span>
+          <div class="mTop">
+            <div class="mName">Men tiêu hóa</div>
+            <div class="mQty na">chưa nhập</div>
+          </div>
+          <div class="mSub">uống 3 gói/ngày</div>
+          <div class="mFoot">
+            <span class="bdg bdgNa">Chưa theo dõi</span>
+            <a class="addLink" href="#">Nhập số còn lại ›</a>
+          </div>
+        </div>
+
+        <div class="pHead" style="margin-top:16px">Bố</div>
+
+        <div class="med">
+          <span class="bar"></span>
+          <div class="mTop">
+            <div class="mName">Siro ho</div>
+            <div class="mQty">còn 120 ml</div>
+          </div>
+          <div class="mSub">chai nâu · uống 15 ml/lần</div>
+          <div class="mFoot">
+            <span class="bdg bdgOk">Đủ dùng</span>
+          </div>
+        </div>
+
+        <div class="med low">
+          <span class="bar"></span>
+          <div class="mTop">
+            <div class="mName">Insulin</div>
+            <div class="mQty low">còn 1 ống</div>
+          </div>
+          <div class="mSub">bút tiêm · uống theo chỉ định</div>
+          <div class="mFoot">
+            <span class="bdg bdgLow">Sắp hết</span>
+            <span class="eta">kiểm tra để mua kịp</span>
+          </div>
+        </div>
+
+        <p class="note">Màn này chỉ để xem. Sửa số còn lại ở trang từng thuốc. App không gợi ý liều — chỉ hiện con số và nhắc mua.</p>
+      </div>
+    </div>
+    <p class="cap"><b>2.</b> Lọc theo người; dải màu trái + huy hiệu: <b>teal</b> đủ dùng · <b>hổ phách</b> sắp hết · <b>xám</b> chưa nhập kho. "Đủ dùng đến ~ngày" tính từ số còn lại và số lần uống/ngày (ước lượng, dấu ~). <b>Đã bỏ hạn dùng</b> theo yêu cầu — chỉ theo dõi tồn kho.</p>
+  </div>
+
+  <!-- ============ PANEL 3: chi tiết người + nhắc mua ============ -->
+  <div>
+    <p class="lbl">3 · "Còn n" trong danh sách + nhắc mua</p>
+    <div class="phone">
+      <div class="hd">
+        <svg class="hIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+        <h1 class="hTtl">Minh Anh · thuốc</h1>
+      </div>
+      <div class="body">
+        <div class="pHead">Đơn 7 ngày · còn 2 ngày</div>
+
+        <div class="mini">
+          <div class="r1">
+            <span class="nm">Amlodipin 5mg</span>
+            <span class="stockTag low">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h13v10H3zM16 10h3l2 3v4h-5"/><circle cx="7" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg>
+              còn 4 viên
+            </span>
+          </div>
+          <div class="r2">viên tròn trắng · 2 lần/ngày · 07:00, 19:00</div>
+        </div>
+
+        <div class="mini">
+          <div class="r1">
+            <span class="nm">Vitamin D3</span>
+            <span class="stockTag">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h13v10H3zM16 10h3l2 3v4h-5"/><circle cx="7" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg>
+              còn 48 viên
+            </span>
+          </div>
+          <div class="r2">viên nang vàng · 1 lần/ngày · 08:00</div>
+        </div>
+
+        <p class="lbl" style="margin-top:20px">Nhắc mua (gửi admin)</p>
+        <div class="push">
+          <span class="pIco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h13v10H3zM16 10h3l2 3v4h-5"/><circle cx="7" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg></span>
+          <div>
+            <div class="pApp">Nhắc uống thuốc</div>
+            <div class="pT">Sắp hết thuốc</div>
+            <div class="pB">Amlodipin 5mg của Minh Anh còn 4 viên (đủ ~2 ngày). Nên mua thêm.</div>
+          </div>
+        </div>
+
+        <p class="note">Nhắc một lần khi thuốc chuyển sang "sắp hết", qua kênh đang bật. Không nhắc lại mỗi ngày. Mở app vào đúng màn Theo dõi thuốc.</p>
+      </div>
+    </div>
+    <p class="cap"><b>3.</b> Số còn lại cũng hiện ngay trong danh sách thuốc của mỗi người (không cần vào sâu từng thuốc). Khi một thuốc chạm ngưỡng sắp hết, admin nhận <b>một</b> thông báo nhắc mua dùng chung hạ tầng push/Telegram sẵn có.</p>
+  </div>
+
+  <!-- ============ PANEL 4: dark ============ -->
+  <div>
+    <p class="lbl">4 · Theo dõi thuốc (tối)</p>
+    <div class="phone dark">
+      <div class="hd">
+        <svg class="hIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="19" cy="17" r="2.4"/></svg>
+        <h1 class="hTtl">Theo dõi thuốc</h1>
+      </div>
+      <div class="body">
+        <div class="filters">
+          <span class="fchip on">Tất cả</span>
+          <span class="fchip">Minh Anh</span>
+          <span class="fchip">Bố</span>
+        </div>
+        <div class="alert">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+          <div class="aTxt"><b>2 thuốc sắp hết.</b> Nên mua thêm.</div>
+        </div>
+        <div class="pHead">Minh Anh</div>
+        <div class="med low">
+          <span class="bar"></span>
+          <div class="mTop"><div class="mName">Amlodipin 5mg</div><div class="mQty low">còn 4 viên</div></div>
+          <div class="mSub">viên tròn trắng, vỉ xanh · uống 2 viên/ngày</div>
+          <div class="mFoot"><span class="bdg bdgLow">Sắp hết</span><span class="eta">đủ dùng đến ~18/12/2026 (2 ngày)</span></div>
+        </div>
+        <div class="med">
+          <span class="bar"></span>
+          <div class="mTop"><div class="mName">Vitamin D3</div><div class="mQty">còn 48 viên</div></div>
+          <div class="mSub">viên nang vàng · uống 1 viên/ngày</div>
+          <div class="mFoot"><span class="bdg bdgOk">Đủ dùng</span><span class="eta">đủ dùng đến ~02/02/2027</span></div>
+        </div>
+        <div class="med none">
+          <span class="bar"></span>
+          <div class="mTop"><div class="mName">Men tiêu hóa</div><div class="mQty na">chưa nhập</div></div>
+          <div class="mSub">uống 3 gói/ngày</div>
+          <div class="mFoot"><span class="bdg bdgNa">Chưa theo dõi</span><a class="addLink" href="#">Nhập số còn lại ›</a></div>
+        </div>
+      </div>
+    </div>
+    <p class="cap"><b>4.</b> Cùng màn ở chế độ tối (kiểm tương phản WCAG AA).</p>
+  </div>
+
+</div>
+</body>
+</html>

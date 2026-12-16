@@ -64,6 +64,8 @@ export interface Medication {
   is_critical: boolean;
   notes: string | null;
   stock_qty: number | null;
+  unit: string; // đơn vị tồn kho: viên/ống/ml/gói… (mặc định "viên")
+  low_stock_days: number; // ngưỡng "sắp hết" theo số ngày đủ dùng
   start_date: string; // YYYY-MM-DD
   end_date: string | null;
   active: boolean;

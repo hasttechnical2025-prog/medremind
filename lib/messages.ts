@@ -120,6 +120,38 @@ export function followerTelegram(g: FollowerGroup): string {
   ].join("\n");
 }
 
+export interface LowStockItem {
+  medId: string;
+  medName: string;
+  personName: string;
+  stockQty: number;
+  unit: string;
+  daysLeft: number;
+}
+
+/** Thân câu nhắc mua: "Amlodipin 5mg của Minh Anh còn 4 viên (đủ ~2 ngày). Nên mua thêm." */
+function lowStockBody(x: LowStockItem): string {
+  return `${x.medName} của ${x.personName} còn ${formatNumber(x.stockQty)} ${x.unit} (đủ ~${formatNumber(x.daysLeft)} ngày). Nên mua thêm.`;
+}
+
+/** Thông báo đẩy nhắc mua (gửi admin). tag theo thuốc: nhắc lại thay thế, không chồng. */
+export function lowStockPush(x: LowStockItem): PushPayload {
+  return {
+    title: "Sắp hết thuốc",
+    body: lowStockBody(x),
+    tag: `lowstock-${x.medId}`,
+    url: "/meds/stock",
+  };
+}
+
+/** Tin Telegram nhắc mua (HTML đã escape). */
+export function lowStockTelegram(x: LowStockItem): string {
+  return [
+    "<b>Sắp hết thuốc</b>",
+    `${escapeHtml(x.medName)} của ${escapeHtml(x.personName)} còn ${formatNumber(x.stockQty)} ${escapeHtml(x.unit)} (đủ ~${formatNumber(x.daysLeft)} ngày). Nên mua thêm.`,
+  ].join("\n");
+}
+
 /** Thông báo thử (nút "Gửi thử thông báo"). */
 export function testPush(): PushPayload {
   return {

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Panel thêm người - phẳng trong thẻ</title>
+<style>
+  :root{
+    --bg:#F6F7F4; --card:#FFFFFF; --ink:#14201C; --mute:#4B5B55; --line:#E1E7E3;
+    --acc:#0F766E; --accbg:#D8F0EA; --onacc:#FFFFFF; --sec-bg:#EDF1EF; --sec-bd:#C2CDC8;
+    --warn:#8A3F06; --warnbg:#FDECD3; --bad:#8E1F1F; --badbg:#F9DADA;
+    --buoi-toi:#3B5BA5; --buoi-toi-bg:#E6ECF8;
+    --radius-card:16px; --radius-btn:14px; --tap:44px;
+    --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  }
+  .dark{
+    --bg:#0F1613; --card:#18211D; --ink:#EAF1EE; --mute:#A9B9B2; --line:#2A3731;
+    --acc:#4FC3B4; --accbg:#173A35; --onacc:#0F1613; --sec-bg:#222C27; --sec-bd:#3C4A44;
+    --warn:#F2B66B; --warnbg:#3B2A12; --bad:#F2A0A0; --badbg:#3F1B1B;
+    --buoi-toi:#8FA6E0; --buoi-toi-bg:#1A2236;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);background:#e9ebe6;padding:16px}
+  .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+  .phone{width:375px;background:var(--bg);color:var(--ink);border-radius:20px;padding:16px;border:1px solid var(--line)}
+  .lbl{font-size:12px;font-weight:700;color:#555;margin:0 0 6px 2px;text-transform:uppercase;letter-spacing:.04em}
+  .sec-ttl{font-size:.72rem;font-weight:800;letter-spacing:.06em;color:var(--mute);text-transform:uppercase;margin:4px 2px 10px}
+
+  .cardGroup{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);margin-bottom:12px;overflow:hidden}
+  .accHdBtn{width:100%;display:flex;align-items:center;gap:12px;padding:.75rem .875rem;background:none;border:0;text-align:left;cursor:pointer;color:inherit;font-family:inherit}
+  .accHdOpen{background:color-mix(in srgb,var(--accbg) 30%,transparent)}
+  .icoAcc{width:22px;height:22px;flex:none;color:var(--acc)}
+  .accMid{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+  .accNmRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .accNm{font-weight:700;font-size:.95rem}
+  .accLine{font-size:.78rem;color:var(--mute);line-height:1.35}
+  .accChev{width:20px;height:20px;flex:none;color:var(--mute)}
+  .accChev svg{width:20px;height:20px}
+  .accChevOpen{transform:rotate(90deg)}
+  .chip{font-size:.64rem;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}
+  .chipUser{background:var(--buoi-toi-bg);color:var(--buoi-toi)}
+
+  /* ===== THÂN THẺ: PHẲNG, không hộp xám lồng ===== */
+  .accBody{border-top:1px solid var(--line);padding:.875rem}
+  .bodyTtl{font-size:.9rem;font-weight:700;margin-bottom:.75rem}
+  .subLbl{font-size:.75rem;font-weight:700;color:var(--mute);margin:0 0 .35rem}
+  .pickList{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:.75rem}
+  .chk{display:flex;align-items:center;gap:12px;min-height:var(--tap);padding:0 .75rem;font-size:.95rem;cursor:pointer}
+  .chk + .chk{border-top:1px solid var(--line)}
+  .chk input{width:20px;height:20px;accent-color:var(--acc)}
+  .go{width:100%;min-height:var(--tap);border:0;border-radius:var(--radius-btn);background:var(--acc);color:var(--onacc);font-weight:700;font-size:.95rem;cursor:pointer;font-family:inherit}
+  .orDiv{display:flex;align-items:center;gap:10px;margin:1rem 0;color:var(--mute);font-size:.75rem}
+  .orDiv::before,.orDiv::after{content:"";flex:1;height:1px;background:var(--line)}
+  .inp{width:100%;min-height:var(--tap);border:1px solid var(--sec-bd);border-radius:12px;padding:0 .75rem;font-size:.95rem;background:var(--card);color:var(--ink);font-family:inherit}
+  .dngRow{display:flex;gap:.5rem;margin-top:.625rem}
+  .dngRow .go{flex:1;width:auto}
+  .sec{min-height:var(--tap);padding:0 1.25rem;border:1px solid var(--sec-bd);border-radius:var(--radius-btn);background:var(--sec-bg);color:var(--ink);font-weight:600;font-size:.95rem;cursor:pointer;font-family:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div>
+    <p class="lbl">Sáng — panel phẳng trong thẻ</p>
+    <div class="phone">
+      <div class="sec-ttl">Tài khoản gia đình</div>
+      <div class="cardGroup">
+        <button class="accHdBtn accHdOpen">
+          <svg class="icoAcc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+          <span class="accMid">
+            <span class="accNmRow"><span class="accNm">Minh Anh</span><span class="chip chipUser">Người dùng thuốc</span></span>
+            <span class="accLine">Đăng nhập: minhanh · Chủ của: Minh Anh</span>
+          </span>
+          <span class="accChev accChevOpen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+        </button>
+        <div class="accBody">
+          <div class="bodyTtl">Thêm người cho “minhanh” xác nhận</div>
+
+          <div class="subLbl">Chọn người đã tạo (chưa có người xác nhận):</div>
+          <div class="pickList">
+            <label class="chk"><input type="checkbox" checked> Mama test</label>
+            <label class="chk"><input type="checkbox"> Ông Ngoại</label>
+          </div>
+          <button class="go">Giao người đã chọn</button>
+
+          <div class="orDiv">hoặc</div>
+
+          <div class="subLbl">Tạo người mới:</div>
+          <input class="inp" placeholder="Tên người dùng thuốc">
+          <div class="dngRow">
+            <button class="go">Tạo &amp; giao</button>
+            <button class="sec">Hủy</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="lbl">Tối</p>
+    <div class="phone dark">
+      <div class="sec-ttl">Tài khoản gia đình</div>
+      <div class="cardGroup">
+        <button class="accHdBtn accHdOpen">
+          <svg class="icoAcc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+          <span class="accMid">
+            <span class="accNmRow"><span class="accNm">Minh Anh</span><span class="chip chipUser">Người dùng thuốc</span></span>
+            <span class="accLine">Đăng nhập: minhanh · Chủ của: Minh Anh</span>
+          </span>
+          <span class="accChev accChevOpen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+        </button>
+        <div class="accBody">
+          <div class="bodyTtl">Thêm người cho “minhanh” xác nhận</div>
+          <div class="subLbl">Chọn người đã tạo (chưa có người xác nhận):</div>
+          <div class="pickList">
+            <label class="chk"><input type="checkbox" checked> Mama test</label>
+            <label class="chk"><input type="checkbox"> Ông Ngoại</label>
+          </div>
+          <button class="go">Giao người đã chọn</button>
+          <div class="orDiv">hoặc</div>
+          <div class="subLbl">Tạo người mới:</div>
+          <input class="inp" placeholder="Tên người dùng thuốc">
+          <div class="dngRow">
+            <button class="go">Tạo &amp; giao</button>
+            <button class="sec">Hủy</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

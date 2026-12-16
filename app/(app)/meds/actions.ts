@@ -132,6 +132,7 @@ export async function saveMed(_prev: FormState, fd: FormData): Promise<FormState
   const doseQty = parseViNumber(String(fd.get("dose_qty") ?? "")) ?? 1;
   const stockRaw = String(fd.get("stock_qty") ?? "").trim();
   const stockQty = stockRaw ? parseViNumber(stockRaw) : null;
+  const unit = String(fd.get("unit") ?? "").trim() || "viên";
   const rxId = String(fd.get("prescription_id") ?? "").trim() || null;
 
   const row = {
@@ -146,6 +147,7 @@ export async function saveMed(_prev: FormState, fd: FormData): Promise<FormState
     is_critical: fd.get("is_critical") != null,
     notes: String(fd.get("notes") ?? "").trim() || null,
     stock_qty: stockQty,
+    unit,
     start_date: startDate,
     end_date: endDate,
     active: true,

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chip vai trò + danh sách chọn nhanh</title>
+<style>
+  :root{
+    --bg:#F6F7F4; --card:#FFFFFF; --ink:#14201C; --mute:#4B5B55; --line:#E1E7E3;
+    --acc:#0F766E; --accbg:#D8F0EA; --onacc:#FFFFFF; --sec-bg:#EDF1EF; --sec-bd:#C2CDC8;
+    --warn:#8A3F06; --warnbg:#FDECD3;
+    --bad:#8E1F1F; --badbg:#F9DADA;
+    --buoi-toi:#3B5BA5; --buoi-toi-bg:#E6ECF8;
+    --radius-card:16px; --radius-btn:14px; --tap:44px;
+    --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  }
+  .dark{
+    --bg:#0F1613; --card:#18211D; --ink:#EAF1EE; --mute:#A9B9B2; --line:#2A3731;
+    --acc:#4FC3B4; --accbg:#173A35; --onacc:#0F1613; --sec-bg:#222C27; --sec-bd:#3C4A44;
+    --warn:#F2B66B; --warnbg:#3B2A12; --bad:#F2A0A0; --badbg:#3F1B1B;
+    --buoi-toi:#8FA6E0; --buoi-toi-bg:#1A2236;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);background:#e9ebe6;padding:16px}
+  .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+  .phone{width:375px;background:var(--bg);color:var(--ink);border-radius:20px;
+    padding:16px;border:1px solid var(--line)}
+  .lbl{font-size:12px;font-weight:700;color:#555;margin:0 0 6px 2px;text-transform:uppercase;letter-spacing:.04em}
+  .dark + .lbl{}
+  .sec-ttl{font-size:.72rem;font-weight:800;letter-spacing:.06em;color:var(--mute);
+    text-transform:uppercase;margin:4px 2px 10px}
+
+  /* ====== thẻ tài khoản ====== */
+  .cardGroup{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);
+    margin-bottom:12px;overflow:hidden}
+  .accHdBtn{width:100%;display:flex;align-items:center;gap:12px;padding:.75rem .875rem;
+    background:none;border:0;text-align:left;cursor:pointer;color:inherit;font-family:inherit}
+  .accHdOpen{background:color-mix(in srgb,var(--accbg) 30%,transparent)}
+  .icoAcc{width:22px;height:22px;flex:none;color:var(--acc)}
+  .accMid{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+  .accNmRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .accNm{font-weight:700;font-size:.95rem}
+  .accLine{font-size:.78rem;color:var(--mute);line-height:1.35}
+  .accChev{width:20px;height:20px;flex:none;color:var(--mute);transition:transform .15s}
+  .accChev svg{width:20px;height:20px}
+  .accChevOpen{transform:rotate(90deg)}
+
+  /* ====== chip vai trò: màu theo vai ====== */
+  .chip{font-size:.64rem;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}
+  .chipAdmin{background:var(--accbg);color:var(--acc)}
+  .chipUser{background:var(--buoi-toi-bg);color:var(--buoi-toi)}
+  .chipFollower{background:var(--warnbg);color:var(--warn)}
+  .chipLocked{background:var(--line);color:var(--mute)}
+
+  /* ====== thân thẻ ====== */
+  .accBody{border-top:1px solid var(--line)}
+  .credInset{padding:.75rem .875rem}
+  .subPanel{background:var(--sec-bg);border:1px solid var(--sec-bd);border-radius:12px;padding:.75rem}
+  .flabel{font-size:.82rem;font-weight:700;margin-bottom:.4rem;display:block}
+  .subLbl{font-size:.75rem;font-weight:700;color:var(--mute);margin:.25rem 0 .4rem}
+  .chks{display:flex;flex-direction:column;gap:2px;margin-bottom:.5rem}
+  .chk{display:flex;align-items:center;gap:10px;min-height:var(--tap);padding:0 .5rem;
+    border-radius:10px;font-size:.9rem;cursor:pointer}
+  .chk:hover{background:color-mix(in srgb,var(--accbg) 40%,transparent)}
+  .chk input{width:20px;height:20px;accent-color:var(--acc)}
+  .inp{width:100%;min-height:var(--tap);border:1px solid var(--sec-bd);border-radius:12px;
+    padding:0 .75rem;font-size:.95rem;background:var(--card);color:var(--ink);font-family:inherit}
+  .divLine{display:flex;align-items:center;gap:10px;margin:.75rem 0;color:var(--mute);font-size:.75rem}
+  .divLine::before,.divLine::after{content:"";flex:1;height:1px;background:var(--line)}
+  .dngRow{display:flex;gap:.5rem;margin-top:.5rem}
+  .go{flex:1;min-height:var(--tap);border:0;border-radius:var(--radius-btn);background:var(--acc);
+    color:var(--onacc);font-weight:700;font-size:.95rem;cursor:pointer;font-family:inherit}
+  .sec{min-height:var(--tap);padding:0 1.1rem;border:1px solid var(--sec-bd);border-radius:var(--radius-btn);
+    background:var(--sec-bg);color:var(--ink);font-weight:600;font-size:.95rem;cursor:pointer;font-family:inherit}
+  .rowBtn{width:100%;display:flex;align-items:center;gap:12px;min-height:var(--tap);
+    padding:.5rem .875rem;background:none;border:0;border-top:1px solid var(--line);
+    text-align:left;cursor:pointer;color:inherit;font-family:inherit;font-size:.9rem;font-weight:600}
+  .rowIco{width:20px;height:20px;color:var(--acc);flex:none}
+  .rowBtn .ch{margin-left:auto;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ SÁNG ============ -->
+  <div>
+    <p class="lbl">Giao diện sáng</p>
+    <div class="phone">
+      <div class="sec-ttl">Tài khoản gia đình</div>
+
+      <!-- Quản trị -->
+      <div class="cardGroup">
+        <button class="accHdBtn">
+          <svg class="icoAcc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span class="accMid">
+            <span class="accNmRow"><span class="accNm">Quản trị</span><span class="chip chipAdmin">Quản trị</span></span>
+            <span class="accLine">Đăng nhập: admin</span>
+          </span>
+          <span class="accChev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+        </button>
+      </div>
+
+      <!-- Người theo dõi -->
+      <div class="cardGroup">
+        <button class="accHdBtn">
+          <svg class="icoAcc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span class="accMid">
+            <span class="accNmRow"><span class="accNm">Trần Kiên</span><span class="chip chipFollower">Người theo dõi</span></span>
+            <span class="accLine">Đăng nhập: trankien · Theo dõi: Minh Anh</span>
+          </span>
+          <span class="accChev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+        </button>
+      </div>
+
+      <!-- Người dùng thuốc: MỞ, panel Thêm người -->
+      <div class="cardGroup">
+        <button class="accHdBtn accHdOpen">
+          <svg class="icoAcc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+          <span class="accMid">
+            <span class="accNmRow"><span class="accNm">Minh Anh</span><span class="chip chipUser">Người dùng thuốc</span></span>
+            <span class="accLine">Đăng nhập: minhanh · Chủ của: Minh Anh</span>
+          </span>
+          <span class="accChev accChevOpen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+        </button>
+        <div class="accBody">
+          <div class="credInset">
+            <div class="subPanel">
+              <span class="flabel">Thêm người cho “minhanh” xác nhận:</span>
+
+              <div class="subLbl">Chọn người đã tạo (chưa có người xác nhận):</div>
+              <div class="chks">
+                <label class="chk"><input type="checkbox" checked> Bà Nội</label>
+                <label class="chk"><input type="checkbox"> Ông Ngoại</label>
+                <label class="chk"><input type="checkbox"> Bé Bống</label>
+              </div>
+              <button class="go">Giao người đã chọn</button>
+
+              <div class="divLine">hoặc</div>
+
+              <div class="subLbl">Tạo người mới:</div>
+              <input class="inp" placeholder="Tên người dùng thuốc">
+              <div class="dngRow">
+                <button class="go">Tạo &amp; giao</button>
+                <button class="sec">Hủy</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============ TỐI ============ -->
+  <div>
+    <p class="lbl">Giao diện tối</p>
+    <div class="phone dark">
+      <div class="sec-ttl">Tài khoản gia đình</div>
+
+      <div class="cardGroup">
+        <button class="accHdBtn">
+          <svg class="icoAcc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span class="accMid">
+            <span class="accNmRow"><span class="accNm">Quản trị</span><span class="chip chipAdmin">Quản trị</span></span>
+            <span class="accLine">Đăng nhập: admin</span>
+          </span>
+          <span class="accChev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+        </button>
+      </div>
+
+      <div class="cardGroup">
+        <button class="accHdBtn">
+          <svg class="icoAcc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span class="accMid">
+            <span class="accNmRow"><span class="accNm">Trần Kiên</span><span class="chip chipFollower">Người theo dõi</span></span>
+            <span class="accLine">Đăng nhập: trankien · Theo dõi: Minh Anh</span>
+          </span>
+          <span class="accChev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+        </button>
+      </div>
+
+      <div class="cardGroup">
+        <button class="accHdBtn">
+          <svg class="icoAcc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+          <span class="accMid">
+            <span class="accNmRow"><span class="accNm">Minh Anh</span><span class="chip chipUser">Người dùng thuốc</span></span>
+            <span class="accLine">Đăng nhập: minhanh · Chủ của: Minh Anh</span>
+          </span>
+          <span class="accChev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+        </button>
+      </div>
+
+      <!-- ví dụ Đã khóa -->
+      <div class="cardGroup">
+        <button class="accHdBtn">
+          <svg class="icoAcc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+          <span class="accMid">
+            <span class="accNmRow"><span class="accNm">Lan Chi</span><span class="chip chipLocked">Đã khóa</span></span>
+            <span class="accLine">Đăng nhập: lanchi · Chủ của: Lan Chi</span>
+          </span>
+          <span class="accChev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

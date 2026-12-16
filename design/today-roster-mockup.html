@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup — Hôm nay: thẻ "Mọi người"</title>
+<style>
+:root{
+  --bg:#F6F7F4; --card:#FFFFFF; --ink:#14201C; --mute:#4B5B55; --line:#E1E7E3;
+  --acc:#0F766E; --accbg:#D8F0EA; --onacc:#FFFFFF; --sec-bg:#EDF1EF; --sec-bd:#C2CDC8;
+  --warn:#8A3F06; --warnbg:#FDECD3; --due-border:#E9B26B;
+  --bad:#8E1F1F; --badbg:#F9DADA;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0F1613; --card:#18211D; --ink:#EAF1EE; --mute:#A9B9B2; --line:#2A3731;
+  --acc:#4FC3B4; --accbg:#173A35; --onacc:#0F1613; --sec-bg:#222C27; --sec-bd:#3C4A44;
+  --warn:#F2B66B; --warnbg:#3B2A12; --bad:#F2A0A0; --badbg:#3F1B1B;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);
+  -webkit-font-smoothing:antialiased;}
+.app{max-width:460px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;}
+.pad{padding:0 18px;}
+.banner{background:var(--acc);color:#fff;font-size:.8rem;text-align:center;
+  padding:7px 12px;font-weight:600;letter-spacing:.2px;}
+
+/* header */
+.header{display:flex;justify-content:space-between;align-items:flex-start;padding:16px 18px 4px;}
+.date{font-size:.95rem;color:var(--mute);}
+.ttl{font-size:2rem;font-weight:800;margin:2px 0 0;}
+.roleBadge{font-size:.85rem;font-weight:600;color:var(--ink);background:var(--sec-bg);
+  border:1px solid var(--sec-bd);border-radius:20px;padding:7px 14px;white-space:nowrap;}
+
+/* chips */
+.who{display:flex;gap:10px;padding:10px 18px 4px;overflow-x:auto;}
+.chip{min-height:44px;padding:0 20px;border-radius:22px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);font-size:1rem;display:inline-flex;align-items:center;
+  white-space:nowrap;}
+.chipOn{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700;}
+
+/* roster card */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:14px 18px 0;
+  overflow:hidden;}
+.cardHead{display:flex;align-items:center;gap:8px;padding:12px 14px 10px;font-weight:700;font-size:1.05rem;}
+.cardHead .ico{color:var(--acc);width:20px;height:20px;}
+.rrow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line);
+  cursor:pointer;position:relative;}
+.rrow:first-of-type{border-top:0;}
+.rSel{background:var(--accbg);}
+.rSel::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--acc);}
+.rIcon{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;
+  justify-content:center;color:#fff;}
+.rIcon svg{width:18px;height:18px;}
+.iBad{background:var(--bad);}
+.iWarn{background:var(--warn);}
+.iOk{background:var(--acc);}
+.rMid{flex:1;min-width:0;}
+.rName{font-weight:650;font-size:1.05rem;display:flex;align-items:center;gap:7px;}
+.youTag{font-size:.72rem;font-weight:600;color:var(--acc);background:var(--accbg);
+  border-radius:6px;padding:2px 7px;}
+.rSub{font-size:.85rem;margin-top:2px;}
+.sBad{color:var(--bad);font-weight:600;}
+.sWarn{color:var(--warn);font-weight:600;}
+.sOk{color:var(--mute);}
+.rRight{display:flex;align-items:center;gap:6px;flex:none;}
+.count{font-weight:800;font-size:1.05rem;}
+.cBad{color:var(--bad);}
+.cOk{color:var(--acc);}
+.chev{color:var(--mute);width:20px;height:20px;}
+
+/* detail dose card (ngữ cảnh) */
+.sectionLabel{font-size:.85rem;color:var(--mute);margin:18px 18px 6px;font-weight:600;}
+.dose{background:var(--card);border:1px solid var(--due-border);border-radius:16px;margin:0 18px;
+  padding:16px;}
+.doseTop{display:flex;justify-content:space-between;align-items:flex-start;}
+.time{font-size:1.9rem;font-weight:800;line-height:1;}
+.buoi{color:var(--mute);margin-top:4px;}
+.dueBadge{background:var(--warnbg);color:var(--warn);font-weight:700;border-radius:12px;
+  padding:6px 12px;font-size:.95rem;}
+.sep{height:1px;background:var(--line);margin:14px 0;}
+.medRow{display:flex;align-items:center;gap:14px;}
+.chk{width:34px;height:34px;border-radius:9px;background:var(--acc);display:flex;align-items:center;
+  justify-content:center;flex:none;}
+.chk svg{width:22px;height:22px;color:#fff;}
+.medName{font-weight:700;font-size:1.2rem;}
+.medSub{margin-top:3px;display:flex;align-items:center;gap:8px;color:var(--ink);}
+.critBadge{background:var(--badbg);color:var(--bad);font-weight:700;font-size:.8rem;border-radius:8px;
+  padding:3px 9px;}
+.fg{margin:12px 0 0 48px;color:var(--acc);font-weight:600;display:flex;align-items:center;gap:4px;}
+.fg svg{width:16px;height:16px;}
+.timeRow{display:flex;align-items:center;gap:12px;margin-top:14px;}
+.timeRow .lbl{color:var(--ink);font-size:1.05rem;}
+.sel{flex:1;min-height:50px;border:1px solid var(--sec-bd);background:var(--sec-bg);border-radius:12px;
+  display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:1.2rem;font-weight:700;}
+.sel small{color:var(--mute);}
+.go{margin-top:14px;width:100%;min-height:56px;border:0;border-radius:14px;background:var(--acc);
+  color:#fff;font-size:1.2rem;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;}
+.go svg{width:22px;height:22px;}
+.clinNote{color:var(--bad);font-size:.95rem;line-height:1.5;margin:16px 18px 0;}
+
+/* nav */
+.nav{margin-top:auto;display:flex;background:var(--card);border-top:1px solid var(--line);
+  padding:6px 8px 12px;position:sticky;bottom:0;}
+.navBtn{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;font-size:.75rem;color:var(--mute);border-radius:12px;}
+.navBtn svg{width:22px;height:22px;}
+.navOn{color:var(--acc);font-weight:700;background:var(--accbg);box-shadow:inset 0 3px 0 var(--acc);}
+svg{stroke-linecap:round;stroke-linejoin:round;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="banner">MOCKUP — Phương án 2: thẻ "Mọi người" (chưa phải app thật)</div>
+
+  <div class="header">
+    <div>
+      <div class="date">Chủ Nhật, 13/12/2026</div>
+      <div class="ttl">Hôm nay</div>
+    </div>
+    <span class="roleBadge">Quản trị</span>
+  </div>
+
+  <div class="who">
+    <span class="chip chipOn">Mẹ</span>
+    <span class="chip">Minh Anh</span>
+    <span class="chip">Bố</span>
+  </div>
+
+  <!-- THẺ MỚI: Mọi người hôm nay (xếp người cần để ý lên trên) -->
+  <div class="card">
+    <div class="cardHead">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="9" cy="8.5" r="3"/><path d="M3.8 19a5.2 5.2 0 0 1 10.4 0"/>
+        <path d="M15.5 6.2a3 3 0 0 1 0 5.6"/><path d="M16.8 14.3a5 5 0 0 1 3.4 4.4"/>
+      </svg>
+      Mọi người hôm nay
+    </div>
+
+    <div class="rrow rSel">
+      <span class="rIcon iBad">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <path d="M12 7v6"/><circle cx="12" cy="17" r=".6" fill="currentColor" stroke="none"/>
+          <path d="M12 7v6" /></svg>
+      </span>
+      <div class="rMid">
+        <div class="rName">Mẹ <span class="youTag">đang xem</span></div>
+        <div class="rSub sBad">Trễ — 07:00 chưa xác nhận</div>
+      </div>
+      <div class="rRight">
+        <span class="count cBad">0/1</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
+    </div>
+
+    <div class="rrow">
+      <span class="rIcon iWarn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 1.8"/></svg>
+      </span>
+      <div class="rMid">
+        <div class="rName">Bố</div>
+        <div class="rSub sWarn">Đến giờ — 12:00, còn 2 loại</div>
+      </div>
+      <div class="rRight">
+        <span class="count cBad">1/3</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
+    </div>
+
+    <div class="rrow">
+      <span class="rIcon iOk">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+      </span>
+      <div class="rMid">
+        <div class="rName">Minh Anh</div>
+        <div class="rSub sOk">Đã uống đủ hôm nay</div>
+      </div>
+      <div class="rRight">
+        <span class="count cOk">2/2</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chi tiết người đang chọn (giữ nguyên như hiện tại) -->
+  <div class="sectionLabel">Chi tiết — Mẹ</div>
+  <div class="dose">
+    <div class="doseTop">
+      <div><div class="time">07:00</div><div class="buoi">Sáng</div></div>
+      <span class="dueBadge">Đến giờ</span>
+    </div>
+    <div class="sep"></div>
+    <div class="medRow">
+      <span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+      <div>
+        <div class="medName">Huyết áp</div>
+        <div class="medSub">1 viên <span class="critBadge">Quan trọng</span></div>
+      </div>
+    </div>
+    <div class="fg">Nếu quên liều
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+    </div>
+    <div class="timeRow">
+      <span class="lbl">Giờ uống</span>
+      <span class="sel">07 <small>▾</small></span>
+      <span class="sel">36 <small>▾</small></span>
+    </div>
+    <button class="go">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+      Xác nhận đã uống (1)
+    </button>
+  </div>
+
+  <div class="clinNote">App chỉ nhắc và ghi lại. App không thay lời dặn của bác sĩ hoặc dược sĩ.</div>
+
+  <nav class="nav">
+    <div class="navBtn navOn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.2l2.6 2.6 5-5.4"/></svg>
+      <span>Hôm nay</span>
+    </div>
+    <div class="navBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M6.2 3.4v3.2h3.2"/><path d="M12 8v4.3l2.8 1.6"/></svg>
+      <span>Lịch sử</span>
+    </div>
+    <div class="navBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8.5" r="3"/><path d="M3.8 19a5.2 5.2 0 0 1 10.4 0"/><path d="M15.5 6.2a3 3 0 0 1 0 5.6"/><path d="M16.8 14.3a5 5 0 0 1 3.4 4.4"/></svg>
+      <span>Người uống</span>
+    </div>
+    <div class="navBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h7"/><path d="M15 7h5"/><circle cx="13" cy="7" r="2"/><path d="M4 17h5"/><path d="M13 17h7"/><circle cx="11" cy="17" r="2"/></svg>
+      <span>Tài khoản</span>
+    </div>
+  </nav>
+</div>
+</body>
+</html>

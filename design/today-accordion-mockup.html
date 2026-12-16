@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup — Hôm nay: danh sách xổ (accordion)</title>
+<style>
+:root{
+  --bg:#F6F7F4; --card:#FFFFFF; --ink:#14201C; --mute:#4B5B55; --line:#E1E7E3;
+  --acc:#0F766E; --accbg:#D8F0EA; --onacc:#FFFFFF; --sec-bg:#EDF1EF; --sec-bd:#C2CDC8;
+  --warn:#8A3F06; --warnbg:#FDECD3; --due-border:#E9B26B;
+  --bad:#8E1F1F; --badbg:#F9DADA;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0F1613; --card:#18211D; --ink:#EAF1EE; --mute:#A9B9B2; --line:#2A3731;
+  --acc:#4FC3B4; --accbg:#173A35; --onacc:#0F1613; --sec-bg:#222C27; --sec-bd:#3C4A44;
+  --warn:#F2B66B; --warnbg:#3B2A12; --bad:#F2A0A0; --badbg:#3F1B1B;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;}
+.app{max-width:460px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;}
+.banner{background:var(--acc);color:#fff;font-size:.8rem;text-align:center;padding:7px 12px;font-weight:600;}
+
+.header{display:flex;justify-content:space-between;align-items:flex-start;padding:16px 18px 6px;}
+.date{font-size:.95rem;color:var(--mute);}
+.ttl{font-size:2rem;font-weight:800;margin:2px 0 0;}
+.roleBadge{font-size:.85rem;font-weight:600;color:var(--ink);background:var(--sec-bg);
+  border:1px solid var(--sec-bd);border-radius:20px;padding:7px 14px;white-space:nowrap;}
+.hint{color:var(--mute);font-size:.9rem;padding:2px 18px 6px;}
+
+/* thẻ mỗi người (xổ/thu) */
+.person{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:10px 18px 0;
+  overflow:hidden;position:relative;}
+.person::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;}
+.sBadCard::before{background:var(--bad);}
+.sWarnCard::before{background:var(--warn);}
+.sOkCard::before{background:var(--acc);}
+.phead{padding-left:16px;}
+.person.open{border-color:var(--acc);box-shadow:0 1px 0 var(--acc);}
+.phead{display:flex;align-items:center;gap:12px;padding:14px;width:100%;background:none;border:0;
+  text-align:left;font-family:inherit;cursor:pointer;color:inherit;}
+.person.open .phead{background:var(--accbg);}
+.rIcon{width:32px;height:32px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;}
+.rIcon svg{width:19px;height:19px;}
+.iBad{background:var(--bad);} .iWarn{background:var(--warn);} .iOk{background:var(--acc);}
+.rMid{flex:1;min-width:0;}
+.rName{display:block;font-weight:700;font-size:1.15rem;}
+.rSub{display:block;font-size:.9rem;margin-top:2px;}
+.sBad{color:var(--bad);font-weight:600;} .sWarn{color:var(--warn);font-weight:600;} .sOk{color:var(--mute);}
+.rRight{display:flex;align-items:center;gap:8px;flex:none;}
+.count{font-weight:800;font-size:1.1rem;}
+.cBad{color:var(--bad);} .cOk{color:var(--acc);}
+.chev{color:var(--mute);width:22px;height:22px;transition:transform .18s;}
+.person.open .chev{transform:rotate(90deg);}
+
+.pbody{display:none;padding:4px 14px 16px;border-top:1px solid var(--line);}
+.person.open .pbody{display:block;}
+
+/* nội dung chi tiết trong thẻ */
+.slot{padding-top:12px;}
+.slotTop{display:flex;justify-content:space-between;align-items:flex-start;}
+.time{font-size:1.6rem;font-weight:800;line-height:1;}
+.buoi{color:var(--mute);margin-top:3px;font-size:.9rem;}
+.dueBadge{background:var(--warnbg);color:var(--warn);font-weight:700;border-radius:12px;padding:5px 11px;font-size:.9rem;}
+.okBadge{background:var(--accbg);color:var(--acc);font-weight:700;border-radius:12px;padding:5px 11px;font-size:.9rem;}
+.sep{height:1px;background:var(--line);margin:12px 0;}
+.medRow{display:flex;align-items:center;gap:12px;margin-top:10px;}
+.chk{width:30px;height:30px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;}
+.chkOn{background:var(--acc);} .chkOn svg{width:20px;height:20px;color:#fff;}
+.chkEmpty{border:2px solid var(--sec-bd);background:var(--card);}
+.medName{font-weight:700;font-size:1.1rem;}
+.medSub{margin-top:2px;display:flex;align-items:center;gap:8px;color:var(--mute);font-size:.9rem;flex-wrap:wrap;}
+.critBadge{background:var(--badbg);color:var(--bad);font-weight:700;font-size:.78rem;border-radius:8px;padding:2px 8px;}
+.takenLine{color:var(--acc);font-size:.9rem;font-weight:600;}
+.fg{margin:10px 0 0 42px;color:var(--acc);font-weight:600;display:flex;align-items:center;gap:4px;font-size:.95rem;}
+.fg svg{width:15px;height:15px;}
+.timeRow{display:flex;align-items:center;gap:10px;margin-top:14px;}
+.timeRow .lbl{font-size:1rem;}
+.selbox{flex:1;min-height:46px;border:1px solid var(--sec-bd);background:var(--sec-bg);border-radius:10px;
+  display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:1.1rem;font-weight:700;}
+.selbox small{color:var(--mute);}
+.go{margin-top:12px;width:100%;min-height:52px;border:0;border-radius:12px;background:var(--acc);color:#fff;
+  font-size:1.1rem;font-weight:700;display:flex;align-items:center;justify-content:center;gap:9px;}
+.go svg{width:21px;height:21px;}
+.allDone{display:flex;align-items:center;gap:8px;color:var(--acc);font-weight:600;padding:10px 0 2px;}
+.allDone svg{width:18px;height:18px;}
+
+.clinNote{color:var(--bad);font-size:.95rem;line-height:1.5;margin:16px 18px 10px;}
+
+.nav{margin-top:auto;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 8px 12px;position:sticky;bottom:0;}
+.navBtn{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.75rem;color:var(--mute);border-radius:12px;}
+.navBtn svg{width:22px;height:22px;}
+.navOn{color:var(--acc);font-weight:700;background:var(--accbg);box-shadow:inset 0 3px 0 var(--acc);}
+svg{stroke-linecap:round;stroke-linejoin:round;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="banner">MOCKUP — Danh sách xổ (accordion), bỏ hàng chip. Bấm thử được.</div>
+
+  <div class="header">
+    <div><div class="date">Chủ Nhật, 13/12/2026</div><div class="ttl">Hôm nay</div></div>
+    <span class="roleBadge">Quản trị</span>
+  </div>
+  <div class="hint">Bấm vào từng người để xem và xác nhận.</div>
+
+  <!-- MẸ: cần để ý, mở sẵn -->
+  <div class="person sBadCard open" id="p1">
+    <button class="phead" onclick="toggle('p1')">
+      <span class="rIcon iBad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 7v6"/><circle cx="12" cy="17" r=".7" fill="currentColor" stroke="none"/></svg></span>
+      <span class="rMid"><span class="rName">Mẹ</span><span class="rSub sBad">Trễ — 07:00 chưa xác nhận</span></span>
+      <span class="rRight"><span class="count cBad">0/1</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span>
+    </button>
+    <div class="pbody">
+      <div class="slot">
+        <div class="slotTop"><div><div class="time">07:00</div><div class="buoi">Sáng</div></div><span class="dueBadge">Đến giờ</span></div>
+        <div class="sep"></div>
+        <div class="medRow">
+          <span class="chk chkOn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+          <div><div class="medName">Huyết áp</div><div class="medSub">1 viên <span class="critBadge">Quan trọng</span></div></div>
+        </div>
+        <div class="fg">Nếu quên liều <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></div>
+        <div class="timeRow"><span class="lbl">Giờ uống</span><span class="selbox">07 <small>▾</small></span><span class="selbox">36 <small>▾</small></span></div>
+        <button class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7"/></svg> Xác nhận đã uống (1)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BỐ: đến giờ, còn 2 loại -->
+  <div class="person sWarnCard" id="p2">
+    <button class="phead" onclick="toggle('p2')">
+      <span class="rIcon iWarn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 1.8"/></svg></span>
+      <span class="rMid"><span class="rName">Bố</span><span class="rSub sWarn">Đến giờ — 12:00, còn 2 loại</span></span>
+      <span class="rRight"><span class="count cBad">1/3</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span>
+    </button>
+    <div class="pbody">
+      <div class="slot">
+        <div class="slotTop"><div><div class="time">07:00</div><div class="buoi">Sáng</div></div><span class="okBadge">Đã uống</span></div>
+        <div class="sep"></div>
+        <div class="medRow">
+          <span class="chk chkOn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+          <div><div class="medName">Tiểu đường</div><div class="takenLine">Uống lúc 07:10</div></div>
+        </div>
+      </div>
+      <div class="slot" style="margin-top:14px">
+        <div class="slotTop"><div><div class="time">12:00</div><div class="buoi">Trưa</div></div><span class="dueBadge">Đến giờ</span></div>
+        <div class="sep"></div>
+        <div class="medRow">
+          <span class="chk chkOn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+          <div><div class="medName">Vitamin D</div><div class="medSub">1 viên</div></div>
+        </div>
+        <div class="medRow">
+          <span class="chk chkOn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+          <div><div class="medName">Canxi</div><div class="medSub">1 viên</div></div>
+        </div>
+        <div class="timeRow"><span class="lbl">Giờ uống</span><span class="selbox">12 <small>▾</small></span><span class="selbox">05 <small>▾</small></span></div>
+        <button class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7"/></svg> Xác nhận đã uống (2)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MINH ANH: đã xong -->
+  <div class="person sOkCard" id="p3">
+    <button class="phead" onclick="toggle('p3')">
+      <span class="rIcon iOk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+      <span class="rMid"><span class="rName">Minh Anh</span><span class="rSub sOk">Đã uống đủ hôm nay</span></span>
+      <span class="rRight"><span class="count cOk">2/2</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span>
+    </button>
+    <div class="pbody">
+      <div class="allDone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7"/></svg> Hôm nay đã uống đủ.</div>
+      <div class="slot">
+        <div class="medRow">
+          <span class="chk chkOn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+          <div><div class="medName">Vitamin tổng hợp</div><div class="takenLine">08:00 · Uống lúc 08:05</div></div>
+        </div>
+        <div class="medRow">
+          <span class="chk chkOn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+          <div><div class="medName">Kẽm</div><div class="takenLine">20:00 · Uống lúc 20:12</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="clinNote">App chỉ nhắc và ghi lại. App không thay lời dặn của bác sĩ hoặc dược sĩ.</div>
+
+  <nav class="nav">
+    <div class="navBtn navOn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.2l2.6 2.6 5-5.4"/></svg><span>Hôm nay</span></div>
+    <div class="navBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M6.2 3.4v3.2h3.2"/><path d="M12 8v4.3l2.8 1.6"/></svg><span>Lịch sử</span></div>
+    <div class="navBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8.5" r="3"/><path d="M3.8 19a5.2 5.2 0 0 1 10.4 0"/><path d="M15.5 6.2a3 3 0 0 1 0 5.6"/><path d="M16.8 14.3a5 5 0 0 1 3.4 4.4"/></svg><span>Người uống</span></div>
+    <div class="navBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h7"/><path d="M15 7h5"/><circle cx="13" cy="7" r="2"/><path d="M4 17h5"/><path d="M13 17h7"/><circle cx="11" cy="17" r="2"/></svg><span>Tài khoản</span></div>
+  </nav>
+</div>
+
+<script>
+function toggle(id){
+  var el=document.getElementById(id);
+  var wasOpen=el.classList.contains('open');
+  document.querySelectorAll('.person.open').forEach(function(p){p.classList.remove('open');});
+  if(!wasOpen){ el.classList.add('open'); el.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+}
+</script>
+</body>
+</html>

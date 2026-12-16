@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mockup — Dải màu buổi (Hôm nay)</title>
+<style>
+  :root{
+    --bg:#F6F7F4; --card:#FFFFFF; --ink:#14201C; --mute:#4B5B55; --line:#E1E7E3;
+    --acc:#0F766E; --accbg:#D8F0EA; --onacc:#FFFFFF; --sec-bg:#EDF1EF; --sec-bd:#C2CDC8;
+    --warn:#8A3F06; --warnbg:#FDECD3; --bad:#8E1F1F; --badbg:#F9DADA;
+    --buoi-sang:#B07400; --buoi-trua:#C25A00; --buoi-chieu:#A84B1A; --buoi-toi:#3B5BA5;
+    /* nền nhạt cho dải màu (pha loãng màu buổi) */
+    --sangbg:#FBF2DC; --truabg:#FBECDD; --chieubg:#FAE6DB; --toibg:#E6ECF8;
+    --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --bg:#0F1613; --card:#18211D; --ink:#EAF1EE; --mute:#A9B9B2; --line:#2A3731;
+    --acc:#4FC3B4; --accbg:#173A35; --onacc:#0F1613; --sec-bg:#222C27; --sec-bd:#3C4A44;
+    --warn:#F2B66B; --warnbg:#3B2A12; --bad:#F2A0A0; --badbg:#3F1B1B;
+    --buoi-sang:#E0A93B; --buoi-trua:#E8863E; --buoi-chieu:#D9794E; --buoi-toi:#8FA6E0;
+    --sangbg:#2E2510; --truabg:#2E1F10; --chieubg:#2C1C12; --toibg:#1A2236;
+  }}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);
+    -webkit-font-smoothing:antialiased;padding:24px 14px 64px}
+  .wrap{max-width:430px;margin:0 auto}
+  .lead{font-size:0.9rem;color:var(--mute);margin:0 4px 18px;line-height:1.5}
+  .secTtl{font-size:0.82rem;font-weight:800;letter-spacing:.02em;color:var(--mute);
+    text-transform:uppercase;margin:34px 4px 10px}
+  .note{font-size:0.82rem;color:var(--mute);margin:8px 4px 0;line-height:1.5}
+
+  /* ===== khung điện thoại ===== */
+  .phone{background:var(--bg);border:1px solid var(--line);border-radius:22px;
+    padding:14px 14px 18px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .top{display:flex;align-items:flex-start;gap:12px;padding:4px 2px 14px}
+  .av{width:46px;height:46px;border-radius:50%;background:var(--accbg);color:var(--acc);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.3rem;flex:none}
+  .dt{font-size:0.78rem;color:var(--mute)}
+  .h1{font-size:1.5rem;font-weight:800;line-height:1.15;margin:1px 0 0}
+  .sub{font-size:0.9rem;color:var(--mute)}
+
+  /* thẻ người */
+  .pCard{position:relative;background:var(--card);border:1px solid var(--line);
+    border-radius:16px;overflow:hidden;margin-top:6px}
+  .pTop{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--accbg)}
+  .pIco{width:40px;height:40px;border-radius:50%;background:#3b4a44;color:#fff;
+    display:flex;align-items:center;justify-content:center;flex:none}
+  .pName{font-weight:800;font-size:1.15rem}
+  .pStat{font-size:0.9rem;color:var(--mute)}
+  .pFrac{margin-left:auto;font-weight:800;font-size:1.1rem;display:flex;align-items:center;gap:6px}
+  .pBody{padding:12px 14px 14px;border-top:1px solid var(--line)}
+
+  svg{display:block}
+  .badge{font-size:0.78rem;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .bOk{background:var(--accbg);color:var(--acc)}
+  .bDue{background:var(--warnbg);color:var(--warn)}
+
+  /* ===== khối buổi (chung) ===== */
+  .buoi{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+  .buoi + .buoi{margin-top:10px}
+  .bHead{display:flex;align-items:center;gap:10px;padding:11px 12px;width:100%;
+    border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+  .bIco{flex:none;display:flex}
+  .bIco svg{width:22px;height:22px}
+  .bMeta{flex:1;min-width:0}
+  .bName{display:block;font-size:1.06rem;font-weight:800}
+  .bTime{font-weight:600;color:var(--mute);font-size:0.92rem}
+  .bNameWrap .bName{font-weight:700}
+  .bSub{display:block;font-size:0.8rem;color:var(--mute);margin-top:1px}
+  .bChev{flex:none;color:var(--mute);display:flex}
+  .lock{color:var(--mute);display:flex}
+  .bBody{padding:0 12px 12px;border-top:1px solid var(--line)}
+
+  /* dòng thuốc chưa tới (đậm, đủ) */
+  .slot{padding-top:12px}
+  .med{display:flex;gap:11px}
+  .mdot{width:20px;height:20px;border-radius:50%;border:2px solid var(--sec-bd);flex:none;margin-top:3px}
+  .mn{font-size:1.06rem;font-weight:700;line-height:1.3}
+  .md{font-size:0.9rem;color:var(--mute);margin-top:2px}
+  .tag{display:inline-block;margin-top:6px;font-size:0.76rem;font-weight:700;
+    background:var(--badbg);color:var(--bad);border-radius:6px;padding:2px 8px}
+  .goSoft{margin-top:11px;width:100%;min-height:46px;border:1px solid var(--line);
+    border-radius:12px;background:var(--sec-bg);color:var(--ink);font-size:0.98rem;
+    font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+
+  /* dòng đã uống (gọn, nhạt) */
+  .tk{display:flex;align-items:center;gap:9px;padding:7px 0}
+  .ck{width:20px;height:20px;border-radius:50%;background:var(--accbg);color:var(--acc);
+    display:flex;align-items:center;justify-content:center;flex:none}
+  .tkName{flex:1;min-width:0;color:var(--mute);font-size:0.96rem;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap}
+  .tkWhen{color:var(--mute);font-size:0.9rem;font-weight:600}
+
+  .clin{color:var(--bad);font-size:0.9rem;line-height:1.5;margin:14px 2px 0}
+
+  /* màu chữ icon theo buổi */
+  .cSang{color:var(--buoi-sang)} .cTrua{color:var(--buoi-trua)}
+  .cChieu{color:var(--buoi-chieu)} .cToi{color:var(--buoi-toi)}
+
+  /* ================= KIỂU A — Dải nền màu ở đầu buổi ================= */
+  /* (giống dải nền tách ngày ở Lịch sử, nhưng tô theo màu buổi) */
+  .A .bHead.sang{background:var(--sangbg)}
+  .A .bHead.toi{background:var(--toibg)}
+  .A .bName{color:var(--ink)}
+  .A .bHead.sang .bName,.A .bHead.toi .bName{}
+
+  /* ================= KIỂU B — Dải màu đứng bên trái ================= */
+  /* (giống thanh màu 6px bên trái thẻ người ở Lịch sử) */
+  .B .buoi{position:relative}
+  .B .bHead{padding-left:18px}
+  .B .bBody{padding-left:18px}
+  .B .bar{position:absolute;left:0;top:0;bottom:0;width:6px}
+  .B .bar.sang{background:var(--buoi-sang)}
+  .B .bar.toi{background:var(--buoi-toi)}
+
+  /* ================= KIỂU C — Dải nền + vạch màu bên trái ================= */
+  .C .buoi{position:relative}
+  .C .bar{position:absolute;left:0;top:0;bottom:0;width:5px}
+  .C .bar.sang{background:var(--buoi-sang)}
+  .C .bar.toi{background:var(--buoi-toi)}
+  .C .bHead{padding-left:16px}
+  .C .bBody{padding-left:16px}
+  .C .bHead.sang{background:var(--sangbg)}
+  .C .bHead.toi{background:var(--toibg)}
+  .C .bHead.sang .bName{color:var(--buoi-sang)}
+  .C .bHead.toi .bName{color:var(--buoi-toi)}
+  .C .bHead.sang .bTime,.C .bHead.toi .bTime{color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="lead"><b>Dải màu buổi — tab Hôm nay.</b> Mỗi buổi (Sáng · Trưa · Chiều · Tối)
+  một màu riêng (vàng → cam → cam đất → xanh), tách buổi rõ khi một người có nhiều buổi,
+  như dải nền tách ngày ở Lịch sử. Dưới là 3 kiểu dải màu — DK chọn 1.</p>
+
+  <!-- ============ HIỆN TẠI (để đối chiếu) ============ -->
+  <div class="secTtl">Hiện tại — chỉ icon đổi màu</div>
+  <div class="phone">
+    <div class="top">
+      <div class="av">Q</div>
+      <div><div class="dt">Thứ Ba, 15/12/2026</div><div class="h1">Quản trị</div><div class="sub">Quản trị</div></div>
+    </div>
+    <div class="pCard">
+      <div class="pTop">
+        <div class="pIco">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </div>
+        <div><div class="pName">Minh Anh</div><div class="pStat">Sắp tới — 19:30</div></div>
+        <div class="pFrac">2/3
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--mute)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+      </div>
+      <div class="pBody">
+        <div class="buoi">
+          <div class="bHead">
+            <span class="bIco cSang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2M4.9 4.9l1.4 1.4M19.1 4.9l-1.4 1.4M2 13h2M20 13h2M6.3 13a5.7 5.7 0 0 1 11.4 0"/><path d="M3 17h18M6 21h12"/></svg></span>
+            <span class="bMeta bNameWrap"><span class="bName">Sáng <span class="bTime">06:40 · 06:50</span></span><span class="bSub">2 đã uống</span></span>
+            <span class="badge bOk">Đã uống</span>
+            <span class="bChev"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+          </div>
+        </div>
+        <div class="buoi">
+          <div class="bHead">
+            <span class="bIco cToi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
+            <span class="bMeta bNameWrap"><span class="bName">Tối <span class="bTime">19:30</span></span><span class="bSub">1 loại chưa tới</span></span>
+            <span class="badge" style="background:var(--sec-bg);color:var(--mute)">Sắp tới</span>
+            <span class="lock"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+            <span class="bChev"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(180deg)"><path d="m6 9 6 6 6-6"/></svg></span>
+          </div>
+          <div class="bBody">
+            <div class="slot">
+              <div class="med">
+                <div class="mdot"></div>
+                <div><div class="mn">Levetiracetam (LERACET) 500mg</div><div class="md">1 viên · Viên nén oval màu vàng sẫm</div><span class="tag">Quan trọng</span></div>
+              </div>
+              <button class="goSoft"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Ghi uống sớm…</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="clin">App chỉ nhắc và ghi lại. App không thay lời dặn của bác sĩ hoặc dược sĩ.</p>
+  </div>
+
+  <!-- ============ KIỂU A ============ -->
+  <div class="secTtl">Kiểu A — Dải nền màu ở đầu buổi</div>
+  <p class="note">Đầu mỗi buổi là một dải nền nhạt theo màu buổi (vàng cho Sáng, xanh cho Tối).
+  Gần với dải nền tách ngày ở Lịch sử nhất. Chữ vẫn màu mực thường.</p>
+  <div class="phone A">
+    <div class="pCard" style="margin-top:0">
+      <div class="pBody" style="border-top:0">
+        <div class="buoi">
+          <div class="bHead sang">
+            <span class="bIco cSang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2M4.9 4.9l1.4 1.4M19.1 4.9l-1.4 1.4M2 13h2M20 13h2M6.3 13a5.7 5.7 0 0 1 11.4 0"/><path d="M3 17h18M6 21h12"/></svg></span>
+            <span class="bMeta bNameWrap"><span class="bName">Sáng <span class="bTime">06:40 · 06:50</span></span><span class="bSub">2 đã uống</span></span>
+            <span class="badge bOk">Đã uống</span>
+            <span class="bChev"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+          </div>
+        </div>
+        <div class="buoi">
+          <div class="bHead toi">
+            <span class="bIco cToi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
+            <span class="bMeta bNameWrap"><span class="bName">Tối <span class="bTime">19:30</span></span><span class="bSub">1 loại chưa tới</span></span>
+            <span class="badge" style="background:var(--card);color:var(--mute)">Sắp tới</span>
+            <span class="lock"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+            <span class="bChev"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(180deg)"><path d="m6 9 6 6 6-6"/></svg></span>
+          </div>
+          <div class="bBody">
+            <div class="slot">
+              <div class="med">
+                <div class="mdot"></div>
+                <div><div class="mn">Levetiracetam (LERACET) 500mg</div><div class="md">1 viên · Viên nén oval màu vàng sẫm</div><span class="tag">Quan trọng</span></div>
+              </div>
+              <button class="goSoft"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Ghi uống sớm…</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ KIỂU B ============ -->
+  <div class="secTtl">Kiểu B — Vạch màu đứng bên trái</div>
+  <p class="note">Mỗi buổi có một vạch màu dọc bên trái (giống thanh màu 6px bên trái thẻ
+  người ở Lịch sử). Gọn, nhẹ, không thêm nền.</p>
+  <div class="phone B">
+    <div class="pCard" style="margin-top:0">
+      <div class="pBody" style="border-top:0">
+        <div class="buoi">
+          <span class="bar sang"></span>
+          <div class="bHead">
+            <span class="bIco cSang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2M4.9 4.9l1.4 1.4M19.1 4.9l-1.4 1.4M2 13h2M20 13h2M6.3 13a5.7 5.7 0 0 1 11.4 0"/><path d="M3 17h18M6 21h12"/></svg></span>
+            <span class="bMeta bNameWrap"><span class="bName">Sáng <span class="bTime">06:40 · 06:50</span></span><span class="bSub">2 đã uống</span></span>
+            <span class="badge bOk">Đã uống</span>
+            <span class="bChev"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+          </div>
+        </div>
+        <div class="buoi">
+          <span class="bar toi"></span>
+          <div class="bHead">
+            <span class="bIco cToi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
+            <span class="bMeta bNameWrap"><span class="bName">Tối <span class="bTime">19:30</span></span><span class="bSub">1 loại chưa tới</span></span>
+            <span class="badge" style="background:var(--sec-bg);color:var(--mute)">Sắp tới</span>
+            <span class="lock"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+            <span class="bChev"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(180deg)"><path d="m6 9 6 6 6-6"/></svg></span>
+          </div>
+          <div class="bBody">
+            <div class="slot">
+              <div class="med">
+                <div class="mdot"></div>
+                <div><div class="mn">Levetiracetam (LERACET) 500mg</div><div class="md">1 viên · Viên nén oval màu vàng sẫm</div><span class="tag">Quan trọng</span></div>
+              </div>
+              <button class="goSoft"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Ghi uống sớm…</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ KIỂU C ============ -->
+  <div class="secTtl">Kiểu C — Vạch màu + dải nền + tên theo màu</div>
+  <p class="note">Mạnh nhất: vạch màu bên trái + dải nền nhạt ở đầu + tên buổi tô màu buổi.
+  Nhận biết nhanh nhất, nhưng màu đậm hơn.</p>
+  <div class="phone C">
+    <div class="pCard" style="margin-top:0">
+      <div class="pBody" style="border-top:0">
+        <div class="buoi">
+          <span class="bar sang"></span>
+          <div class="bHead sang">
+            <span class="bIco cSang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2M4.9 4.9l1.4 1.4M19.1 4.9l-1.4 1.4M2 13h2M20 13h2M6.3 13a5.7 5.7 0 0 1 11.4 0"/><path d="M3 17h18M6 21h12"/></svg></span>
+            <span class="bMeta bNameWrap"><span class="bName">Sáng <span class="bTime">06:40 · 06:50</span></span><span class="bSub">2 đã uống</span></span>
+            <span class="badge bOk">Đã uống</span>
+            <span class="bChev"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+          </div>
+        </div>
+        <div class="buoi">
+          <span class="bar toi"></span>
+          <div class="bHead toi">
+            <span class="bIco cToi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
+            <span class="bMeta bNameWrap"><span class="bName">Tối <span class="bTime">19:30</span></span><span class="bSub">1 loại chưa tới</span></span>
+            <span class="badge" style="background:var(--card);color:var(--mute)">Sắp tới</span>
+            <span class="lock"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+            <span class="bChev"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(180deg)"><path d="m6 9 6 6 6-6"/></svg></span>
+          </div>
+          <div class="bBody">
+            <div class="slot">
+              <div class="med">
+                <div class="mdot"></div>
+                <div><div class="mn">Levetiracetam (LERACET) 500mg</div><div class="md">1 viên · Viên nén oval màu vàng sẫm</div><span class="tag">Quan trọng</span></div>
+              </div>
+              <button class="goSoft"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Ghi uống sớm…</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 4 buổi đủ màu (minh hoạ bảng màu) ============ -->
+  <div class="secTtl">Bảng màu 4 buổi (kiểu B)</div>
+  <p class="note">Minh hoạ cả 4 buổi cạnh nhau để thấy dải màu tách buổi: Sáng (vàng) ·
+  Trưa (cam) · Chiều (cam đất) · Tối (xanh).</p>
+  <div class="phone B">
+    <div class="pCard" style="margin-top:0">
+      <div class="pBody" style="border-top:0">
+        <div class="buoi"><span class="bar" style="background:var(--buoi-sang)"></span>
+          <div class="bHead"><span class="bIco cSang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2M4.9 4.9l1.4 1.4M19.1 4.9l-1.4 1.4M2 13h2M20 13h2M6.3 13a5.7 5.7 0 0 1 11.4 0"/><path d="M3 17h18M6 21h12"/></svg></span>
+          <span class="bMeta bNameWrap"><span class="bName">Sáng <span class="bTime">06:40</span></span><span class="bSub">1 loại</span></span>
+          <span class="bChev"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></div></div>
+        <div class="buoi"><span class="bar" style="background:var(--buoi-trua)"></span>
+          <div class="bHead"><span class="bIco cTrua"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg></span>
+          <span class="bMeta bNameWrap"><span class="bName">Trưa <span class="bTime">11:30</span></span><span class="bSub">1 loại</span></span>
+          <span class="bChev"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></div></div>
+        <div class="buoi"><span class="bar" style="background:var(--buoi-chieu)"></span>
+          <div class="bHead"><span class="bIco cChieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10V2M4.9 10.9l1.4-1.4M19.1 10.9l-1.4-1.4M2 18h2M20 18h2M6.3 18a5.7 5.7 0 0 1 11.4 0"/><path d="M3 22h18"/></svg></span>
+          <span class="bMeta bNameWrap"><span class="bName">Chiều <span class="bTime">16:00</span></span><span class="bSub">1 loại</span></span>
+          <span class="bChev"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></div></div>
+        <div class="buoi"><span class="bar" style="background:var(--buoi-toi)"></span>
+          <div class="bHead"><span class="bIco cToi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
+          <span class="bMeta bNameWrap"><span class="bName">Tối <span class="bTime">19:30</span></span><span class="bSub">1 loại</span></span>
+          <span class="bChev"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

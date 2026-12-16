@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Header mới — danh tính thay tiêu đề trùng</title>
+<style>
+  :root{
+    --bg:#F6F7F4; --card:#FFFFFF; --ink:#14201C; --mute:#4B5B55; --line:#E1E7E3;
+    --acc:#0F766E; --accbg:#D8F0EA; --onacc:#FFFFFF; --sec-bg:#EDF1EF; --sec-bd:#C2CDC8;
+    --warn:#8A3F06; --warnbg:#FDECD3; --due-border:#E9B26B; --bad:#8E1F1F; --badbg:#F9DADA;
+    --buoi-sang:#B07400; --buoi-toi:#3B5BA5;
+    --radius-card:16px; --radius-btn:14px; --radius-chip:22px;
+    --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --bg:#0F1613; --card:#18211D; --ink:#EAF1EE; --mute:#A9B9B2; --line:#2A3731;
+    --acc:#4FC3B4; --accbg:#173A35; --onacc:#0F1613; --sec-bg:#222C27; --sec-bd:#3C4A44;
+    --warn:#F2B66B; --warnbg:#3B2A12; --bad:#F2A0A0; --badbg:#3F1B1B;
+    --buoi-sang:#E0A93B; --buoi-toi:#8FA6E0;
+  }}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);
+    padding:18px 14px 40px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:460px;margin:0 auto}
+  h2.page{font-size:1.1rem;margin:0 0 2px}
+  p.lead{color:var(--mute);font-size:.85rem;margin:0 0 16px;line-height:1.5}
+
+  .controls{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+  .seg{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius-chip);padding:4px}
+  .seg button{flex:1;min-height:40px;border:0;background:transparent;color:var(--mute);
+    font-family:inherit;font-size:.82rem;font-weight:600;border-radius:999px;cursor:pointer}
+  .seg button.on{background:var(--acc);color:var(--onacc)}
+  .seglabel{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--mute);margin:0 2px 2px}
+
+  /* ====== khung điện thoại ====== */
+  .phone{background:var(--card);border:1px solid var(--line);border-radius:22px;
+    overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.08);margin-bottom:10px}
+  .scr{min-height:320px;display:flex;flex-direction:column}
+
+  .header{padding:1.1rem 1.1rem .5rem;display:flex;justify-content:space-between;
+    align-items:flex-start;gap:.75rem}
+  .date{font-size:.8125rem;color:var(--mute)}
+  .ttl{margin:.125rem 0 0;font-size:1.5rem;line-height:1.2;font-weight:700}
+
+  /* header MỚI: danh tính */
+  .idrow{display:flex;align-items:center;gap:.6rem;margin-top:.2rem}
+  .avatar{width:38px;height:38px;border-radius:999px;background:var(--accbg);color:var(--acc);
+    display:flex;align-items:center;justify-content:center;flex:none;font-weight:800;font-size:1rem}
+  .name{font-size:1.45rem;line-height:1.15;font-weight:700}
+  .subrole{font-size:.8rem;color:var(--mute);margin-top:1px}
+
+  .roleBadge{font-size:.72rem;font-weight:700;color:var(--mute);background:var(--sec-bg);
+    padding:.15rem .55rem;border-radius:999px;white-space:nowrap;flex:none;margin-top:.3rem}
+
+  .body{flex:1;padding:.6rem 1.1rem 1rem}
+  .ghost{height:14px;border-radius:7px;background:var(--line);margin:10px 0}
+  .ghost.s{width:55%}.ghost.m{width:80%}
+  .mini-card{border:1px solid var(--line);border-radius:14px;padding:.7rem .8rem;margin-top:.5rem;background:var(--card)}
+  .mini-card .t{font-weight:700;font-size:.9rem}
+  .mini-card .d{color:var(--mute);font-size:.8rem;margin-top:3px}
+
+  /* bottom nav */
+  nav.nav{display:flex;background:var(--card);border-top:1px solid var(--line);
+    padding:.375rem .5rem .55rem}
+  nav.nav a{flex:1;min-height:50px;border:0;background:transparent;font-size:.72rem;color:var(--mute);
+    text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:3px;border-radius:12px;font-weight:600}
+  nav.nav a.on{color:var(--acc);font-weight:800;background:var(--accbg);box-shadow:inset 0 3px 0 var(--acc)}
+  nav.nav svg{width:21px;height:21px}
+
+  .cap{font-size:.78rem;color:var(--mute);text-align:center;margin:0 0 22px;font-weight:600}
+  .note{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:.6rem .8rem;
+    font-size:.82rem;line-height:1.5;margin-top:14px}
+  .note b{font-weight:800}
+  .legend{display:flex;gap:16px;justify-content:center;margin:2px 0 20px;font-size:.78rem;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h2 class="page">Header mới: danh tính thay cho tiêu đề trùng</h2>
+  <p class="lead">Dòng chữ to nhất không còn lặp lại nhãn tab, mà cho biết <b>bạn đang là ai</b>.
+  Chọn vai trò và gạt Trước/Sau để so sánh.</p>
+
+  <div class="controls">
+    <div>
+      <div class="seglabel">Vai trò</div>
+      <div class="seg" id="roleSeg">
+        <button data-role="follower" class="on">Người theo dõi</button>
+        <button data-role="user">Người uống</button>
+        <button data-role="admin">Quản trị</button>
+      </div>
+    </div>
+    <div>
+      <div class="seglabel">Phiên bản</div>
+      <div class="seg" id="verSeg">
+        <button data-ver="after" class="on">Sau (đề xuất)</button>
+        <button data-ver="before">Trước (hiện tại)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="phone">
+    <div class="scr" id="scr"></div>
+  </div>
+  <p class="cap" id="cap"></p>
+
+  <div id="subBlock">
+    <div class="legend">Ví dụ trang con (chỉ admin) — ngoại lệ</div>
+    <div class="phone">
+      <div class="scr" id="scrSub"></div>
+    </div>
+    <p class="cap">Trang con (Quản trị gia đình, sửa thuốc…) <b>vẫn giữ tiêu đề</b> vì tab không ghi tên màn này. Danh tính thu nhỏ lại nhường chỗ.</p>
+  </div>
+
+  <div class="note">
+    <b>Tóm tắt:</b> ở các tab chính, dòng to = tên + vai trò (luôn thấy bạn là ai).
+    Thanh tab dưới lo việc "đang ở màn nào". Trang con giữ tiêu đề. Giữ nguyên chữ dưới mỗi tab.
+  </div>
+</div>
+
+<script>
+  var ICON = {
+    home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.2l2.6 2.6 5-5.4"/></svg>',
+    history:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M6.2 3.4v3.2h3.2"/><path d="M12 8v4.3l2.8 1.6"/></svg>',
+    meds:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3"/><path d="M3.8 19a5.2 5.2 0 0 1 10.4 0"/><path d="M15.5 6.2a3 3 0 0 1 0 5.6"/><path d="M16.8 14.3a5 5 0 0 1 3.4 4.4"/></svg>',
+    account:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h7"/><path d="M15 7h5"/><circle cx="13" cy="7" r="2"/><path d="M4 17h5"/><path d="M13 17h7"/><circle cx="11" cy="17" r="2"/></svg>'
+  };
+  var DATA = {
+    follower: { name:'Trần Kiên', initial:'K', role:'Người theo dõi', home:'Theo dõi',
+      tabs:[['home','Theo dõi'],['history','Lịch sử'],['account','Tài khoản']] },
+    user: { name:'Minh Anh', initial:'M', role:'Người dùng thuốc', home:'Hôm nay',
+      tabs:[['home','Hôm nay'],['history','Lịch sử'],['account','Tài khoản']] },
+    admin: { name:'Đăng Khoa', initial:'Đ', role:'Quản trị', home:'Hôm nay',
+      tabs:[['home','Hôm nay'],['history','Lịch sử'],['meds','Người uống'],['account','Tài khoản']] }
+  };
+  var DATE = 'Thứ Hai, 14/12/2026';
+  var role='follower', ver='after';
+
+  function navHtml(d){
+    return '<nav class="nav">'+ d.tabs.map(function(t,i){
+      return '<a class="'+(i===0?'on':'')+'">'+ICON[t[0]]+'<span>'+t[1]+'</span></a>';
+    }).join('')+'</nav>';
+  }
+  function bodyHtml(){
+    return '<div class="body"><div class="ghost m"></div>'+
+      '<div class="mini-card"><div class="t">Minh Anh — buổi Tối 19:30</div><div class="d">1 loại chưa tới</div></div>'+
+      '<div class="ghost s"></div></div>';
+  }
+  function render(){
+    var d=DATA[role], headerHtml;
+    if(ver==='after'){
+      headerHtml =
+        '<header class="header"><div style="flex:1">'+
+          '<div class="date">'+DATE+'</div>'+
+          '<div class="idrow"><div class="avatar">'+d.initial+'</div>'+
+            '<div><div class="name">'+d.name+'</div><div class="subrole">'+d.role+'</div></div>'+
+          '</div>'+
+        '</div></header>';
+      document.getElementById('cap').innerHTML='Dòng to = <b>tên</b>. Màn hiện tại đọc ở tab dưới (đang sáng).';
+    } else {
+      headerHtml =
+        '<header class="header"><div>'+
+          '<div class="date">'+DATE+'</div>'+
+          '<h1 class="ttl">'+d.home+'</h1>'+
+        '</div><span class="roleBadge">'+d.role+'</span></header>';
+      document.getElementById('cap').innerHTML='Dòng to "'+d.home+'" <b>lặp lại nhãn tab</b> ngay bên dưới; tên không thấy đâu.';
+    }
+    document.getElementById('scr').innerHTML = headerHtml + bodyHtml() + navHtml(d);
+
+    // trang con admin
+    var sub = document.getElementById('subBlock');
+    if(role==='admin'){
+      sub.style.display='';
+      var subHeader;
+      if(ver==='after'){
+        subHeader='<header class="header"><div style="flex:1">'+
+          '<div class="date">'+DATE+'</div>'+
+          '<h1 class="ttl">Quản trị gia đình</h1></div>'+
+          '<span class="roleBadge">Đăng Khoa</span></header>';
+      } else {
+        subHeader='<header class="header"><div>'+
+          '<div class="date">'+DATE+'</div>'+
+          '<h1 class="ttl">Quản trị gia đình</h1></div>'+
+          '<span class="roleBadge">Quản trị</span></header>';
+      }
+      document.getElementById('scrSub').innerHTML = subHeader +
+        '<div class="body"><div class="mini-card"><div class="t">Thêm / khóa tài khoản</div><div class="d">Danh sách thành viên</div></div><div class="ghost m"></div></div>' +
+        navHtml(DATA.admin);
+    } else {
+      sub.style.display='none';
+    }
+  }
+  function wire(id, attr, set){
+    var seg=document.getElementById(id);
+    seg.addEventListener('click',function(e){
+      var b=e.target.closest('button'); if(!b)return;
+      seg.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});
+      b.classList.add('on'); set(b.getAttribute(attr)); render();
+    });
+  }
+  wire('roleSeg','data-role',function(v){role=v});
+  wire('verSeg','data-ver',function(v){ver=v});
+  render();
+</script>
+</body>
+</html>

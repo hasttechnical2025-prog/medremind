@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mockup — Gọn khối "Ai lo thuốc"</title>
+<style>
+  :root{
+    --bg:#F6F7F4; --card:#FFFFFF; --ink:#14201C; --mute:#4B5B55; --line:#E1E7E3;
+    --acc:#0F766E; --accbg:#D8F0EA; --onacc:#FFFFFF; --sec-bg:#EDF1EF; --sec-bd:#C2CDC8;
+    --bad:#8E1F1F; --badbg:#F9DADA;
+    --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --bg:#0F1613; --card:#18211D; --ink:#EAF1EE; --mute:#A9B9B2; --line:#2A3731;
+    --acc:#4FC3B4; --accbg:#173A35; --onacc:#0F1613; --sec-bg:#222C27; --sec-bd:#3C4A44;
+    --bad:#F2A0A0; --badbg:#3F1B1B;
+  }}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);
+    -webkit-font-smoothing:antialiased;padding:24px 14px 64px}
+  .wrap{max-width:430px;margin:0 auto}
+  .lead{font-size:0.9rem;color:var(--mute);margin:0 4px 10px;line-height:1.5}
+  .secTtl{font-size:0.82rem;font-weight:800;letter-spacing:.02em;color:var(--mute);
+    text-transform:uppercase;margin:32px 4px 6px}
+  .cap{font-size:0.82rem;color:var(--mute);margin:6px 4px 10px;line-height:1.5}
+  .reco{display:inline-block;font-size:0.68rem;font-weight:800;color:var(--acc);
+    background:var(--accbg);border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:2px}
+  .phone{background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:16px 16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  svg{display:block;flex:none}
+  .ico{width:1.15em;height:1.15em;flex:none}
+  .icoAcc{color:var(--acc)} .icoMute{color:var(--mute)}
+
+  .sectionTitle{display:flex;align-items:center;gap:0.4em;font-size:1.0625rem;font-weight:700;margin-bottom:14px}
+
+  /* tiêu đề mục con + ghi chú (Kiểu B đã code) */
+  .careGrp{display:flex;flex-direction:column}
+  .careGrp + .careGrp{margin-top:18px}
+  .flabel{display:flex;align-items:center;gap:0.4em;font-size:0.875rem;font-weight:600;color:var(--ink)}
+  .careNote{font-size:0.75rem;color:var(--mute);line-height:1.5;margin-top:3px;padding-left:1.5rem}
+  .careBody{margin-top:10px}
+
+  /* ====== nút hiện tại (to, full-row) ====== */
+  .secBig{display:flex;align-items:center;gap:9px;min-height:48px;width:100%;
+    border:1.5px solid var(--sec-bd);border-radius:12px;background:var(--sec-bg);
+    color:var(--ink);font-size:1rem;font-weight:600;padding:0 14px;cursor:pointer;margin-bottom:10px}
+  .secBig:last-child{margin-bottom:0}
+
+  /* ====== nút nhỏ (pill) cho hướng 1 & 2 ====== */
+  .pillRow{display:flex;flex-wrap:wrap;gap:8px;padding-left:1.5rem}
+  .pill{display:inline-flex;align-items:center;gap:6px;min-height:36px;
+    border:1px solid var(--sec-bd);border-radius:10px;background:var(--sec-bg);
+    color:var(--ink);font-size:0.9rem;font-weight:600;padding:0 12px;cursor:pointer}
+  .pillAcc{border-color:var(--acc);color:var(--acc);background:var(--card)}
+
+  /* ====== panel gộp (hướng 2 mở ra) ====== */
+  .panel{margin-left:1.5rem;border:1px solid var(--line);border-radius:12px;
+    background:var(--sec-bg);padding:12px;margin-top:4px}
+  .pTitle{font-size:0.9rem;font-weight:700;margin-bottom:9px}
+  .opt{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid var(--sec-bd);
+    border-radius:10px;background:var(--card);margin-bottom:8px;font-size:0.9rem}
+  .opt.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+  .radio{width:18px;height:18px;border-radius:50%;border:2px solid var(--sec-bd);flex:none;position:relative}
+  .opt.sel .radio{border-color:var(--acc)}
+  .opt.sel .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--acc)}
+  .sel2{width:100%;min-height:40px;border:1px solid var(--sec-bd);border-radius:9px;
+    background:var(--card);color:var(--ink);font-size:0.9rem;padding:0 10px;margin-top:6px}
+  .pActs{display:flex;gap:8px;margin-top:4px}
+  .btnGhost{flex:none;min-height:40px;border:1px solid var(--sec-bd);border-radius:10px;
+    background:var(--card);color:var(--ink);font-size:0.92rem;font-weight:600;padding:0 16px;cursor:pointer}
+  .btnGo{flex:1;min-height:40px;border:0;border-radius:10px;background:var(--acc);
+    color:var(--onacc);font-size:0.95rem;font-weight:700;cursor:pointer}
+
+  /* ====== hướng 3 — mục xổ/thu ====== */
+  .fold{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);
+    border-radius:12px;background:var(--card);padding:12px 14px;cursor:pointer;text-align:left}
+  .foldMeta{flex:1;min-width:0}
+  .foldTtl{font-size:0.95rem;font-weight:700;display:flex;align-items:center;gap:0.4em}
+  .foldSub{font-size:0.8rem;color:var(--mute);margin-top:2px}
+  .chev{color:var(--mute);flex:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="lead"><b>Gọn khối "Ai lo thuốc".</b> Vấn đề: ở trạng thái "chưa có", mỗi vai trò
+  có 2 nút lớn (48px) xếp dọc → 4 nút nuốt gần hết màn cho một việc phụ. Dưới là bản hiện tại
+  và 3 hướng gọn — DK chọn 1 (có thể phối).</p>
+
+  <!-- ====== HIỆN TẠI ====== -->
+  <div class="secTtl">Hiện tại — 4 nút lớn xếp dọc</div>
+  <div class="phone">
+    <div class="sectionTitle"><svg class="ico icoAcc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.5-1.5 3-3.3 3-5.5A3.5 3.5 0 0 0 12 6 3.5 3.5 0 0 0 2 8.5c0 2.2 1.5 4 3 5.5l7 7z"/></svg>Ai lo thuốc cho Mẹ (test)</div>
+
+    <div class="careGrp">
+      <div class="flabel"><svg class="ico icoAcc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 11a4 4 0 1 0-8 0M4 20a8 8 0 0 1 16 0"/><path d="m16 11 2 2 4-4"/></svg>Người xác nhận đã uống</div>
+      <p class="careNote">Chưa có. Hiện admin xác nhận giúp. Cấp tài khoản để Mẹ (test) tự xác nhận, hoặc giao cho người nhà.</p>
+      <div class="careBody">
+        <button class="secBig"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 11a4 4 0 1 0-8 0M2 20a7 7 0 0 1 12-5"/><path d="M19 16v6M16 19h6"/></svg>Cho Mẹ (test) tự đăng nhập</button>
+        <button class="secBig"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Giao cho tài khoản có sẵn</button>
+      </div>
+    </div>
+
+    <div class="careGrp">
+      <div class="flabel"><svg class="ico icoAcc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Người theo dõi (chỉ xem + nhận nhắc)</div>
+      <p class="careNote">Chưa có người theo dõi.</p>
+      <div class="careBody">
+        <button class="secBig"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 11a4 4 0 1 0-8 0M2 20a7 7 0 0 1 12-5"/><path d="M19 16v6M16 19h6"/></svg>Tạo người theo dõi mới</button>
+        <button class="secBig"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Chọn người theo dõi có sẵn</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== HƯỚNG 1 ====== -->
+  <div class="secTtl">Hướng 1 — nút nhỏ, gom một hàng</div>
+  <p class="cap">Giữ nguyên 2 lựa chọn mỗi vai trò nhưng là nút nhỏ (36px) nằm cùng một hàng.</p>
+  <div class="phone">
+    <div class="sectionTitle"><svg class="ico icoAcc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.5-1.5 3-3.3 3-5.5A3.5 3.5 0 0 0 12 6 3.5 3.5 0 0 0 2 8.5c0 2.2 1.5 4 3 5.5l7 7z"/></svg>Ai lo thuốc cho Mẹ (test)</div>
+
+    <div class="careGrp">
+      <div class="flabel"><svg class="ico icoAcc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 11a4 4 0 1 0-8 0M4 20a8 8 0 0 1 16 0"/><path d="m16 11 2 2 4-4"/></svg>Người xác nhận đã uống</div>
+      <p class="careNote">Chưa có — admin đang xác nhận giúp.</p>
+      <div class="pillRow" style="margin-top:10px">
+        <button class="pill">Cho Mẹ (test) tự đăng nhập</button>
+        <button class="pill">Dùng tài khoản có sẵn</button>
+      </div>
+    </div>
+
+    <div class="careGrp">
+      <div class="flabel"><svg class="ico icoAcc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Người theo dõi (chỉ xem + nhận nhắc)</div>
+      <p class="careNote">Chưa có người theo dõi.</p>
+      <div class="pillRow" style="margin-top:10px">
+        <button class="pill">Tạo mới</button>
+        <button class="pill">Dùng tài khoản có sẵn</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== HƯỚNG 2 ====== -->
+  <div class="secTtl">Hướng 2 — một nút mỗi vai trò <span class="reco">KHUYÊN</span></div>
+  <p class="cap">Mỗi vai trò chỉ một nút "+ …". Bấm mới hiện chọn Tạo mới / Có sẵn trong panel.
+  Dưới minh hoạ: Người xác nhận đang MỞ panel, Người theo dõi đang ĐÓNG.</p>
+  <div class="phone">
+    <div class="sectionTitle"><svg class="ico icoAcc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.5-1.5 3-3.3 3-5.5A3.5 3.5 0 0 0 12 6 3.5 3.5 0 0 0 2 8.5c0 2.2 1.5 4 3 5.5l7 7z"/></svg>Ai lo thuốc cho Mẹ (test)</div>
+
+    <div class="careGrp">
+      <div class="flabel"><svg class="ico icoAcc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 11a4 4 0 1 0-8 0M4 20a8 8 0 0 1 16 0"/><path d="m16 11 2 2 4-4"/></svg>Người xác nhận đã uống</div>
+      <p class="careNote">Chưa có — admin đang xác nhận giúp.</p>
+      <div class="pillRow" style="margin-top:10px">
+        <button class="pill pillAcc"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Giao người xác nhận</button>
+      </div>
+      <div class="panel">
+        <div class="pTitle">Giao người xác nhận cho Mẹ (test)</div>
+        <div class="opt sel"><span class="radio"></span><span>Tạo tài khoản mới cho Mẹ (test)</span></div>
+        <div class="opt"><span class="radio"></span>
+          <span style="flex:1">Giao cho tài khoản có sẵn
+            <select class="sel2"><option>Minh Anh (@minhanh)</option></select>
+          </span>
+        </div>
+        <div class="pActs"><button class="btnGhost">Hủy</button><button class="btnGo">Giao</button></div>
+      </div>
+    </div>
+
+    <div class="careGrp">
+      <div class="flabel"><svg class="ico icoAcc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Người theo dõi (chỉ xem + nhận nhắc)</div>
+      <p class="careNote">Chưa có người theo dõi.</p>
+      <div class="pillRow" style="margin-top:10px">
+        <button class="pill pillAcc"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Thêm người theo dõi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== HƯỚNG 3 ====== -->
+  <div class="secTtl">Hướng 3 — thu cả khối thành mục xổ/thu</div>
+  <p class="cap">"Ai lo thuốc" mặc định một dòng tóm tắt, bấm mới bung ra quản lý (hướng 2 bên trong).
+  Trang ngắn nhất; hợp vì người mới lo thuốc trước.</p>
+  <div class="phone">
+    <button class="fold">
+      <svg class="ico icoAcc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><path d="M19 14c1.5-1.5 3-3.3 3-5.5A3.5 3.5 0 0 0 12 6 3.5 3.5 0 0 0 2 8.5c0 2.2 1.5 4 3 5.5l7 7z"/></svg>
+      <span class="foldMeta">
+        <span class="foldTtl">Ai lo thuốc cho Mẹ (test)</span>
+        <span class="foldSub">Admin đang xác nhận · Chưa có người theo dõi</span>
+      </span>
+      <svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+    <p class="cap" style="margin:10px 4px 0">↑ Thu gọn. Bấm vào → bung ra khối quản lý (dùng hướng 2).</p>
+  </div>
+
+</div>
+</body>
+</html>

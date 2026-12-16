@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mockup: Cài đặt nhắc gọn lại</title>
+<style>
+  :root{
+    --acc:#0F766E; --accbg:#D8F0EA; --line:#E1E7E3; --mute:#4B5B55;
+    --ink:#14201C; --card:#fff; --bg:#F4F7F5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;padding:0 0 2rem}
+  .wrap{max-width:430px;margin:0 auto;padding:1rem 1rem 0}
+  .note{background:#FFF8E6;border:1px solid #E7D9A8;border-radius:12px;
+    padding:.75rem .9rem;font-size:.88rem;line-height:1.55;color:#6b5a1a;margin-bottom:1rem}
+  .note b{color:#5a4a10}
+  .sec{font-size:.78rem;font-weight:800;letter-spacing:.06em;color:var(--mute);
+    text-transform:uppercase;margin:1.4rem 0 .55rem}
+  .pill{display:inline-block;font-size:.72rem;font-weight:700;padding:.1rem .5rem;border-radius:999px;margin-left:.4rem}
+  .pill.old{background:#f1e3e3;color:#8E1F1F}
+  .pill.new{background:var(--accbg);color:var(--acc)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+
+  /* ===== HIỆN TẠI (loãng) ===== */
+  .oldRow{display:flex;align-items:center;gap:.75rem;padding:.75rem .875rem;min-height:44px}
+  .oldRow + .oldRow{border-top:1px solid var(--line)}
+  .oldRow .lab{flex:1;font-size:.92rem;font-weight:600;line-height:1.35}
+  .oldRow input{width:64px;min-height:36px;border:1px solid var(--line);border-radius:9px;
+    background:var(--bg);text-align:center;font-size:.95rem;font-family:inherit}
+
+  /* ===== GỌN LẠI ===== */
+  .newRow{display:flex;align-items:center;gap:.6rem;padding:.5rem .875rem;min-height:40px}
+  .newRow + .newRow{border-top:1px solid var(--line)}
+  .newRow .lab{flex:1;font-size:.9rem;font-weight:600;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .newRow input{width:52px;min-height:32px;border:1px solid var(--line);border-radius:8px;
+    background:var(--bg);text-align:center;font-size:.92rem;font-family:inherit}
+  .unit{font-size:.8rem;color:var(--mute);width:2.1em;text-align:left;flex:none}
+
+  .saveRow{display:flex;justify-content:flex-end;padding:.55rem .875rem;border-top:1px solid var(--line)}
+  .saveBtn{min-height:36px;border:0;border-radius:10px;background:var(--acc);color:#fff;
+    font-weight:700;font-size:.86rem;padding:0 1.05rem;display:flex;align-items:center;gap:.35rem}
+
+  /* thẻ tài khoản để so density */
+  .accHd{display:flex;align-items:center;gap:.5rem;padding:.7rem .875rem .1rem}
+  .accHd svg{width:20px;height:20px;color:var(--acc)}
+  .accNm{font-weight:800}
+  .accSub{font-size:.78rem;color:var(--mute);padding:0 .875rem .5rem}
+  .rowBtn{display:flex;align-items:center;gap:.6rem;padding:.65rem .875rem;border-top:1px solid var(--line);
+    font-size:.92rem;font-weight:600}
+  .rowBtn svg{width:19px;height:19px;color:var(--acc)}
+  .rowBtn .chev{margin-left:auto;color:#9aa8a2}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="note">
+    <b>Gọn lại thế nào:</b> nhãn rút ngắn còn <b>một dòng</b>, tách <b>“phút”</b> thành
+    đơn vị nhỏ cạnh ô số, nén chiều cao dòng xuống cho <b>bằng độ nén của thẻ tài khoản</b>.
+    Chữ trong ngoặc ở nhãn có thể chỉnh lại theo ý bạn.
+  </div>
+
+  <!-- HIỆN TẠI -->
+  <div class="sec">Cài đặt nhắc <span class="pill old">Hiện tại</span></div>
+  <div class="card">
+    <div class="oldRow"><span class="lab">Nhắc lại sau (phút)</span><input value="15"></div>
+    <div class="oldRow"><span class="lab">Số lần nhắc lại tối đa</span><input value="2"></div>
+    <div class="oldRow"><span class="lab">Báo người theo dõi sau (phút)</span><input value="10"></div>
+    <div class="oldRow"><span class="lab">Báo sớm cho thuốc quan trọng sau (phút)</span><input value="10"></div>
+    <div class="oldRow"><span class="lab">Đánh dấu bỏ lỡ sau (phút)</span><input value="90"></div>
+    <div class="saveRow"><button class="saveBtn">✓ Lưu cài đặt</button></div>
+  </div>
+
+  <!-- GỌN LẠI -->
+  <div class="sec">Cài đặt nhắc <span class="pill new">Gọn lại</span></div>
+  <div class="card">
+    <div class="newRow"><span class="lab">Nhắc lại sau</span><input value="15"><span class="unit">phút</span></div>
+    <div class="newRow"><span class="lab">Số lần nhắc lại tối đa</span><input value="2"><span class="unit">lần</span></div>
+    <div class="newRow"><span class="lab">Báo người theo dõi sau</span><input value="10"><span class="unit">phút</span></div>
+    <div class="newRow"><span class="lab">Báo sớm thuốc quan trọng</span><input value="10"><span class="unit">phút</span></div>
+    <div class="newRow"><span class="lab">Đánh dấu bỏ lỡ sau</span><input value="90"><span class="unit">phút</span></div>
+    <div class="saveRow"><button class="saveBtn">✓ Lưu cài đặt</button></div>
+  </div>
+
+  <!-- Thẻ tài khoản để so độ nén -->
+  <div class="sec">Để so độ nén — thẻ tài khoản</div>
+  <div class="card">
+    <div class="accHd">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.3-2.9 7.5-7 9-4.1-1.5-7-4.7-7-9V6z"/></svg>
+      <span class="accNm">Quản trị</span>
+    </div>
+    <div class="accSub">Đăng nhập: admin</div>
+    <div class="rowBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 4h4v4"/></svg>Cấp lại mật khẩu<span class="chev">›</span></div>
+  </div>
+</div>
+</body>
+</html>

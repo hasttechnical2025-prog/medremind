@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mockup: Cài đặt nhắc gọn — 3 kiểu đơn vị</title>
+<style>
+  :root{
+    --acc:#0F766E; --accbg:#D8F0EA; --line:#E1E7E3; --mute:#4B5B55;
+    --ink:#14201C; --card:#fff; --bg:#F4F7F5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;padding:0 0 2rem}
+  .wrap{max-width:430px;margin:0 auto;padding:1rem 1rem 0}
+  .note{background:#FFF8E6;border:1px solid #E7D9A8;border-radius:12px;
+    padding:.7rem .9rem;font-size:.86rem;line-height:1.55;color:#6b5a1a;margin-bottom:1rem}
+  .note b{color:#5a4a10}
+  .sec{font-size:.78rem;font-weight:800;letter-spacing:.05em;color:var(--mute);
+    text-transform:uppercase;margin:1.5rem 0 .3rem}
+  .cap{font-size:.82rem;color:var(--mute);margin:.1rem 0 .55rem;line-height:1.45}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+
+  .row{display:flex;align-items:center;gap:.6rem;padding:.5rem .875rem;min-height:40px}
+  .row + .row{border-top:1px solid var(--line)}
+  .lab{flex:1;font-size:.9rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* ô số thường */
+  .num{width:54px;min-height:32px;border:1px solid var(--line);border-radius:8px;
+    background:var(--bg);text-align:center;font-size:.92rem;font-family:inherit}
+
+  /* PA C: ô có đơn vị bên trong */
+  .fieldUnit{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;
+    background:var(--bg);padding:0 .5rem;min-height:32px;gap:.2rem}
+  .fieldUnit input{width:26px;border:0;background:transparent;text-align:right;
+    font-size:.92rem;font-family:inherit;padding:0}
+  .fieldUnit i{font-size:.76rem;color:var(--mute);font-style:normal}
+
+  /* ghi chú đơn vị đầu thẻ (PA B) */
+  .unitHead{font-size:.78rem;color:var(--mute);padding:.5rem .875rem;border-bottom:1px solid var(--line);
+    background:#fafcfb}
+
+  .saveRow{display:flex;justify-content:flex-end;padding:.55rem .875rem;border-top:1px solid var(--line)}
+  .saveBtn{min-height:36px;border:0;border-radius:10px;background:var(--acc);color:#fff;
+    font-weight:700;font-size:.86rem;padding:0 1.05rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="note">
+    Bỏ chữ “phút” rời bên phải ô. Đây là <b>3 kiểu khác</b> để bạn chọn. Nhãn vẫn rút còn
+    một dòng và dòng nén gọn như thẻ tài khoản.
+  </div>
+
+  <!-- PA A -->
+  <div class="sec">PA A — “(phút)” nằm trong nhãn</div>
+  <div class="cap">Giống kiểu cũ nhất: đơn vị nằm ngay trong tên, không có gì bên phải ô. Nhãn rút ngắn để vừa một dòng.</div>
+  <div class="card">
+    <div class="row"><span class="lab">Nhắc lại sau (phút)</span><input class="num" value="15"></div>
+    <div class="row"><span class="lab">Số lần nhắc lại tối đa</span><input class="num" value="2"></div>
+    <div class="row"><span class="lab">Báo người theo dõi sau (phút)</span><input class="num" value="10"></div>
+    <div class="row"><span class="lab">Báo sớm thuốc quan trọng (phút)</span><input class="num" value="10"></div>
+    <div class="row"><span class="lab">Đánh dấu bỏ lỡ sau (phút)</span><input class="num" value="90"></div>
+    <div class="saveRow"><button class="saveBtn">✓ Lưu cài đặt</button></div>
+  </div>
+
+  <!-- PA B -->
+  <div class="sec">PA B — ghi đơn vị một lần ở đầu thẻ</div>
+  <div class="cap">Dòng sạch nhất, chỉ có tên và số. Đơn vị ghi gọn một lần ở trên.</div>
+  <div class="card">
+    <div class="unitHead">Các mốc thời gian tính bằng phút.</div>
+    <div class="row"><span class="lab">Nhắc lại sau</span><input class="num" value="15"></div>
+    <div class="row"><span class="lab">Số lần nhắc lại tối đa</span><input class="num" value="2"></div>
+    <div class="row"><span class="lab">Báo người theo dõi sau</span><input class="num" value="10"></div>
+    <div class="row"><span class="lab">Báo sớm thuốc quan trọng</span><input class="num" value="10"></div>
+    <div class="row"><span class="lab">Đánh dấu bỏ lỡ sau</span><input class="num" value="90"></div>
+    <div class="saveRow"><button class="saveBtn">✓ Lưu cài đặt</button></div>
+  </div>
+
+  <!-- PA C -->
+  <div class="sec">PA C — đơn vị nằm bên trong ô</div>
+  <div class="cap">Số và đơn vị gộp trong một ô (“15 phút”), gọn và liền mạch.</div>
+  <div class="card">
+    <div class="row"><span class="lab">Nhắc lại sau</span><span class="fieldUnit"><input value="15"><i>phút</i></span></div>
+    <div class="row"><span class="lab">Số lần nhắc lại tối đa</span><span class="fieldUnit"><input value="2"><i>lần</i></span></div>
+    <div class="row"><span class="lab">Báo người theo dõi sau</span><span class="fieldUnit"><input value="10"><i>phút</i></span></div>
+    <div class="row"><span class="lab">Báo sớm thuốc quan trọng</span><span class="fieldUnit"><input value="10"><i>phút</i></span></div>
+    <div class="row"><span class="lab">Đánh dấu bỏ lỡ sau</span><span class="fieldUnit"><input value="90"><i>phút</i></span></div>
+    <div class="saveRow"><button class="saveBtn">✓ Lưu cài đặt</button></div>
+  </div>
+</div>
+</body>
+</html>

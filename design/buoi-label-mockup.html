@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup — Nhãn buổi (Sáng/Trưa/Chiều/Tối)</title>
+<style>
+:root{
+  --bg:#F6F7F4; --card:#FFFFFF; --ink:#14201C; --mute:#4B5B55; --line:#E1E7E3;
+  --acc:#0F766E; --accbg:#D8F0EA; --sec-bg:#EDF1EF; --sec-bd:#C2CDC8;
+  --warn:#8A3F06; --warnbg:#FDECD3; --bad:#8E1F1F; --badbg:#F9DADA;
+  --due-border:#E9B26B;
+  /* màu buổi */
+  --buoi-sang:#B07400; --buoi-trua:#C25A00; --buoi-chieu:#A84B1A; --buoi-toi:#3B5BA5;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;}
+.app{max-width:460px;margin:0 auto;padding:0 16px 28px;}
+.banner{background:var(--acc);color:#fff;font-size:.8rem;text-align:center;padding:7px 12px;font-weight:600;margin:0 -16px;}
+.optlabel{font-size:.95rem;font-weight:800;color:var(--acc);padding:22px 2px 2px;}
+.optdesc{font-size:.85rem;color:var(--mute);padding:0 2px 6px;}
+
+.slot{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:10px;}
+.slotDue{border:2px solid var(--due-border);}
+.sh{display:flex;align-items:flex-start;justify-content:space-between;}
+.st{font-size:1.6rem;font-weight:800;line-height:1.1;}
+.sl{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:.95rem;font-weight:700;}
+.sl svg{width:18px;height:18px;flex:none;}
+.badge{font-size:.82rem;font-weight:700;padding:5px 12px;border-radius:14px;white-space:nowrap;}
+.bDue{background:var(--warnbg);color:var(--warn);}
+.bOk{background:var(--accbg);color:var(--acc);}
+.med{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:1.02rem;}
+.medName{font-weight:700;}
+.medSub{color:var(--mute);font-size:.9rem;margin-top:2px;}
+
+/* màu theo buổi */
+.sang{color:var(--buoi-sang);} .trua{color:var(--buoi-trua);}
+.chieu{color:var(--buoi-chieu);} .toi{color:var(--buoi-toi);}
+
+svg{stroke-linecap:round;stroke-linejoin:round;}
+</style>
+</head>
+<body>
+<div class="banner">MOCKUP — Nhãn buổi: biểu tượng + màu (4 buổi)</div>
+<div class="app">
+
+  <!-- ===== PA 1: icon + chữ có màu ===== -->
+  <div class="optlabel">Phương án 1 — Biểu tượng + chữ có màu</div>
+  <div class="optdesc">Mỗi buổi một biểu tượng (mặt trời mọc / mặt trời / hoàng hôn / mặt trăng) và màu riêng.</div>
+
+  <div class="slot">
+    <div class="sh">
+      <div>
+        <div class="st">07:00</div>
+        <div class="sl sang">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="3" x2="12" y2="6"/><path d="M6.5 7.5l1.3 1.3"/><path d="M17.5 7.5l-1.3 1.3"/><path d="M16.5 18a4.5 4.5 0 0 0-9 0"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          Sáng
+        </div>
+      </div>
+      <span class="badge bOk">Đã xác nhận</span>
+    </div>
+    <div class="med"><div class="medName">Levetiracetam (LERACET) 500mg</div><div class="medSub">Uống lúc 07:05</div></div>
+  </div>
+
+  <div class="slot">
+    <div class="sh">
+      <div>
+        <div class="st">12:00</div>
+        <div class="sl trua">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2.5" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="21.5"/><line x1="2.5" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="21.5" y2="12"/><line x1="5.6" y1="5.6" x2="7" y2="7"/><line x1="17" y1="17" x2="18.4" y2="18.4"/><line x1="18.4" y1="5.6" x2="17" y2="7"/><line x1="7" y1="17" x2="5.6" y2="18.4"/></svg>
+          Trưa
+        </div>
+      </div>
+      <span class="badge bOk">Đã xác nhận</span>
+    </div>
+    <div class="med"><div class="medName">Vitamin tổng hợp</div><div class="medSub">Uống lúc 12:10</div></div>
+  </div>
+
+  <div class="slot">
+    <div class="sh">
+      <div>
+        <div class="st">16:00</div>
+        <div class="sl chieu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9V3"/><path d="M9.5 6.5L12 9l2.5-2.5"/><path d="M16.5 18a4.5 4.5 0 0 0-9 0"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          Chiều
+        </div>
+      </div>
+      <span class="badge bOk">Đã xác nhận</span>
+    </div>
+    <div class="med"><div class="medName">Sắt III hydroxyl (POLYHEMA)</div><div class="medSub">Uống lúc 16:05</div></div>
+  </div>
+
+  <div class="slot slotDue">
+    <div class="sh">
+      <div>
+        <div class="st">19:30</div>
+        <div class="sl toi">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+          Tối
+        </div>
+      </div>
+      <span class="badge bDue">Đến giờ</span>
+    </div>
+    <div class="med"><div class="medName">Levetiracetam (LERACET) 500mg</div><div class="medSub">Chưa uống</div></div>
+  </div>
+
+  <!-- ===== PA 2: chỉ chữ có màu (không icon) ===== -->
+  <div class="optlabel">Phương án 2 — Chỉ chữ có màu (không biểu tượng)</div>
+  <div class="optdesc">Tối giản hơn: giữ chữ Sáng/Trưa/Chiều/Tối, mỗi buổi một màu.</div>
+
+  <div class="slot">
+    <div class="sh"><div><div class="st">07:00</div><div class="sl sang">Sáng</div></div><span class="badge bOk">Đã xác nhận</span></div>
+  </div>
+  <div class="slot">
+    <div class="sh"><div><div class="st">12:00</div><div class="sl trua">Trưa</div></div><span class="badge bOk">Đã xác nhận</span></div>
+  </div>
+  <div class="slot">
+    <div class="sh"><div><div class="st">16:00</div><div class="sl chieu">Chiều</div></div><span class="badge bOk">Đã xác nhận</span></div>
+  </div>
+  <div class="slot slotDue">
+    <div class="sh"><div><div class="st">19:30</div><div class="sl toi">Tối</div></div><span class="badge bDue">Đến giờ</span></div>
+  </div>
+
+</div>
+</body>
+</html>

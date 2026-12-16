@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup — Chống bấm nhầm (Hôm nay)</title>
+<style>
+:root{
+  --bg:#F6F7F4; --card:#FFFFFF; --ink:#14201C; --mute:#4B5B55; --line:#E1E7E3;
+  --acc:#0F766E; --accbg:#D8F0EA; --onacc:#FFFFFF; --sec-bg:#EDF1EF; --sec-bd:#C2CDC8;
+  --warn:#8A3F06; --warnbg:#FDECD3; --due-border:#E9B26B;
+  --bad:#8E1F1F; --badbg:#F9DADA;
+  --buoi-sang:#B07400; --buoi-trua:#C25A00; --buoi-chieu:#A84B1A; --buoi-toi:#3B5BA5;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0F1613; --card:#18211D; --ink:#EAF1EE; --mute:#A9B9B2; --line:#2A3731;
+  --acc:#4FC3B4; --accbg:#173A35; --onacc:#0F1613; --sec-bg:#222C27; --sec-bd:#3C4A44;
+  --warn:#F2B66B; --warnbg:#3B2A12; --bad:#F2A0A0; --badbg:#3F1B1B;
+  --buoi-sang:#E0A93B; --buoi-trua:#E8863E; --buoi-chieu:#D9794E; --buoi-toi:#8FA6E0;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;}
+.app{max-width:460px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;}
+.banner{background:var(--acc);color:#fff;font-size:.8rem;text-align:center;padding:7px 12px;font-weight:600;}
+
+.header{display:flex;justify-content:space-between;align-items:flex-start;padding:16px 18px 6px;}
+.date{font-size:.95rem;color:var(--mute);}
+.ttl{font-size:2rem;font-weight:800;margin:2px 0 0;}
+.roleBadge{font-size:.85rem;font-weight:600;color:var(--ink);background:var(--sec-bg);
+  border:1px solid var(--sec-bd);border-radius:20px;padding:7px 14px;white-space:nowrap;}
+
+/* hộp giải thích gọn ở đầu */
+.legend{margin:8px 18px 2px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:.9rem;line-height:1.5;}
+.legend b{color:var(--acc);}
+.legend .li{display:flex;gap:8px;margin-top:6px;}
+.legend .n{flex:none;width:20px;height:20px;border-radius:50%;background:var(--accbg);color:var(--acc);font-weight:800;font-size:.8rem;display:flex;align-items:center;justify-content:center;}
+
+/* thẻ người */
+.person{background:var(--card);border:1px solid var(--acc);border-radius:16px;margin:12px 18px 0;overflow:hidden;position:relative;box-shadow:0 1px 0 var(--acc);}
+.person::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--warn);}
+.phead{display:flex;align-items:center;gap:12px;padding:14px;width:100%;background:var(--accbg);border:0;text-align:left;font-family:inherit;color:inherit;padding-left:16px;}
+.rIcon{width:32px;height:32px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--warn);}
+.rIcon svg{width:19px;height:19px;}
+.rMid{flex:1;min-width:0;}
+.rName{display:block;font-weight:700;font-size:1.15rem;}
+.rSub{display:block;font-size:.9rem;margin-top:2px;color:var(--warn);font-weight:600;}
+.count{font-weight:800;font-size:1.1rem;color:var(--warn);}
+.pbody{padding:0 14px 10px;}
+
+/* nhóm buổi (xổ/thu) */
+.bg{border-top:1px solid var(--line);}
+.bg:first-child{border-top:0;}
+.bhead{display:flex;align-items:center;gap:11px;width:100%;background:none;border:0;font-family:inherit;color:inherit;
+  text-align:left;padding:13px 2px;cursor:pointer;}
+.bIcon{width:26px;height:26px;flex:none;display:flex;align-items:center;justify-content:center;}
+.bIcon svg{width:20px;height:20px;}
+.i-sang{color:var(--buoi-sang);} .i-trua{color:var(--buoi-trua);} .i-chieu{color:var(--buoi-chieu);} .i-toi{color:var(--buoi-toi);}
+.bMid{flex:1;min-width:0;}
+.bName{display:block;font-weight:700;font-size:1.05rem;}
+.bName .t{color:var(--mute);font-weight:600;font-size:.9rem;margin-left:6px;}
+.bSub{display:block;font-size:.85rem;color:var(--mute);margin-top:1px;}
+.bSub.ok{color:var(--acc);font-weight:600;} .bSub.bad{color:var(--bad);font-weight:600;} .bSub.due{color:var(--warn);font-weight:700;}
+.bRight{flex:none;display:flex;align-items:center;gap:8px;}
+.lock{width:16px;height:16px;color:var(--mute);}
+.chev{width:20px;height:20px;color:var(--mute);transition:transform .18s;}
+.bg.open .chev{transform:rotate(90deg);}
+.bbody{display:none;padding:0 2px 14px;}
+.bg.open .bbody{display:block;}
+/* buổi đang tới: viền nổi nhẹ */
+.bg.due{background:linear-gradient(90deg,transparent, transparent);}
+.bg.due .bhead{border-left:0;}
+.dueTag{background:var(--warnbg);color:var(--warn);font-weight:700;border-radius:11px;padding:4px 10px;font-size:.82rem;}
+.doneTag{background:var(--accbg);color:var(--acc);font-weight:700;border-radius:11px;padding:4px 10px;font-size:.82rem;}
+.soonTag{background:var(--sec-bg);color:var(--mute);font-weight:600;border-radius:11px;padding:4px 10px;font-size:.82rem;border:1px solid var(--sec-bd);}
+.badTag{background:var(--badbg);color:var(--bad);font-weight:700;border-radius:11px;padding:4px 10px;font-size:.82rem;}
+
+/* dòng thuốc */
+.medRow{display:flex;align-items:flex-start;gap:12px;margin-top:10px;}
+.dot{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;margin-top:1px;}
+.dot svg{width:16px;height:16px;}
+.dOk{background:var(--acc);} .dBad{background:var(--bad);} .dEmpty{background:var(--sec-bg);border:2px solid var(--sec-bd);}
+.medName{font-weight:700;font-size:1.08rem;}
+.medSub{margin-top:2px;display:flex;align-items:center;gap:8px;color:var(--mute);font-size:.9rem;flex-wrap:wrap;}
+.critBadge{background:var(--badbg);color:var(--bad);font-weight:700;font-size:.76rem;border-radius:8px;padding:2px 8px;}
+.takenLine{color:var(--acc);font-size:.9rem;font-weight:600;margin-top:2px;}
+.missLine{color:var(--bad);font-size:.9rem;font-weight:600;margin-top:2px;}
+.fg{margin:9px 0 0 38px;color:var(--acc);font-weight:600;font-size:.92rem;}
+.adminOnly{margin:8px 0 0 38px;color:var(--mute);font-size:.85rem;display:flex;align-items:center;gap:6px;}
+.adminOnly svg{width:14px;height:14px;}
+
+/* nút xác nhận chính */
+.go{margin-top:13px;width:100%;min-height:50px;border:0;border-radius:12px;background:var(--acc);color:#fff;
+  font-size:1.05rem;font-weight:700;display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;}
+.go svg{width:20px;height:20px;}
+.go.early{background:var(--card);color:var(--warn);border:1.5px solid var(--due-border);}
+
+/* bước phụ cho liều sớm/muộn */
+.confirmPanel{display:none;margin-top:12px;background:var(--warnbg);border:1px solid var(--due-border);border-radius:12px;padding:13px;}
+.confirmPanel.show{display:block;}
+.cpTitle{font-weight:800;color:var(--warn);font-size:1rem;}
+.cpLine{font-size:.92rem;margin-top:6px;line-height:1.5;}
+.cpLine b{color:var(--ink);}
+.cpBtns{display:flex;gap:10px;margin-top:12px;}
+.cpBtns button{flex:1;min-height:46px;border-radius:11px;font-weight:700;font-size:1rem;font-family:inherit;cursor:pointer;}
+.cpCancel{background:var(--card);border:1.5px solid var(--sec-bd);color:var(--ink);}
+.cpOk{background:var(--warn);border:0;color:#fff;}
+
+/* đã ghi + hoàn tác */
+.doneBlock{display:none;margin-top:10px;}
+.doneBlock.show{display:block;}
+.undoBar{display:flex;align-items:center;gap:10px;background:var(--accbg);border:1px solid var(--acc);border-radius:12px;padding:11px 13px;margin-top:10px;}
+.undoBar .ok{flex:none;width:24px;height:24px;border-radius:50%;background:var(--acc);display:flex;align-items:center;justify-content:center;}
+.undoBar .ok svg{width:15px;height:15px;color:#fff;}
+.undoBar .txt{flex:1;font-size:.92rem;font-weight:600;color:var(--acc);}
+.undoBtn{flex:none;background:var(--card);border:1.5px solid var(--acc);color:var(--acc);border-radius:10px;
+  padding:7px 13px;font-weight:700;font-family:inherit;font-size:.92rem;cursor:pointer;}
+.undoBtn b{font-variant-numeric:tabular-nums;}
+
+.cap{margin:7px 18px 0;color:var(--mute);font-size:.82rem;line-height:1.45;font-style:italic;}
+.clinNote{color:var(--bad);font-size:.95rem;line-height:1.5;margin:18px 18px 10px;}
+
+.nav{margin-top:auto;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 8px 12px;}
+.navBtn{flex:1;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.75rem;color:var(--mute);border-radius:12px;}
+.navBtn svg{width:22px;height:22px;}
+.navOn{color:var(--acc);font-weight:700;background:var(--accbg);box-shadow:inset 0 3px 0 var(--acc);}
+svg{stroke-linecap:round;stroke-linejoin:round;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="banner">MOCKUP — Chống bấm nhầm. Giả định bây giờ là 12:35 (buổi Trưa). Bấm thử.</div>
+
+  <div class="header">
+    <div><div class="date">Chủ Nhật, 14/12/2026</div><div class="ttl">Hôm nay</div></div>
+    <span class="roleBadge">Quản trị</span>
+  </div>
+
+  <div class="legend">
+    Ba lớp chặn bấm nhầm (vẫn ghi đúng thực tế):
+    <div class="li"><span class="n">1</span><div><b>Đúng giờ → một chạm.</b> Chỉ buổi đang tới mở sẵn; buổi khác thu gọn, không bấm nhầm được.</div></div>
+    <div class="li"><span class="n">2</span><div><b>Sớm / muộn → một bước xác nhận</b> ghi rõ <b>ai · buổi · giờ</b> trước khi lưu.</div></div>
+    <div class="li"><span class="n">3</span><div><b>Lỡ tay → Hoàn tác</b> ngay vài giây. Liều đã <b>Bỏ lỡ</b> thì người dùng không ghi uống được (chỉ admin sửa trong Lịch sử).</div></div>
+  </div>
+
+  <div class="person">
+    <div class="phead">
+      <span class="rIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 1.8"/></svg></span>
+      <span class="rMid"><span class="rName">Minh Anh</span><span class="rSub">Đến giờ — buổi Trưa, còn 1 loại</span></span>
+      <span class="count">2/4</span>
+    </div>
+
+    <div class="pbody">
+
+      <!-- SÁNG: có 1 đã uống + 1 bỏ lỡ (thu gọn) -->
+      <div class="bg" id="b-sang">
+        <button class="bhead" onclick="tg('b-sang')">
+          <span class="bIcon i-sang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="14" r="4"/><path d="M12 4v2M5 8l1.4 1.4M19 8l-1.4 1.4M3 14h2M19 14h2"/><path d="M4 19h16"/></svg></span>
+          <span class="bMid"><span class="bName">Sáng <span class="t">06:50</span></span><span class="bSub bad">1 đã uống · 1 bỏ lỡ</span></span>
+          <span class="bRight"><span class="badTag">Bỏ lỡ 1</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
+        <div class="bbody">
+          <div class="medRow">
+            <span class="dot dOk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+            <div><div class="medName">Levetiracetam (LERACET) 500mg</div><div class="takenLine">Uống lúc 06:48</div></div>
+          </div>
+          <div class="medRow">
+            <span class="dot dBad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 7v6"/><circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none"/></svg></span>
+            <div style="flex:1">
+              <div class="medName">Sắt III hydroxyl</div>
+              <div class="missLine">Bỏ lỡ · lịch 06:50</div>
+              <div class="fg">Nếu quên liều: <span style="font-weight:400;color:var(--ink)">Bỏ qua, KHÔNG uống bù. Hỏi bác sĩ.</span></div>
+            </div>
+          </div>
+          <div class="cap" style="margin:8px 0 0">③ Liều đã bỏ lỡ: không có nút "đã uống" — tránh ghi nhầm &amp; hợp quy tắc không uống bù.</div>
+        </div>
+      </div>
+
+      <!-- TRƯA: đang tới, mở sẵn, MỘT CHẠM -->
+      <div class="bg due open" id="b-trua">
+        <button class="bhead" onclick="tg('b-trua')">
+          <span class="bIcon i-trua"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19"/></svg></span>
+          <span class="bMid"><span class="bName">Trưa <span class="t">12:30</span></span><span class="bSub due">Đến giờ — còn 1 loại</span></span>
+          <span class="bRight"><span class="dueTag">Đến giờ</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
+        <div class="bbody">
+          <div class="medRow">
+            <span class="dot dEmpty"></span>
+            <div><div class="medName">Vitamin tổng hợp</div><div class="medSub">1 viên</div></div>
+          </div>
+          <button class="go" id="go-trua" onclick="confirmNow('trua')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7"/></svg> Xác nhận đã uống</button>
+          <div class="doneBlock" id="done-trua">
+            <div class="medRow">
+              <span class="dot dOk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+              <div><div class="medName">Vitamin tổng hợp</div><div class="takenLine" id="tk-trua">Uống lúc 12:35</div></div>
+            </div>
+            <div class="undoBar">
+              <span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+              <span class="txt">Đã ghi uống.</span>
+              <button class="undoBtn" onclick="undo('trua')">Hoàn tác <b id="cd-trua">5</b></button>
+            </div>
+          </div>
+          <div class="cap" style="margin:8px 0 0">① Đúng giờ: một chạm là xong, kèm Hoàn tác vài giây nếu lỡ tay.</div>
+        </div>
+      </div>
+
+      <!-- CHIỀU: chưa tới giờ, thu gọn + khóa -->
+      <div class="bg" id="b-chieu">
+        <button class="bhead" onclick="tg('b-chieu')">
+          <span class="bIcon i-chieu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="13" r="3.5"/><path d="M12 5.5V7M5.5 13H7M17 13h1.5M7 8l1 1M17 8l-1 1"/><path d="M3 18h18"/><path d="M8 21h8"/></svg></span>
+          <span class="bMid"><span class="bName">Chiều <span class="t">16:00</span></span><span class="bSub">1 loại · chưa tới giờ</span></span>
+          <span class="bRight"><span class="soonTag">Sắp tới</span>
+            <svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+        </button>
+        <div class="bbody">
+          <div class="medRow">
+            <span class="dot dEmpty"></span>
+            <div><div class="medName">Men tiêu hóa</div><div class="medSub">1 gói</div></div>
+          </div>
+          <button class="go early" onclick="askEarly('chieu')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Ghi uống sớm…</button>
+          <div class="confirmPanel" id="cp-chieu">
+            <div class="cpTitle">Ghi UỐNG SỚM?</div>
+            <div class="cpLine"><b>Minh Anh</b> · buổi <b>Chiều</b> · lịch <b>16:00</b>.<br>Bây giờ mới <b>12:35</b> — còn sớm ~3,5 giờ. Giờ uống sẽ ghi: <b>12:35</b>.</div>
+            <div class="cpBtns"><button class="cpCancel" onclick="hideEarly('chieu')">Hủy</button><button class="cpOk" onclick="doEarly('chieu')">Xác nhận uống sớm</button></div>
+          </div>
+          <div class="doneBlock" id="done-chieu">
+            <div class="medRow">
+              <span class="dot dOk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+              <div><div class="medName">Men tiêu hóa</div><div class="takenLine">Uống sớm lúc 12:35 · lịch 16:00</div></div>
+            </div>
+            <div class="undoBar"><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="txt">Đã ghi uống sớm.</span><button class="undoBtn" onclick="undo('chieu')">Hoàn tác <b id="cd-chieu">5</b></button></div>
+          </div>
+          <div class="cap" style="margin:8px 0 0">② Chưa tới giờ: không có nút một chạm. Muốn ghi sớm phải qua bước xác nhận (giữ được ca uống sớm thật, chặn chạm nhầm).</div>
+        </div>
+      </div>
+
+      <!-- TỐI: chưa tới giờ, thu gọn -->
+      <div class="bg" id="b-toi">
+        <button class="bhead" onclick="tg('b-toi')">
+          <span class="bIcon i-toi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 14.5A8 8 0 0 1 9.5 4 7 7 0 1 0 20 14.5z"/></svg></span>
+          <span class="bMid"><span class="bName">Tối <span class="t">19:30</span></span><span class="bSub">1 loại · chưa tới giờ</span></span>
+          <span class="bRight"><span class="soonTag">Sắp tới</span>
+            <svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+        </button>
+        <div class="bbody">
+          <div class="medRow">
+            <span class="dot dEmpty"></span>
+            <div><div class="medName">Levetiracetam (LERACET) 500mg</div><div class="medSub">1 viên <span class="critBadge">Quan trọng</span></div></div>
+          </div>
+          <button class="go early" onclick="askEarly('toi')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Ghi uống sớm…</button>
+          <div class="confirmPanel" id="cp-toi">
+            <div class="cpTitle">Ghi UỐNG SỚM?</div>
+            <div class="cpLine"><b>Minh Anh</b> · buổi <b>Tối</b> · lịch <b>19:30</b>.<br>Bây giờ mới <b>12:35</b> — còn sớm ~7 giờ. Giờ uống sẽ ghi: <b>12:35</b>.</div>
+            <div class="cpBtns"><button class="cpCancel" onclick="hideEarly('toi')">Hủy</button><button class="cpOk" onclick="doEarly('toi')">Xác nhận uống sớm</button></div>
+          </div>
+          <div class="doneBlock" id="done-toi">
+            <div class="medRow">
+              <span class="dot dOk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+              <div><div class="medName">Levetiracetam (LERACET) 500mg</div><div class="takenLine">Uống sớm lúc 12:35 · lịch 19:30</div></div>
+            </div>
+            <div class="undoBar"><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><span class="txt">Đã ghi uống sớm.</span><button class="undoBtn" onclick="undo('toi')">Hoàn tác <b id="cd-toi">5</b></button></div>
+          </div>
+          <div class="cap" style="margin:8px 0 0">Đây đúng ca Minh Anh: ăn chiều sớm thì uống &amp; ghi sớm — vẫn làm được, chỉ cần cố ý qua một bước.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="clinNote">App chỉ nhắc và ghi lại. App không thay lời dặn của bác sĩ hoặc dược sĩ.</div>
+
+  <nav class="nav">
+    <div class="navBtn navOn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.2l2.6 2.6 5-5.4"/></svg><span>Hôm nay</span></div>
+    <div class="navBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M6.2 3.4v3.2h3.2"/><path d="M12 8v4.3l2.8 1.6"/></svg><span>Lịch sử</span></div>
+    <div class="navBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8.5" r="3"/><path d="M3.8 19a5.2 5.2 0 0 1 10.4 0"/><path d="M15.5 6.2a3 3 0 0 1 0 5.6"/><path d="M16.8 14.3a5 5 0 0 1 3.4 4.4"/></svg><span>Người uống</span></div>
+    <div class="navBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h7"/><path d="M15 7h5"/><circle cx="13" cy="7" r="2"/><path d="M4 17h5"/><path d="M13 17h7"/><circle cx="11" cy="17" r="2"/></svg><span>Tài khoản</span></div>
+  </nav>
+</div>
+
+<script>
+var timers={};
+function tg(id){
+  document.getElementById(id).classList.toggle('open');
+}
+/* ① một chạm (đúng giờ) */
+function confirmNow(k){
+  document.getElementById('go-'+k).style.display='none';
+  showDone(k);
+}
+/* ② bước phụ (sớm/muộn) */
+function askEarly(k){ document.getElementById('cp-'+k).classList.add('show'); }
+function hideEarly(k){ document.getElementById('cp-'+k).classList.remove('show'); }
+function doEarly(k){
+  hideEarly(k);
+  var btn=document.querySelector('#b-'+k+' .go'); if(btn) btn.style.display='none';
+  showDone(k);
+}
+/* ③ hoàn tác đếm ngược */
+function showDone(k){
+  var d=document.getElementById('done-'+k); d.classList.add('show');
+  var n=5, el=document.getElementById('cd-'+k); if(el) el.textContent=n;
+  clearInterval(timers[k]);
+  timers[k]=setInterval(function(){
+    n--; if(el) el.textContent=n;
+    if(n<=0){ clearInterval(timers[k]); var bar=d.querySelector('.undoBar'); if(bar) bar.style.display='none'; }
+  },1000);
+}
+function undo(k){
+  clearInterval(timers[k]);
+  document.getElementById('done-'+k).classList.remove('show');
+  var done=document.getElementById('done-'+k); var bar=done.querySelector('.undoBar'); if(bar) bar.style.display='flex';
+  var go=document.querySelector('#b-'+k+' .go'); if(go) go.style.display='flex';
+}
+</script>
+</body>
+</html>

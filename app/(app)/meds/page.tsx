@@ -8,7 +8,12 @@ import {
   getPersonCare,
   getCareCandidates,
 } from "@/lib/data/people";
-import { getMedsForPerson, getPrescriptionsForPerson } from "@/lib/data/meds";
+import {
+  getMedsForPerson,
+  getPrescriptionsForPerson,
+  getStockOverview,
+} from "@/lib/data/meds";
+import { stockStatus } from "@/lib/stock";
 import { formatNumber } from "@/lib/format";
 import { timeToHHmm } from "@/lib/schedule";
 import { vnToday } from "@/lib/time";
@@ -47,6 +52,7 @@ function MedCard({ med }: { med: Medication }) {
     .filter((s) => s.active)
     .map((s) => timeToHHmm(s.time_of_day))
     .sort();
+  const stock = stockStatus(med, vnToday().iso);
   return (
     <Link href={`/meds/${med.id}`} prefetch className={styles.medCard}>
       <div className={styles.medCardMain}>
@@ -62,6 +68,18 @@ function MedCard({ med }: { med: Medication }) {
         </div>
         <div className={styles.medTimes}>
           {times.length ? times.join(" · ") : "Chưa có giờ nhắc"}
+          {stock.level !== "none" ? (
+            <span
+              className={
+                stock.level === "low"
+                  ? `${styles.medStock} ${styles.medStockLow}`
+                  : styles.medStock
+              }
+            >
+              <Icon name="box" />
+              còn {formatNumber(med.stock_qty as number)} {med.unit}
+            </span>
+          ) : null}
         </div>
       </div>
       <span className={styles.chev} aria-hidden>›</span>
@@ -86,9 +104,27 @@ function careText(p: PersonOverview): string {
 
 /** Màn hub: danh sách người uống thuốc. */
 async function HubView({ supabase }: { supabase: Awaited<ReturnType<typeof createClient>> }) {
-  const people = await getPeopleOverview(supabase);
+  const [people, stockMeds] = await Promise.all([
+    getPeopleOverview(supabase),
+    getStockOverview(supabase),
+  ]);
+  const today = vnToday().iso;
+  const lowCount = stockMeds.filter((m) => stockStatus(m, today).level === "low").length;
   return (
     <>
+      {stockMeds.length > 0 ? (
+        <Link href="/meds/stock" prefetch className={styles.navRow}>
+          <Icon name="track" className={styles.navRowIco} />
+          <span className={styles.navRowMid}>
+            <span className={styles.navRowT}>Theo dõi thuốc</span>
+            <span className={styles.navRowS}>
+              Xem số còn lại của mọi thuốc
+              {lowCount > 0 ? ` · ${formatNumber(lowCount)} sắp hết` : ""}
+            </span>
+          </span>
+          <span className={styles.chev} aria-hidden>›</span>
+        </Link>
+      ) : null}
       {people.length === 0 ? (
         <p className={styles.note}>
           Chưa có người uống thuốc. Bấm “+ Thêm người uống thuốc” để bắt đầu.
