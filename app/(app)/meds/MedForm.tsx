@@ -278,9 +278,9 @@ export default function MedForm({
             </span>
           </label>
 
-          <div className={styles.field2}>
+          <div className={styles.field3}>
             <label className={styles.field}>
-              <span className={styles.flabel}>Trừ kho mỗi lần</span>
+              <span className={styles.flabel}>Trừ mỗi lần</span>
               <input
                 className={styles.inp}
                 name="dose_qty"
@@ -297,17 +297,20 @@ export default function MedForm({
                 defaultValue={med?.unit ?? "viên"}
               />
             </label>
+            <label className={styles.field}>
+              <span className={styles.flabel}>Số còn</span>
+              <input
+                className={styles.inp}
+                name="stock_qty"
+                inputMode="decimal"
+                placeholder="trống"
+                defaultValue={med?.stock_qty != null ? String(med.stock_qty) : ""}
+              />
+            </label>
           </div>
-          <label className={styles.field}>
-            <span className={styles.flabel}>Số còn lại trong kho</span>
-            <input
-              className={styles.inp}
-              name="stock_qty"
-              inputMode="decimal"
-              placeholder="(để trống nếu không theo dõi)"
-              defaultValue={med?.stock_qty != null ? String(med.stock_qty) : ""}
-            />
-          </label>
+          <p className={styles.fieldHint}>
+            Để trống “Số còn” nếu không theo dõi tồn kho.
+          </p>
 
           {prescriptions.length > 0 ? (
             <label className={styles.field}>
