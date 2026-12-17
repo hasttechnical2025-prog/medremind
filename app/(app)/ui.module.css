@@ -268,7 +268,7 @@
   border: 1px solid var(--sec-bd);
   background: var(--sec-bg);
   color: var(--ink);
-  border-radius: 12px;
+  border-radius: var(--radius-btn);
   font-size: 1rem;
   font-weight: 600;
   font-family: inherit;
@@ -833,7 +833,7 @@
   flex: 1;
   min-height: 2.75rem;
   border: 1px solid var(--sec-bd);
-  border-radius: 12px;
+  border-radius: var(--radius-btn);
   background: var(--card);
   color: var(--ink);
   font-size: 1rem;
@@ -845,7 +845,7 @@
   flex: 2;
   min-height: 2.75rem;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-btn);
   background: var(--acc);
   color: var(--onacc);
   font-size: 1rem;
@@ -1171,7 +1171,7 @@
 .sec {
   min-height: 48px;
   border: 1.5px solid var(--sec-bd);
-  border-radius: 12px;
+  border-radius: var(--radius-btn);
   background: var(--sec-bg);
   color: var(--ink);
   font-size: 1rem;
@@ -1193,7 +1193,17 @@
 .dngGo,
 .doneBtn,
 .addBtn,
-.backBtn {
+.backBtn,
+.goSoft,
+.pillBtn,
+.saveBtn,
+.careBtn,
+.newBtn,
+.logoutBtn,
+.moreBtn,
+.unlinkBtn,
+.cpOk,
+.cpCancel {
   touch-action: manipulation;
   transition: transform 0.06s ease, filter 0.06s ease;
 }
@@ -1203,7 +1213,17 @@
 .dngGo:active,
 .doneBtn:active,
 .addBtn:active,
-.backBtn:active {
+.backBtn:active,
+.goSoft:active,
+.pillBtn:active,
+.saveBtn:active,
+.careBtn:active,
+.newBtn:active,
+.logoutBtn:active,
+.moreBtn:active,
+.unlinkBtn:active,
+.cpOk:active,
+.cpCancel:active {
   transform: scale(0.975);
   filter: brightness(0.95);
 }
@@ -1584,7 +1604,7 @@ textarea.inp {
 .doneBtn {
   min-height: 50px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-btn);
   background: var(--acc);
   color: var(--onacc);
   font-size: 1rem;
@@ -1870,7 +1890,7 @@ textarea.inp {
   align-self: flex-start;
   min-height: 40px;
   border: 1px solid var(--acc);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--card);
   color: var(--acc);
   font-size: 0.92rem;
@@ -2070,7 +2090,7 @@ textarea.inp {
   align-self: flex-start;
   min-height: 38px;
   border: 1px dashed var(--sec-bd);
-  border-radius: 10px;
+  border-radius: 12px;
   background: transparent;
   color: var(--acc);
   font-size: 0.88rem;
@@ -2336,7 +2356,7 @@ textarea.inp {
 .dngBtn {
   min-height: 44px;
   border: 1px solid var(--bad);
-  border-radius: 12px;
+  border-radius: var(--radius-btn);
   background: var(--card);
   color: var(--bad);
   font-size: 0.875rem;
@@ -2347,7 +2367,7 @@ textarea.inp {
 .dngGo {
   min-height: 44px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-btn);
   background: var(--bad);
   color: #fff;
   font-size: 0.9375rem;
@@ -2448,7 +2468,7 @@ textarea.inp {
 .ghostBtn {
   min-height: 42px;
   border: 1.5px solid var(--sec-bd);
-  border-radius: 11px;
+  border-radius: 12px;
   background: transparent;
   color: var(--ink);
   font-size: 0.9375rem;
@@ -2636,7 +2656,7 @@ textarea.inp {
 .pillBtn {
   min-height: 34px;
   border: 1.5px solid var(--acc);
-  border-radius: 9px;
+  border-radius: 12px;
   background: transparent;
   color: var(--acc);
   font-weight: 600;
@@ -2661,7 +2681,7 @@ textarea.inp {
 .saveBtn {
   min-height: 38px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--acc);
   color: var(--onacc);
   font-weight: 600;
@@ -2830,7 +2850,7 @@ textarea.inp {
   width: 100%;
   min-height: 48px;
   border: 1.5px solid var(--bad);
-  border-radius: 12px;
+  border-radius: var(--radius-btn);
   background: transparent;
   color: var(--bad);
   font-weight: 600;
