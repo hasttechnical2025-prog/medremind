@@ -1547,6 +1547,11 @@ textarea.inp {
   inset: 0;
   background: rgba(0, 0, 0, 0.4);
   z-index: 40;
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+.sheetBackOn {
+  opacity: 1;
 }
 .sheet {
   position: fixed;
@@ -1554,6 +1559,8 @@ textarea.inp {
   right: 0;
   bottom: 0;
   z-index: 41;
+  transform: translateY(100%);
+  transition: transform var(--dur-slow) var(--ease);
   max-width: 480px;
   margin: 0 auto;
   background: var(--card);
@@ -1571,6 +1578,29 @@ textarea.inp {
   font-size: 1.0625rem;
   font-weight: 700;
   margin-bottom: 0.25rem;
+}
+/* Phần B: sheet trượt lên khi mở, thanh nắm + kéo xuống để đóng. */
+.sheetOn {
+  transform: translateY(0);
+}
+.sheetHandle {
+  touch-action: none;
+  cursor: grab;
+  padding-top: 0.25rem;
+}
+.sheetGrab {
+  display: block;
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--sec-bd);
+  margin: 0 auto 0.625rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sheetBack {
+    transition: none;
+  }
 }
 
 .opt {
