@@ -1342,12 +1342,20 @@
   min-height: 44px;
   width: 100%;
   padding: 0.5rem 0.75rem;
-  border-radius: 10px;
+  border-radius: var(--radius-field);
   border: 1px solid var(--line);
   background: var(--bg);
   color: var(--ink);
   font-size: 1rem;
   font-family: inherit;
+}
+.inp:focus-visible,
+.picker:focus-visible,
+.personSelect:focus-visible,
+.numField:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 1px;
+  border-color: var(--acc);
 }
 textarea.inp {
   min-height: 3rem;
@@ -1472,7 +1480,7 @@ textarea.inp {
   width: 100%;
   min-height: 44px;
   padding: 0 0.75rem;
-  border-radius: 10px;
+  border-radius: var(--radius-field);
   border: 1px solid var(--line);
   background: var(--bg);
   color: var(--ink);
@@ -2310,7 +2318,7 @@ textarea.inp {
   flex: 1;
   min-height: 44px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-field);
   background: var(--bg);
   color: var(--ink);
   font-size: 1rem;
@@ -2681,7 +2689,7 @@ textarea.inp {
   width: 64px;
   min-height: 36px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--radius-field);
   background: var(--bg);
   text-align: center;
   font-family: inherit;

@@ -7,7 +7,7 @@
   --buoi-sang:#B07400; --buoi-trua:#C25A00; --buoi-chieu:#A84B1A; --buoi-toi:#3B5BA5;
   /* Nền nhạt theo buổi (dải màu đầu buổi ở tab Hôm nay). */
   --buoi-sang-bg:#FBF2DC; --buoi-trua-bg:#FBECDD; --buoi-chieu-bg:#FAE6DB; --buoi-toi-bg:#E6ECF8;
-  --radius-card:16px; --radius-btn:14px; --radius-chip:22px; --radius-sheet:20px; --radius-pill:999px; --tap:44px;
+  --radius-card:16px; --radius-btn:14px; --radius-chip:22px; --radius-sheet:20px; --radius-pill:999px; --radius-field:10px; --tap:44px;
   --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   /* Thang đo nền dùng chung (UIDesignSpec.md): khoảng cách, đổ bóng, chuyển động. */
   --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px;
