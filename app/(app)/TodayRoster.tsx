@@ -2,23 +2,77 @@
 
 import { useMemo, useState } from "react";
 import type { DoseEvent } from "@/lib/types";
-import { personTodayStatus, type TodayLevel } from "@/lib/doseStatus";
+import {
+  personTodayStatus,
+  slotConfirmState,
+  buoiInfo,
+  type TodayLevel,
+} from "@/lib/doseStatus";
+import { formatTime } from "@/lib/format";
 import TodayView from "./TodayView";
 import Icon from "./Icon";
+import { Avatar, Button, ProgressBar } from "./ui";
 import styles from "./ui.module.css";
 
 export type RosterPerson = { id: string; name: string; doses: DoseEvent[] };
 
-// Màu + icon theo mức trạng thái (màu lấy từ tokens; đỏ/vàng/xám/teal).
-const TONE: Record<TodayLevel, { color: string; sub: string; icon: string }> = {
-  late: { color: "var(--bad)", sub: "var(--bad)", icon: "alert" },
-  due: { color: "var(--warn)", sub: "var(--warn)", icon: "clock" },
-  upcoming: { color: "var(--mute)", sub: "var(--mute)", icon: "clock" },
-  done: { color: "var(--acc)", sub: "var(--mute)", icon: "check" },
+// Màu theo mức trạng thái (dải trái + màu chữ phụ). Màu lấy từ tokens.
+const TONE: Record<TodayLevel, { color: string; sub: string }> = {
+  late: { color: "var(--bad)", sub: "var(--bad)" },
+  due: { color: "var(--warn)", sub: "var(--warn)" },
+  upcoming: { color: "var(--mute)", sub: "var(--mute)" },
+  done: { color: "var(--acc)", sub: "var(--mute)" },
 };
 const RANK: Record<TodayLevel, number> = { late: 0, due: 1, upcoming: 2, done: 3 };
 
-/** Tab Hôm nay: danh sách người, mỗi thẻ bấm xổ ra chi tiết (một thẻ mở tại một lúc). */
+type HeroPick = {
+  personId: string;
+  personName: string;
+  timeKey: string;
+  buoi: string;
+  medName: string;
+  extra: number;
+};
+
+/** Tìm liều cần uống kế tiếp (slot đang "đến giờ"/"muộn") để hiện DueHero. */
+function pickNextDue(
+  people: RosterPerson[],
+  now: Date,
+  missedAfterMin: number,
+): HeroPick | null {
+  let best: { sev: number; at: string; pick: HeroPick } | null = null;
+  for (const p of people) {
+    const slots = new Map<string, DoseEvent[]>();
+    for (const d of p.doses) {
+      const k = formatTime(d.scheduled_at);
+      const arr = slots.get(k);
+      if (arr) arr.push(d);
+      else slots.set(k, [d]);
+    }
+    for (const [k, ds] of slots) {
+      const at = ds[0].scheduled_at;
+      const st = slotConfirmState(at, ds, now, missedAfterMin);
+      if (st !== "due" && st !== "late") continue; // bỏ lỡ/sớm/đã xong: không đưa vào hero
+      const sev = st === "late" ? 0 : 1;
+      const pending = ds.filter((d) => d.status !== "taken");
+      const first = pending[0] ?? ds[0];
+      const pick: HeroPick = {
+        personId: p.id,
+        personName: p.name,
+        timeKey: k,
+        buoi: buoiInfo(Number(k.slice(0, 2))).label.toLowerCase(),
+        medName: first.medication.name,
+        extra: Math.max(0, pending.length - 1),
+      };
+      if (!best || sev < best.sev || (sev === best.sev && at < best.at)) {
+        best = { sev, at, pick };
+      }
+    }
+  }
+  return best?.pick ?? null;
+}
+
+/** Tab Hôm nay: thẻ "Cần uống tiếp theo" + danh sách người, mỗi thẻ bấm xổ ra chi tiết. */
 export default function TodayRoster({
   people,
   canConfirm,
@@ -43,6 +97,11 @@ export default function TodayRoster({
     [people, now],
   );
 
+  const hero = useMemo(
+    () => (canConfirm ? pickNextDue(people, now, missedAfterMinutes) : null),
+    [people, now, canConfirm, missedAfterMinutes],
+  );
+
   // Mặc định mở: nếu chỉ 1 người thì mở luôn; nhiều người thì mở người cần để ý nhất.
   const defaultOpen =
     people.length === 1
@@ -50,18 +109,49 @@ export default function TodayRoster({
       : (rows.find((r) => r.status.level !== "done")?.id ?? null);
   const [openId, setOpenId] = useState<string | null>(defaultOpen);
 
+  function openPerson(id: string) {
+    setOpenId(id);
+    requestAnimationFrame(() => {
+      document
+        .getElementById(`today-person-${id}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
   return (
     <div className={styles.roster}>
+      {hero ? (
+        <div className={styles.dueHero}>
+          <div className={styles.dhLead}>
+            <Icon name="clock" /> Cần uống tiếp theo — {hero.timeKey}
+          </div>
+          <div className={styles.dhMed}>
+            {hero.personName} · {hero.medName}
+            {hero.extra > 0 ? ` +${hero.extra} loại` : ""}
+          </div>
+          <div className={styles.dhSub}>Cữ {hero.buoi}</div>
+          <Button
+            variant="primary"
+            icon={<Icon name="check" />}
+            onClick={() => openPerson(hero.personId)}
+          >
+            Xác nhận đã uống
+          </Button>
+        </div>
+      ) : null}
+
       {canConfirm && people.length > 1 ? (
-        <p className={styles.pHint}>Bấm vào từng người để xem và xác nhận.</p>
+        <div className={styles.grpTitle}>Theo dõi trong ngày</div>
       ) : null}
 
       {rows.map((r) => {
         const open = r.id === openId;
         const tone = TONE[r.status.level];
+        const hasTotal = r.status.total > 0;
         return (
           <div
             key={r.id}
+            id={`today-person-${r.id}`}
             className={open ? `${styles.pCard} ${styles.pOpen}` : styles.pCard}
           >
             <span
@@ -75,17 +165,20 @@ export default function TodayRoster({
               aria-expanded={open}
               onClick={() => setOpenId(open ? null : r.id)}
             >
-              <span className={styles.pIcon} style={{ background: tone.color }}>
-                <Icon name={tone.icon} className={styles.icoPlain} />
-              </span>
+              <Avatar name={r.name} muted={!hasTotal} />
               <span className={styles.pMid}>
                 <span className={styles.pName}>{r.name}</span>
                 <span className={styles.pSub} style={{ color: tone.sub }}>
                   {r.status.label}
                 </span>
+                {hasTotal ? (
+                  <ProgressBar
+                    value={Math.round((r.status.done / r.status.total) * 100)}
+                  />
+                ) : null}
               </span>
               <span className={styles.pRight}>
-                {r.status.total > 0 ? (
+                {hasTotal ? (
                   <span className={styles.pCount} style={{ color: tone.color }}>
                     {r.status.done}/{r.status.total}
                   </span>

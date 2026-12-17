@@ -91,6 +91,45 @@
   font-size: 0.9rem;
   margin: 0 0 2px;
 }
+/* DueHero: thẻ "Cần uống tiếp theo" — nổi việc kế tiếp (UIDesignSpec §5, Nhóm 5). */
+.dueHero {
+  position: relative;
+  background: var(--warnbg);
+  border: 1px solid var(--due-border);
+  border-radius: var(--radius-card);
+  padding: 14px;
+  margin-bottom: var(--sp-3);
+  box-shadow: var(--shadow-card);
+}
+.dhLead {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--warn);
+  margin-bottom: 9px;
+}
+.dhLead svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.dhMed {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.dhSub {
+  font-size: 0.85rem;
+  color: var(--mute);
+  margin: 2px 0 12px;
+}
+/* Thanh tiến độ trong thẻ người ở danh sách Hôm nay (StatusRow phẳng). */
+.pProg {
+  margin-top: 7px;
+}
 .pCard {
   position: relative;
   background: var(--card);
