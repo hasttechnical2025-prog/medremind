@@ -81,26 +81,6 @@
   padding: 0.25rem 1.25rem 0.75rem;
   overflow-x: auto;
 }
-.chip {
-  min-height: 44px;
-  padding: 0 1.125rem;
-  border-radius: 22px;
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--ink);
-  font-size: 0.9375rem;
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
-}
-.chipOn {
-  background: var(--acc);
-  border-color: var(--acc);
-  color: var(--onacc);
-  font-weight: 600;
-}
-
 /* ----- Tab Hôm nay: danh sách người (accordion) ----- */
 .roster {
   display: flex;
@@ -1572,12 +1552,13 @@ textarea.inp {
 .sheetDay {
   flex: 1;
   min-height: 44px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  border: 1px solid var(--sec-bd);
+  border-radius: 12px;
   background: var(--card);
   color: var(--ink);
   font-size: 0.875rem;
   font-weight: 600;
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 .sheetDayOn {
   background: var(--acc);
@@ -2947,6 +2928,7 @@ textarea.inp {
   align-items: center;
   text-decoration: none;
   touch-action: manipulation;
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 .stkChipOn {
   background: var(--acc);
