@@ -2,6 +2,7 @@
 
 Đọc theo thứ tự: docs/01-PRODUCT.md -> docs/02-UX-UI.md -> docs/03-TECH-SPEC.md -> docs/04-ROADMAP-ACCEPTANCE.md -> docs/05-PHIEN-BAN.md (phạm vi v1, v1.1, v2 và những thứ KHÔNG làm) -> docs/06-NHIEU-GIA-DINH.md (mô hình mỗi gia đình một bản). Quy trình dựng bản mới: SETUP.md.
 Mockup tương tác: design/ui-prototype.html (mở bằng trình duyệt, dùng nút "dùng thử" để xem 3 vai trò). Design tokens: design/tokens.css.
+Hệ thống thiết kế UI/UX (nguồn chân lý giao diện): UIDesignSpec.md ở gốc repo — đọc trước khi dựng/sửa bất kỳ màn nào. Bản mẫu tái dùng cho app khác: docs/UIDesignSpec.template.md.
 
 ## Bối cảnh
 - Product owner (DK) không viết code, chỉ duyệt và test. Mọi triển khai do Claude Code làm. Giao diện và thông báo bằng TIẾNG VIỆT.
@@ -37,6 +38,7 @@ Mockup tương tác: design/ui-prototype.html (mở bằng trình duyệt, dùng
 - Next.js (App Router) + TypeScript + Tailwind hoặc CSS modules dùng tokens.css. `@supabase/ssr` + `@supabase/supabase-js`.
 - Mobile-first, vùng chạm >= 44px, tương phản đạt WCAG AA, hỗ trợ dark mode (xem tokens.css).
 - Không dùng emoji làm icon. Dùng SVG inline.
+- Mọi UI đi qua design system trong UIDesignSpec.md: dùng lại component có sẵn, KHÔNG tự chế class/màu rời rạc, mỗi màn theo một "mẫu màn" trong spec. Thêm component mới phải cập nhật UIDesignSpec.md trước. Dựng nền (token + shell + component) trước, rồi dời từng màn lên — không vá từng mảnh.
 - Test: chạy `supabase/tests/smoke.sql` trên DB thử sau mỗi thay đổi migration. Có sẵn kết quả mong đợi: "SMOKE TEST PASSED".
 
 ## Làm việc theo pha

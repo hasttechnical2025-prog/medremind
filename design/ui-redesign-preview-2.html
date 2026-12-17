@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Preview thiết kế lại (phần 2) · App nhắc uống thuốc</title>
+<style>
+:root{
+  --bg:#F6F7F4; --card:#FFFFFF; --ink:#14201C; --mute:#4B5B55; --line:#E1E7E3;
+  --acc:#0F766E; --accbg:#D8F0EA; --onacc:#FFFFFF; --sec-bg:#EDF1EF; --sec-bd:#C2CDC8;
+  --warn:#8A3F06; --warnbg:#FDECD3; --due-border:#E9B26B;
+  --bad:#8E1F1F; --badbg:#F9DADA;
+  --buoi-sang:#B07400; --buoi-trua:#C25A00; --buoi-chieu:#A84B1A; --buoi-toi:#3B5BA5;
+  --buoi-sang-bg:#FBF2DC; --buoi-trua-bg:#FBECDD; --buoi-chieu-bg:#FAE6DB; --buoi-toi-bg:#E6ECF8;
+  --radius-card:16px; --radius-btn:14px; --radius-chip:22px; --tap:44px;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --page:#EAEEEC; --frame:#0B100E; --chip:#DCE6E2;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0F1613; --card:#18211D; --ink:#EAF1EE; --mute:#A9B9B2; --line:#2A3731;
+  --acc:#4FC3B4; --accbg:#173A35; --onacc:#0F1613; --sec-bg:#222C27; --sec-bd:#3C4A44;
+  --warn:#F2B66B; --warnbg:#3B2A12; --bad:#F2A0A0; --badbg:#3F1B1B; --due-border:#6b5330;
+  --buoi-sang:#E0A93B; --buoi-trua:#E8863E; --buoi-chieu:#D9794E; --buoi-toi:#8FA6E0;
+  --buoi-sang-bg:#2E2510; --buoi-trua-bg:#2E1F10; --buoi-chieu-bg:#2C1C12; --buoi-toi-bg:#1A2236;
+  --page:#0a0f0d; --frame:#000; --chip:#1f2a25;
+}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font-family:var(--font);line-height:1.45;
+  padding:28px 14px 64px;-webkit-font-smoothing:antialiased}
+.head{max-width:420px;margin:0 auto 10px;text-align:center}
+.head h1{font-size:1.25rem;margin:0 0 6px;letter-spacing:-.01em}
+.head p{font-size:.85rem;color:var(--mute);margin:0}
+.legend{max-width:420px;margin:14px auto 0;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:12px 14px;font-size:.8rem;color:var(--mute)}
+.legend b{color:var(--ink)}
+
+.stack{display:flex;flex-direction:column;align-items:center;gap:40px;margin-top:34px}
+.screen{width:100%;max-width:390px}
+.scLabel{display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:12px}
+.scLabel .n{font-size:.72rem;font-weight:700;letter-spacing:.06em;color:var(--acc);
+  background:var(--chip);border-radius:20px;padding:5px 14px;text-transform:uppercase}
+
+.frame{background:var(--frame);border-radius:42px;padding:10px;box-shadow:0 18px 50px rgba(0,0,0,.22)}
+.scr{background:var(--bg);border-radius:33px;overflow:hidden;position:relative;min-height:720px;
+  display:flex;flex-direction:column}
+.status{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;
+  font-size:.8rem;font-weight:600;position:relative}
+.status .notch{position:absolute;left:50%;top:9px;transform:translateX(-50%);width:104px;height:26px;
+  background:var(--frame);border-radius:16px}
+.status .batt{width:25px;height:12px}
+.body{flex:1;overflow:hidden;padding:4px 16px 0}
+.appbar{display:flex;align-items:center;justify-content:space-between;padding:8px 2px 12px}
+.appbar .t{font-size:1.35rem;font-weight:750;letter-spacing:-.02em}
+.appbar .d{font-size:.8rem;color:var(--mute);margin-bottom:1px}
+.ava{width:38px;height:38px;border-radius:50%;background:var(--accbg);color:var(--acc);
+  display:grid;place-items:center;font-weight:700;font-size:.9rem;flex:none}
+
+.nav{display:flex;border-top:1px solid var(--line);background:var(--card);padding:7px 6px 12px}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.66rem;
+  color:var(--mute);text-decoration:none;padding:4px 0}
+.nav a.on{color:var(--acc);font-weight:600}
+.nav a svg{width:22px;height:22px}
+
+.sec-ttl{font-size:.72rem;font-weight:700;letter-spacing:.06em;color:var(--mute);
+  text-transform:uppercase;margin:16px 2px 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);padding:14px}
+.row{display:flex;align-items:center;gap:12px}
+.btn{height:var(--tap);border-radius:var(--radius-btn);border:0;font-size:.95rem;font-weight:650;
+  display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;width:100%}
+.btn.go{background:var(--acc);color:var(--onacc)}
+.btn.sec{background:var(--sec-bg);color:var(--ink);border:1px solid var(--sec-bd)}
+.btn.danger{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+.btn.softdng{background:var(--sec-bg);color:var(--bad);border:1px solid var(--sec-bd)}
+.btn svg{width:18px;height:18px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:var(--radius-chip);
+  padding:7px 16px;font-size:.84rem;font-weight:600}
+.chip.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.badge{font-size:.68rem;font-weight:700;border-radius:7px;padding:2px 8px;white-space:nowrap}
+.b-warn{background:var(--warnbg);color:var(--warn)}
+.b-acc{background:var(--accbg);color:var(--acc)}
+.b-mute{background:var(--sec-bg);color:var(--mute)}
+.b-bad{background:var(--badbg);color:var(--bad)}
+.b-due{background:var(--warnbg);color:var(--warn);border:1px solid var(--due-border)}
+.muted{color:var(--mute)}
+.pill-ava{width:40px;height:40px;border-radius:50%;background:var(--accbg);color:var(--acc);
+  display:grid;place-items:center;font-weight:700;font-size:.85rem;flex:none}
+.back{display:flex;align-items:center;gap:4px;color:var(--acc);font-size:.9rem;font-weight:600;padding:6px 2px}
+.back svg{width:18px;height:18px}
+.ttl2{font-size:1.15rem;font-weight:720;letter-spacing:-.01em;margin:4px 2px 0}
+.sub2{font-size:.8rem;color:var(--mute);margin:1px 2px 0}
+.lcard{position:relative;overflow:hidden}
+.lcard .lbar{position:absolute;left:0;top:0;bottom:0;width:5px}
+.chev{color:var(--mute)}
+
+/* form */
+.flabel{font-size:.8rem;font-weight:600;margin-bottom:5px;display:block}
+.field{margin-top:13px}
+.field2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.inp{width:100%;height:var(--tap);border:1px solid var(--sec-bd);border-radius:var(--radius-btn);
+  background:var(--card);color:var(--ink);padding:0 13px;font-size:.92rem;display:flex;align-items:center}
+.inp.ta{height:auto;min-height:62px;padding:11px 13px;align-items:flex-start}
+.inp.ph{color:var(--mute)}
+.inp.sel{justify-content:space-between}
+.inp.sel svg{width:16px;height:16px;color:var(--mute)}
+.picker{width:100%;height:var(--tap);border:1px solid var(--sec-bd);border-radius:var(--radius-btn);
+  background:var(--card);color:var(--ink);padding:0 10px 0 13px;font-size:.92rem;
+  display:flex;align-items:center;justify-content:space-between}
+.picker .arw{color:var(--mute);font-size:1.2rem}
+.fhint{font-size:.74rem;color:var(--mute);margin-top:5px}
+.preview{background:var(--accbg);color:var(--acc);border-radius:12px;padding:11px 13px;margin-top:13px;
+  font-size:.83rem;font-weight:550}
+.details{border:1px solid var(--line);border-radius:12px;margin-top:14px;overflow:hidden}
+.details .dh{display:flex;align-items:center;gap:8px;padding:12px 14px;font-weight:650;font-size:.9rem;background:var(--sec-bg)}
+.details .dh svg{width:17px;height:17px;color:var(--acc)}
+.details .dh .arw{margin-left:auto;color:var(--mute)}
+.details .db{padding:4px 14px 14px}
+.toggleRow{display:flex;gap:11px;align-items:flex-start;padding:13px 0 4px}
+.sw{width:46px;height:27px;border-radius:16px;background:var(--acc);position:relative;flex:none;margin-top:1px}
+.sw.off{background:var(--sec-bd)}
+.sw span{position:absolute;top:3px;left:22px;width:21px;height:21px;border-radius:50%;background:#fff}
+.sw.off span{left:3px}
+.toggleRow .tt{font-size:.9rem;font-weight:650}
+.toggleRow .ts{font-size:.78rem;color:var(--mute);margin-top:2px}
+.btnrow{display:flex;gap:10px;margin-top:16px}
+.btnrow .btn{flex:1}
+
+/* buổi (màn Hôm nay chi tiết) */
+.bgrp{position:relative;border:1px solid var(--line);border-radius:14px;margin-top:11px;overflow:hidden;background:var(--card)}
+.bgrp .bbar{position:absolute;left:0;top:0;bottom:0;width:5px}
+.bhead{display:flex;align-items:center;gap:11px;padding:12px 13px}
+.bico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}
+.bico svg{width:19px;height:19px}
+.bmeta{flex:1}
+.bname{font-size:.95rem;font-weight:700}
+.bname .bt{font-weight:500;color:var(--mute);font-size:.82rem;margin-left:4px}
+.bsub{font-size:.76rem;color:var(--mute);margin-top:1px}
+.bbody{padding:2px 13px 13px;border-top:1px solid var(--line)}
+.slot{padding:11px 0;border-top:1px solid var(--line)}
+.slot:first-child{border-top:0}
+.med{display:flex;gap:10px;align-items:flex-start}
+.med .dot{width:9px;height:9px;border-radius:50%;background:var(--sec-bd);margin-top:6px;flex:none}
+.med .mn{font-size:.95rem;font-weight:600}
+.med .md{font-size:.8rem;color:var(--mute);margin-top:2px}
+.miss .dot{width:18px;height:18px;border-radius:50%;background:var(--badbg);color:var(--bad);display:grid;place-items:center;font-weight:800;font-size:.8rem;margin-top:0}
+.fgnote{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:.82rem;margin-top:9px}
+.undo{display:flex;align-items:center;justify-content:space-between;background:var(--sec-bg);border-radius:12px;padding:9px 12px;margin-top:10px}
+.undo .ut{font-size:.82rem}
+.undo .ub{display:flex;align-items:center;gap:5px;font-size:.84rem;font-weight:650;color:var(--acc)}
+.undo .ub svg{width:15px;height:15px}
+.tkrow{display:flex;align-items:center;gap:9px;padding:6px 0}
+.tkrow .ck{width:22px;height:22px;border-radius:50%;background:var(--accbg);color:var(--acc);display:grid;place-items:center;flex:none}
+.tkrow .ck svg{width:13px;height:13px}
+.tkrow .nm{flex:1;font-size:.9rem;color:var(--mute)}
+.tkrow .wh{font-size:.82rem;color:var(--mute)}
+.sumbar{display:flex;align-items:center;gap:13px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px}
+.sumbar .big{font-size:1.5rem;font-weight:800;color:var(--acc)}
+.sumbar .prog{height:7px;background:var(--sec-bg);border-radius:6px;overflow:hidden;margin-top:6px}
+.sumbar .prog span{display:block;height:100%;background:var(--acc)}
+
+/* stock */
+.navRow{display:flex;align-items:center;gap:12px;background:var(--accbg);border:1px solid var(--acc);
+  border-radius:14px;padding:12px 13px;margin-top:4px}
+.navRow .ic{width:34px;height:34px;border-radius:10px;background:var(--acc);color:var(--onacc);display:grid;place-items:center;flex:none}
+.navRow .ic svg{width:19px;height:19px}
+.navRow .t{font-size:.93rem;font-weight:700;color:var(--acc)}
+.navRow .s{font-size:.77rem;color:var(--acc);opacity:.85;margin-top:1px}
+.alert{display:flex;align-items:center;gap:9px;background:var(--warnbg);color:var(--warn);border:1px solid var(--due-border);
+  border-radius:12px;padding:11px 13px;font-size:.85rem;font-weight:600;margin-top:4px}
+.alert svg{width:18px;height:18px;flex:none}
+.strow{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 13px 12px 16px;margin-top:9px}
+.strow .lb{position:absolute;left:0;top:0;bottom:0;width:5px}
+.strow .top{display:flex;align-items:center;gap:8px}
+.strow .nm{font-size:.94rem;font-weight:650;flex:1}
+.strow .qty{font-size:.82rem;color:var(--mute);margin-top:4px}
+.strow .eta{font-size:.78rem;color:var(--mute);margin-top:3px}
+
+/* login */
+.login{display:flex;flex-direction:column;justify-content:center;flex:1;padding:0 22px}
+.logo{width:62px;height:62px;border-radius:18px;background:var(--acc);color:var(--onacc);display:grid;place-items:center;margin:0 auto 16px}
+.logo svg{width:32px;height:32px}
+.login h2{text-align:center;font-size:1.3rem;margin:0 0 4px}
+.login p{text-align:center;color:var(--mute);font-size:.85rem;margin:0 0 20px}
+</style>
+</head>
+<body>
+<div class="head">
+  <h1>Preview thiết kế lại — Phần 2</h1>
+  <p>Các màn còn lại chưa có trong bản đầu. Vẫn tĩnh, chưa đụng code.</p>
+</div>
+<div class="legend">
+  Nối tiếp phần 1 (6 màn). Phần 2 gồm các màn <b>chưa thể hiện</b>: đăng nhập, danh sách người,
+  theo dõi thuốc (tồn kho), form thêm thuốc, màn Hôm nay khi mở một người, và tạo tài khoản.
+  Dùng chung tokens màu + dark mode với app thật.
+</div>
+
+<div class="stack">
+
+  <!-- 07 ĐĂNG NHẬP -->
+  <div class="screen">
+    <div class="scLabel"><span class="n">07 · Đăng nhập</span></div>
+    <div class="frame"><div class="scr">
+      <div class="status"><span>9:41</span><div class="notch"></div><svg class="batt" viewBox="0 0 25 12" fill="none"><rect x="1" y="1" width="21" height="10" rx="3" stroke="currentColor" opacity=".5"/><rect x="3" y="3" width="16" height="6" rx="1.5" fill="currentColor"/></svg></div>
+      <div class="login">
+        <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>
+        <h2>Nhắc uống thuốc</h2>
+        <p>Đăng nhập để tiếp tục</p>
+        <div class="field"><span class="flabel">Tên đăng nhập</span><div class="inp ph">admin</div></div>
+        <div class="field"><span class="flabel">Mật khẩu</span><div class="inp ph">••••••••</div></div>
+        <button class="btn go" style="margin-top:18px">Đăng nhập</button>
+        <p class="muted" style="text-align:center;font-size:.78rem;margin-top:16px">Giữ đăng nhập trên máy này.</p>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 08 NGƯỜI UỐNG (danh sách) -->
+  <div class="screen">
+    <div class="scLabel"><span class="n">08 · Người uống (danh sách)</span></div>
+    <div class="frame"><div class="scr">
+      <div class="status"><span>9:41</span><div class="notch"></div><svg class="batt" viewBox="0 0 25 12" fill="none"><rect x="1" y="1" width="21" height="10" rx="3" stroke="currentColor" opacity=".5"/><rect x="3" y="3" width="16" height="6" rx="1.5" fill="currentColor"/></svg></div>
+      <div class="body">
+        <div class="appbar"><div><div class="t">Người uống thuốc</div><div class="d" style="margin-top:3px">Quản lý thuốc & lịch nhắc</div></div></div>
+
+        <div class="navRow">
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/></svg></div>
+          <div style="flex:1"><div class="t">Theo dõi thuốc</div><div class="s">Xem số còn lại của mọi thuốc · 1 sắp hết</div></div>
+          <span class="chev" style="font-size:1.3rem">›</span>
+        </div>
+
+        <div class="sec-ttl">Các người uống</div>
+        <div class="card lcard" style="margin-bottom:10px">
+          <span class="lbar" style="background:var(--acc)"></span>
+          <div class="row">
+            <div class="pill-ava">MA</div>
+            <div style="flex:1"><div style="font-weight:650;font-size:.97rem">Minh Anh</div><div class="muted" style="font-size:.8rem">2 thuốc · 1 đơn</div></div>
+            <span class="chev" style="font-size:1.3rem">›</span>
+          </div>
+        </div>
+        <div class="card lcard" style="margin-bottom:14px">
+          <span class="lbar" style="background:var(--sec-bd)"></span>
+          <div class="row">
+            <div class="pill-ava" style="background:var(--sec-bg);color:var(--mute)">MT</div>
+            <div style="flex:1"><div style="font-weight:650;font-size:.97rem">Mama test</div><div class="muted" style="font-size:.8rem">Chưa có thuốc</div></div>
+            <span class="chev" style="font-size:1.3rem">›</span>
+          </div>
+        </div>
+
+        <button class="btn go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> Thêm người uống</button>
+      </div>
+      <nav class="nav">
+        <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Hôm nay</a>
+        <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>Lịch sử</a>
+        <a class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg>Người uống</a>
+        <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--bg)"/><circle cx="15" cy="12" r="2" fill="var(--bg)"/><circle cx="8" cy="18" r="2" fill="var(--bg)"/></svg>Tài khoản</a>
+      </nav>
+    </div></div>
+  </div>
+
+  <!-- 09 THEO DÕI THUỐC (tồn kho) -->
+  <div class="screen">
+    <div class="scLabel"><span class="n">09 · Theo dõi thuốc (tồn kho)</span></div>
+    <div class="frame"><div class="scr">
+      <div class="status"><span>9:41</span><div class="notch"></div><svg class="batt" viewBox="0 0 25 12" fill="none"><rect x="1" y="1" width="21" height="10" rx="3" stroke="currentColor" opacity=".5"/><rect x="3" y="3" width="16" height="6" rx="1.5" fill="currentColor"/></svg></div>
+      <div class="body">
+        <div class="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg> Người uống</div>
+        <div class="ttl2">Theo dõi thuốc</div><div class="sub2">Số còn lại & nhắc mua</div>
+
+        <div style="display:flex;gap:8px;margin:12px 0 4px"><span class="chip on">Tất cả</span><span class="chip">Minh Anh</span><span class="chip">Mama test</span></div>
+
+        <div class="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg> 1 thuốc sắp hết</div>
+
+        <div class="sec-ttl">Minh Anh</div>
+        <div class="strow"><span class="lb" style="background:var(--warn)"></span>
+          <div class="top"><span class="nm">Sắt III hydroxyl (POLYHEMA)</span><span class="badge b-warn">Sắp hết</span></div>
+          <div class="qty">còn <b>13 ống</b> · trừ 1 ống/lần</div>
+          <div class="eta">đủ dùng đến ~29/12/2026 (13 ngày)</div>
+        </div>
+        <div class="strow"><span class="lb" style="background:var(--acc)"></span>
+          <div class="top"><span class="nm">Levetiracetam (LERACET) 500mg</span><span class="badge b-acc">Đủ dùng</span></div>
+          <div class="qty">còn <b>55 viên</b> · trừ 1 viên/lần</div>
+          <div class="eta">đủ dùng đến ~12/01/2027 (27 ngày)</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Hôm nay</a>
+        <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>Lịch sử</a>
+        <a class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg>Người uống</a>
+        <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--bg)"/><circle cx="15" cy="12" r="2" fill="var(--bg)"/><circle cx="8" cy="18" r="2" fill="var(--bg)"/></svg>Tài khoản</a>
+      </nav>
+    </div></div>
+  </div>
+
+  <!-- 10 THÊM / SỬA THUỐC -->
+  <div class="screen">
+    <div class="scLabel"><span class="n">10 · Thêm / sửa thuốc</span></div>
+    <div class="frame"><div class="scr">
+      <div class="status"><span>9:41</span><div class="notch"></div><svg class="batt" viewBox="0 0 25 12" fill="none"><rect x="1" y="1" width="21" height="10" rx="3" stroke="currentColor" opacity=".5"/><rect x="3" y="3" width="16" height="6" rx="1.5" fill="currentColor"/></svg></div>
+      <div class="body" style="overflow-y:auto">
+        <div class="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg> Minh Anh</div>
+        <div class="ttl2">Thêm thuốc</div><div class="sub2">Thêm thuốc cho <b>Minh Anh</b></div>
+
+        <div class="field"><span class="flabel">Tên thuốc</span><div class="inp">Levetiracetam (LERACET) 500mg</div></div>
+        <div class="field2">
+          <div class="field"><span class="flabel">Liều mỗi lần</span><div class="inp">1 viên</div></div>
+          <div class="field"><span class="flabel">Cách dùng</span><div class="inp sel">Sau ăn <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div></div>
+        </div>
+        <div class="field2">
+          <div class="field"><span class="flabel">Giờ nhắc</span><div class="picker">06:50, 19:30 <span class="arw">›</span></div></div>
+          <div class="field"><span class="flabel">Lặp lại</span><div class="picker">Mỗi ngày <span class="arw">›</span></div></div>
+        </div>
+        <div class="field2">
+          <div class="field"><span class="flabel">Bắt đầu</span><div class="inp sel">16/12/2026 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div></div>
+          <div class="field"><span class="flabel">Thời gian dùng</span><div class="picker">Dùng lâu dài <span class="arw">›</span></div></div>
+        </div>
+
+        <div class="preview">Uống 2 lần mỗi ngày, dùng lâu dài từ 16/12/2026.</div>
+
+        <div class="details">
+          <div class="dh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg> Thông tin an toàn & nâng cao <span class="arw">⌄</span></div>
+          <div class="db">
+            <div class="toggleRow">
+              <div class="sw"><span></span></div>
+              <div><div class="tt">Thuốc quan trọng</div><div class="ts">Quên liều này có thể nguy hiểm. Người theo dõi sẽ được báo sớm hơn.</div></div>
+            </div>
+            <div class="field3" style="margin-top:12px">
+              <div class="field" style="margin-top:0"><span class="flabel">Trừ mỗi lần</span><div class="inp">1</div></div>
+              <div class="field" style="margin-top:0"><span class="flabel">Đơn vị</span><div class="inp">viên</div></div>
+              <div class="field" style="margin-top:0"><span class="flabel">Số còn</span><div class="inp">55</div></div>
+            </div>
+            <p class="fhint">Để trống "Số còn" nếu không theo dõi tồn kho.</p>
+            <div class="field"><span class="flabel">Thuộc đơn nào</span><div class="inp sel">Đơn ngày 09/12/2026 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div></div>
+            <div class="field"><span class="flabel">Mô tả viên thuốc</span><div class="inp">Viên nén oval vàng sẫm</div></div>
+            <div class="field"><span class="flabel">Nếu quên liều</span><div class="inp ta ph">Chép theo lời dặn của bác sĩ hoặc dược sĩ</div></div>
+          </div>
+        </div>
+
+        <div class="btnrow">
+          <button class="btn sec">Hủy</button>
+          <button class="btn go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg> Lưu và bật nhắc</button>
+        </div>
+        <div style="height:14px"></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 11 HÔM NAY — MỞ MỘT NGƯỜI -->
+  <div class="screen">
+    <div class="scLabel"><span class="n">11 · Hôm nay — mở một người</span></div>
+    <div class="frame"><div class="scr">
+      <div class="status"><span>9:41</span><div class="notch"></div><svg class="batt" viewBox="0 0 25 12" fill="none"><rect x="1" y="1" width="21" height="10" rx="3" stroke="currentColor" opacity=".5"/><rect x="3" y="3" width="16" height="6" rx="1.5" fill="currentColor"/></svg></div>
+      <div class="body" style="overflow-y:auto">
+        <div class="appbar" style="padding-bottom:8px"><div><div class="d">Minh Anh · hôm nay</div><div class="t" style="font-size:1.2rem">Chi tiết cữ uống</div></div></div>
+
+        <div class="sumbar">
+          <div class="big">2/3</div>
+          <div style="flex:1"><div style="font-weight:600;font-size:.9rem">Còn 1 loại chưa xác nhận</div><div class="prog"><span style="width:66%"></span></div></div>
+        </div>
+
+        <!-- buổi sáng: đã uống -->
+        <div class="bgrp" style="background:var(--buoi-sang-bg)"><span class="bbar" style="background:var(--buoi-sang)"></span>
+          <div class="bhead">
+            <div class="bico" style="background:var(--buoi-sang);color:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2M4.9 4.9l1.4 1.4M2 12h2M20 12h2M17.7 6.3l1.4-1.4M8 18a4 4 0 0 1 8 0"/><path d="M3 18h18M5 22h14"/></svg></div>
+            <div class="bmeta"><div class="bname">Sáng <span class="bt">06:40 · 06:50</span></div><div class="bsub">2 đã uống</div></div>
+            <span class="badge b-acc">Đã uống</span>
+          </div>
+        </div>
+
+        <!-- buổi tối: đến giờ -->
+        <div class="bgrp" style="background:var(--buoi-toi-bg)"><span class="bbar" style="background:var(--buoi-toi)"></span>
+          <div class="bhead">
+            <div class="bico" style="background:var(--buoi-toi);color:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg></div>
+            <div class="bmeta"><div class="bname">Tối <span class="bt">19:30</span></div><div class="bsub">còn 1 loại</div></div>
+            <span class="badge b-due">Đến giờ</span>
+          </div>
+          <div class="bbody">
+            <div class="slot">
+              <div class="med"><span class="dot"></span><div><div class="mn">Levetiracetam (LERACET) 500mg</div><div class="md">1 viên · Sau ăn <span class="badge b-warn" style="margin-left:4px">Quan trọng</span></div></div></div>
+              <button class="btn go" style="margin-top:11px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Xác nhận đã uống</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="muted" style="font-size:.78rem;margin:12px 2px 6px;font-weight:600;text-transform:uppercase;letter-spacing:.05em">Các trạng thái khác</p>
+
+        <!-- ví dụ sớm/muộn -->
+        <div class="bgrp"><span class="bbar" style="background:var(--buoi-trua)"></span>
+          <div class="bhead">
+            <div class="bico" style="background:var(--buoi-trua);color:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19"/></svg></div>
+            <div class="bmeta"><div class="bname">Trưa <span class="bt">12:00</span></div><div class="bsub">1 loại chưa tới</div></div>
+            <span class="badge b-mute">Sắp tới</span>
+          </div>
+          <div class="bbody">
+            <div class="slot">
+              <div class="med"><span class="dot"></span><div><div class="mn">Vitamin D</div><div class="md">1 viên</div></div></div>
+              <button class="btn softdng" style="margin-top:11px;height:40px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Ghi uống sớm…</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ví dụ bỏ lỡ + nếu quên liều -->
+        <div class="bgrp"><span class="bbar" style="background:var(--bad)"></span>
+          <div class="bhead">
+            <div class="bico" style="background:var(--badbg);color:var(--bad)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg></div>
+            <div class="bmeta"><div class="bname">Chiều <span class="bt">15:00</span></div><div class="bsub">1 bỏ lỡ</div></div>
+            <span class="badge b-bad">Bỏ lỡ 1</span>
+          </div>
+          <div class="bbody">
+            <div class="slot">
+              <div class="med miss"><span class="dot">!</span><div><div class="mn">Canxi</div><div class="md">1 viên · Bỏ lỡ · lịch 15:00</div></div></div>
+              <div class="fgnote"><b>Nếu quên liều:</b> Uống ngay khi nhớ ra, nếu gần cữ sau thì bỏ. Hỏi bác sĩ nếu chưa rõ.</div>
+            </div>
+          </div>
+        </div>
+        <div style="height:14px"></div>
+      </div>
+      <nav class="nav">
+        <a class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Hôm nay</a>
+        <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>Lịch sử</a>
+        <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg>Người uống</a>
+        <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--bg)"/><circle cx="15" cy="12" r="2" fill="var(--bg)"/><circle cx="8" cy="18" r="2" fill="var(--bg)"/></svg>Tài khoản</a>
+      </nav>
+    </div></div>
+  </div>
+
+  <!-- 12 TẠO TÀI KHOẢN -->
+  <div class="screen">
+    <div class="scLabel"><span class="n">12 · Tạo tài khoản mới</span></div>
+    <div class="frame"><div class="scr">
+      <div class="status"><span>9:41</span><div class="notch"></div><svg class="batt" viewBox="0 0 25 12" fill="none"><rect x="1" y="1" width="21" height="10" rx="3" stroke="currentColor" opacity=".5"/><rect x="3" y="3" width="16" height="6" rx="1.5" fill="currentColor"/></svg></div>
+      <div class="body">
+        <div class="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg> Quản trị gia đình</div>
+        <div class="ttl2">Tạo tài khoản mới</div><div class="sub2">Thêm người theo dõi hoặc người dùng thuốc</div>
+
+        <div class="field"><span class="flabel">Tên hiển thị</span><div class="inp ph">Ví dụ: Bà Lan</div></div>
+        <div class="field"><span class="flabel">Tên đăng nhập</span><div class="inp ph">balan</div></div>
+        <div class="field"><span class="flabel">Mật khẩu tạm</span><div class="inp ph">tự tạo cho người này</div></div>
+
+        <div class="field"><span class="flabel">Vai trò</span>
+          <div style="display:flex;gap:8px;margin-top:2px">
+            <span class="chip on" style="flex:1;text-align:center">Người dùng thuốc</span>
+            <span class="chip" style="flex:1;text-align:center">Người theo dõi</span>
+          </div>
+        </div>
+        <div class="field"><span class="flabel">Gắn với người uống</span><div class="inp sel">Minh Anh <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div></div>
+
+        <div class="btnrow"><button class="btn sec">Hủy</button><button class="btn go">Tạo tài khoản</button></div>
+      </div>
+      <nav class="nav">
+        <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Hôm nay</a>
+        <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>Lịch sử</a>
+        <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg>Người uống</a>
+        <a class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--bg)"/><circle cx="15" cy="12" r="2" fill="var(--bg)"/><circle cx="8" cy="18" r="2" fill="var(--bg)"/></svg>Tài khoản</a>
+      </nav>
+    </div></div>
+  </div>
+
+</div>
+</body>
+</html>
