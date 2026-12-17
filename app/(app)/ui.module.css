@@ -1425,6 +1425,7 @@ textarea.inp {
   border-radius: 12px;
   padding: 0.75rem 0.875rem;
   background: var(--card);
+  box-shadow: var(--shadow-card);
 }
 .safety > summary {
   font-weight: 600;
@@ -1509,7 +1510,8 @@ textarea.inp {
   margin: 0 auto;
   background: var(--card);
   color: var(--ink);
-  border-radius: 18px 18px 0 0;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  box-shadow: var(--shadow-pop);
   padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
@@ -1915,6 +1917,7 @@ textarea.inp {
   background: var(--card);
   min-height: var(--tap);
   margin: 0;
+  box-shadow: var(--shadow-card);
 }
 .togRowOn {
   border-color: var(--acc);
@@ -2249,11 +2252,12 @@ textarea.inp {
 .skCard {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   padding: 1rem;
   display: flex;
   flex-direction: column;
   gap: 0.625rem;
+  box-shadow: var(--shadow-card);
 }
 .skLine {
   height: 0.9rem;
@@ -2294,6 +2298,7 @@ textarea.inp {
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 0.625rem 0.875rem;
+  box-shadow: var(--shadow-card);
 }
 .personBarLabel {
   font-size: 0.8125rem;
@@ -2545,6 +2550,7 @@ textarea.inp {
   border: 1px solid var(--line);
   border-radius: 14px;
   overflow: hidden;
+  box-shadow: var(--shadow-card);
 }
 .setRow {
   display: flex;
@@ -2968,6 +2974,7 @@ textarea.inp {
   border-radius: var(--radius-card);
   padding: 0.75rem 0.8125rem;
   margin-bottom: 0.625rem;
+  box-shadow: var(--shadow-card);
 }
 .stkMedLow {
   border-color: var(--due-border);
