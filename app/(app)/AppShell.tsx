@@ -132,6 +132,16 @@ export default function AppShell({
   const name = profile.display_name.trim();
   const initial = (name[0] ?? "?").toUpperCase();
 
+  // Tab đang chọn → pill nền trượt tới đó (translateX theo chỉ số). Trang con vẫn
+  // thuộc tab gốc của nó (vd /meds/… → tab Người uống) nhờ startsWith.
+  const tabs = tabsFor(profile.role);
+  const isOn = (href: string) =>
+    href === "/" ? pathname === "/" : pathname.startsWith(href);
+  const activeIndex = Math.max(
+    0,
+    tabs.findIndex((t) => isOn(t.href)),
+  );
+
   return (
     <div className={styles.shell}>
       {/* Thanh tiến trình mảnh trên đỉnh: tự hiện khi có tab đang chuyển trang
@@ -162,11 +172,22 @@ export default function AppShell({
         )}
       </header>
 
-      <main className={styles.main}>{children}</main>
+      <main className={styles.main}>
+        {/* Khóa theo pathname: mỗi lần đổi màn, khối này remount và chạy hoạt họa vào. */}
+        <div key={pathname} className={styles.pageTrans}>
+          {children}
+        </div>
+      </main>
 
-      <nav className={styles.nav}>
-        {tabsFor(profile.role).map((t) => {
-          const on = t.href === "/" ? pathname === "/" : pathname.startsWith(t.href);
+      <nav
+        className={styles.nav}
+        style={
+          { "--navn": tabs.length, "--navi": activeIndex } as React.CSSProperties
+        }
+      >
+        <span className={styles.navPill} aria-hidden="true" />
+        {tabs.map((t) => {
+          const on = isOn(t.href);
           return (
             <Link
               key={t.href}
