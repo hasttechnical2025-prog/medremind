@@ -11,7 +11,7 @@ import {
 import { formatTime } from "@/lib/format";
 import TodayView from "./TodayView";
 import Icon from "./Icon";
-import { Avatar, Button, ProgressBar } from "./ui";
+import { Avatar, ProgressBar } from "./ui";
 import styles from "./ui.module.css";
 
 export type RosterPerson = { id: string; name: string; doses: DoseEvent[] };
@@ -120,7 +120,12 @@ export default function TodayRoster({
   return (
     <div className={styles.roster}>
       {hero ? (
-        <div className={styles.dueHero}>
+        <button
+          type="button"
+          className={styles.dueHero}
+          onClick={() => openPerson(hero.personId)}
+          aria-label={`Mở ${hero.personName} để xác nhận liều ${hero.timeKey}`}
+        >
           <div className={styles.dhLead}>
             <Icon name="clock" /> Cần uống tiếp theo — {hero.timeKey}
           </div>
@@ -129,14 +134,11 @@ export default function TodayRoster({
             {hero.extra > 0 ? ` +${hero.extra} loại` : ""}
           </div>
           <div className={styles.dhSub}>Cữ {hero.buoi}</div>
-          <Button
-            variant="primary"
-            icon={<Icon name="check" />}
-            onClick={() => openPerson(hero.personId)}
-          >
-            Xác nhận đã uống
-          </Button>
-        </div>
+          <div className={styles.dhGo}>
+            <span>Bấm để xem và xác nhận</span>
+            <span className={styles.dhArrow} aria-hidden>›</span>
+          </div>
+        </button>
       ) : null}
 
       {canConfirm && people.length > 1 ? (

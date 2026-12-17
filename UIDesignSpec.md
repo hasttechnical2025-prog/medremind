@@ -102,7 +102,7 @@ Gom về **một bộ dùng chung** (thay cho class một-lần-dùng rải rác
 - **StockRow**: dải màu trái + tên + badge + số còn + hạn dùng (tồn kho).
 
 ### Nhóm 5 — Màn Hôm nay (cốt lõi)
-- **DueHero**: thẻ "Cần uống tiếp theo — HH:mm" (nền `--warnbg`, viền `--due-border`) + nút xác nhận.
+- **DueHero**: thẻ "Cần uống tiếp theo — HH:mm" (nền `--warnbg`, viền `--due-border`) — **thông báo nóng, BẤM CẢ THẺ để mở đúng người + buổi**, không có nút xác nhận riêng (tránh "double one action"; xác nhận chỉ ở chi tiết buổi). Hiện liều kế tiếp kể cả khi còn "sắp tới".
 - **SummaryBar**: "x/y" + progress (khi mở một người).
 - **BuoiGroup**: dải+icon buổi + tên/giờ + badge trạng thái + slot thuốc; nền theo `--buoi-*`.
 - **MedLine / MedMissed**: thuốc trong buổi (chấm + tên + liều + badge); bỏ lỡ = chấm "!" đỏ.
