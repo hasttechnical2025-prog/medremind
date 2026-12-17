@@ -52,8 +52,9 @@ function pickNextDue(
     for (const [k, ds] of slots) {
       const at = ds[0].scheduled_at;
       const st = slotConfirmState(at, ds, now, missedAfterMin);
-      if (st !== "due" && st !== "late") continue; // bỏ lỡ/sớm/đã xong: không đưa vào hero
-      const sev = st === "late" ? 0 : 1;
+      if (st === "done" || st === "missed") continue; // đã xong/bỏ lỡ: không đưa vào hero
+      // Ưu tiên: muộn > đến giờ > sắp tới (vẫn hiện "liều kế tiếp" khi chưa tới giờ).
+      const sev = st === "late" ? 0 : st === "due" ? 1 : 2;
       const pending = ds.filter((d) => d.status !== "taken");
       const first = pending[0] ?? ds[0];
       const pick: HeroPick = {
@@ -102,11 +103,9 @@ export default function TodayRoster({
     [people, now, canConfirm, missedAfterMinutes],
   );
 
-  // Mặc định mở: nếu chỉ 1 người thì mở luôn; nhiều người thì mở người cần để ý nhất.
-  const defaultOpen =
-    people.length === 1
-      ? (rows[0]?.id ?? null)
-      : (rows.find((r) => r.status.level !== "done")?.id ?? null);
+  // Mặc định: 1 người thì mở luôn (vào thẳng chi tiết); nhiều người thì gập gọn
+  // như mockup #1 (tổng quan phẳng + DueHero), bấm người mới xổ ra.
+  const defaultOpen = people.length === 1 ? (rows[0]?.id ?? null) : null;
   const [openId, setOpenId] = useState<string | null>(defaultOpen);
 
   function openPerson(id: string) {
