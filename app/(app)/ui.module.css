@@ -795,6 +795,48 @@
   border-top: 1px dashed var(--line);
 }
 
+/* ===== Phần C: làm thoáng màn Hôm nay ===== */
+/* Trong thẻ người (Hôm nay mở rộng): bỏ thẻ-lồng-thẻ cho buổi — giữ dải màu trái
+   làm dấu buổi, tách buổi bằng vạch mảnh + khoảng trống cho thoáng, phẳng hơn. */
+.pBody .bGroup {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  overflow: visible;
+}
+.pBody .bGroup + .bGroup {
+  margin-top: 0;
+  border-top: 1px solid var(--line);
+}
+.pBody .bHead {
+  background: none;
+  min-height: 60px;
+  padding-left: 1rem;
+}
+.pBody .bBody {
+  border-top: 0;
+  padding-left: 1rem;
+}
+.pBody .bBar {
+  top: 0.875rem;
+  bottom: 0.875rem;
+  width: 4px;
+  left: 2px;
+  border-radius: 999px;
+}
+/* Nhấn mạnh buổi "đến giờ": nền đầu buổi tô nhạt cảnh báo + dải màu đậm hơn
+   (áp cho cả màn người-dùng-đơn lẫn thẻ người). Đặt sau các luật buổi để thắng. */
+.bGroupDue .bHead,
+.pBody .bGroupDue .bHead {
+  background: var(--warnbg);
+}
+.bGroupDue .bBar,
+.pBody .bGroupDue .bBar {
+  width: 6px;
+  background: var(--warn);
+}
+
 /* Chấm tròn rỗng trước liều chưa uống (thay ô tick, tránh bấm nhầm từng dòng). */
 .dot {
   width: 26px;

@@ -675,10 +675,18 @@ export default function TodayView({
 
       {groups.map((g) => {
         const open = openSet.has(g.key);
+        // Buổi có liều đến giờ/trễ → nhấn mạnh (nền đầu buổi + dải màu), chỉ để NHÌN,
+        // không đổi gì về luồng xác nhận.
+        const hasDue = g.slots.some((s) => {
+          const st = stateOf(s);
+          return st === "due" || st === "late";
+        });
         return (
           <section
             key={g.key}
-            className={`${styles.bGroup} ${BUOI_GROUP_CLS[g.key]}`}
+            className={`${styles.bGroup} ${BUOI_GROUP_CLS[g.key]}${
+              hasDue ? ` ${styles.bGroupDue}` : ""
+            }`}
           >
             <span className={styles.bBar} aria-hidden="true" />
             {groupHeader(g, open)}
