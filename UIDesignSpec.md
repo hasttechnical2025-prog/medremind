@@ -38,12 +38,12 @@ Nguồn duy nhất: **`design/tokens.css`** (có sẵn bảng sáng + tối). KH
 Thang **4 · 8 · 12 · 16 · 20 · 24**. Padding màn ngang 16. Giữa các card 10–12. Chỉ dùng các bậc này.
 
 ### Bo góc & bóng
-- Card 16px (`--radius-card`) · Button 14px (`--radius-btn`) · Chip bo tròn (`--radius-chip`) · Sheet 20px.
-- Bóng card nhẹ: `0 2px 10px rgba(15,76,69,.05)` (teal rất nhạt). Sheet/overlay bóng rõ hơn.
+- Card 16px (`--radius-card`) · Button chuẩn 14px (`--radius-btn`), nút nhỏ 12px · Chip bo tròn (`--radius-chip`) · Ô nhập 10px (`--radius-field`) · Sheet 20px (`--radius-sheet`) · pill (`--radius-pill`).
+- Bóng lấy từ token, KHÔNG viết hex rời: card `--shadow-card` (teal rất nhạt, 2 lớp), sheet/overlay `--shadow-pop` (rõ hơn). Dark mode có bản bóng riêng.
 
 ### Vùng chạm & chuyển động
-- Vùng chạm **tối thiểu 48px** (nâng từ 44px cũ, cho cảm giác app + người lớn tuổi).
-- Thời lượng: nhanh **120ms** · thường **200ms** · sheet trượt **240ms**. Easing `ease-out`. Press state: giảm độ sáng hoặc scale .98.
+- Vùng chạm **tối thiểu 44px** (`--tap`, chuẩn bắt buộc theo CLAUDE.md); nút chính/control quan trọng nhắm 48px.
+- Thời lượng từ token: `--dur-fast` 120ms · `--dur` 200ms · `--dur-slow` 240ms (sheet trượt). Easing `--ease` (cubic-bezier .2 .7 .2 1). Press state: scale .975 + hơi tối (mọi nút); control chọn (chip/thứ) đổi màu mượt theo `--dur-fast`.
 
 ## 3. App Shell (khung chung — MỌI màn kế thừa)
 Một component `AppHeader` + một `BottomNav` + một lớp padding chuẩn. Không màn nào tự dựng header riêng.
@@ -59,12 +59,12 @@ Một component `AppHeader` + một `BottomNav` + một lớp padding chuẩn. K
 
 ## 5. Danh mục component (định nghĩa một lần)
 Gom về một bộ dùng chung (thay cho các class một-lần-dùng như `navRow`, `stkChip`, `medStock`… đang rải rác).
-- **Button**: `primary` (nền teal), `secondary` (nền `--sec-bg` + viền), `danger` (viền `--bad`), `ghost`. Cao 48, bo 14, icon trái tùy chọn, có press + disabled.
+- **Button**: `primary` (nền teal), `secondary` (nền `--sec-bg` + viền), `danger` (viền/nền `--bad`), `ghost`. Nút chuẩn bo **14px** (`--radius-btn`), nút nhỏ **12px**; icon trái tùy chọn, **mọi nút có press (scale .975)** + disabled. (Hiện là các class chung trong `ui.module.css` — `go`/`sec`/`dngBtn`/`dngGo`/`ghostBtn`/`pillBtn`/`saveBtn`/`doneBtn`… — đã đồng nhất bo góc + press; lever sau gom thành component React `<Button>`.)
 - **Card**: nền `--card`, viền `--line`, bo 16, bóng nhẹ, padding 14. Biến thể `lcard` có **dải màu trái** 5px theo trạng thái.
 - **ListRow**: avatar/icon trái · (tiêu đề + phụ đề) · badge/chevron phải. Dùng cho người uống, tài khoản, lịch sử, tồn kho.
-- **Chip / SegmentedPills**: lọc (Tất cả / tên người), chọn vai trò. `on` = nền teal.
-- **Badge**: nhãn trạng thái — `warn` (Quan trọng / Sắp hết / Đến giờ), `acc` (Đủ dùng / Đã kết nối / Đã đặt), `mute` (vai trò phụ), `bad` (Bỏ lỡ).
-- **Field**: nhãn (.8rem/600) + input/select/textarea (cao 48, bo 14, viền `--sec-bd`) + hint (.74rem `--mute`) + dòng lỗi. Bố cục 1 / 2 / 3 cột (`field2`, `field3`).
+- **Chip / SegmentedPills**: lọc (Tất cả / tên người) = `stkChip` (viên bo tròn `--radius-chip`, viền `--sec-bd`, cao 44); chọn thứ trong tuần = `sheetDay` (nút chữ nhật bo 12, viền `--sec-bd`). `on` = nền `--acc`, đổi màu mượt. (Class cũ `.chip/.chipOn` đã **xóa** — không dùng.)
+- **Badge**: nhãn trạng thái, **một kiểu chung** (bo **8px**, .72rem/700) — `warn` (Quan trọng / Sắp hết / Đến giờ), `acc` (Đủ dùng / Đã kết nối / Đã đặt), `mute` (vai trò phụ), `bad` (Bỏ lỡ). Chip vai trò (`accRl`+`chipUser`/`chipFollower`) là nhãn **định danh**, giữ dạng pill riêng.
+- **Field**: nhãn (.8rem/600) + input/select/textarea (cao 44, bo **10px** `--radius-field`, viền `--line`, **focus = vòng teal 2px** `--acc`) + hint (.74rem `--mute`) + dòng lỗi. Bố cục 1 / 2 / 3 cột (`field2`, `field3`).
 - **Picker** (mở Sheet): ô tóm tắt + mũi tên `›`.
 - **Sheet**: bottom sheet cho giờ nhắc, lặp lại, thời gian dùng.
 - **SectionTitle**: tiêu đề mục chữ nhỏ in hoa.
@@ -99,8 +99,8 @@ Không viết cứng tên người / màu riêng / tên bot trong UI; khác bi�
 - `design/ui-redesign-preview-2.html` — 6 màn: Đăng nhập, Người uống (danh sách), Theo dõi thuốc, Thêm/sửa thuốc, Hôm nay (mở một người: đến giờ/sớm-muộn/bỏ lỡ), Tạo tài khoản.
 - `design/tokens.css` — nguồn màu. (Biểu đồ "Thống kê 30 ngày" trong mockup gốc: **đã bỏ**, không làm.)
 
-## 12. Thứ tự dời màn (reskin)
-1. Chuẩn hóa `tokens.css` (thêm thang chữ/space/radius/elevation/motion nếu thiếu) + dựng shell (AppHeader, BottomNav) + bộ component mục 5.
-2. Dời **màn Hôm nay** lên hệ thống trước (màn trụ), DK duyệt máy thật.
-3. Nhân ra các màn còn lại theo đúng component + mẫu màn.
-4. Xóa dần các class một-lần-dùng cũ trong `ui.module.css`.
+## 12. Thứ tự dời màn (reskin) — trạng thái 17/12/2026
+1. ✅ Chuẩn hóa `tokens.css` (thang space/radius/shadow/motion) + xử lý shell (AppHeader/BottomNav: bóng mềm, bỏ gạch nav, press).
+2. ✅ Dời **màn Hôm nay** lên hệ thống trước (màn trụ), DK duyệt máy thật.
+3. ✅ Đồng nhất các màn còn lại: bề mặt/bóng, badge, nút, chip, ô nhập — cùng một ngôn ngữ (6 bước).
+4. ◻ Đang dần: xóa class một-lần-dùng cũ (đã xóa `.chip/.chipOn`). **Lever sâu kế tiếp:** tách component React dùng chung (`<Button>`/`<Badge>`/`<Card>`) thay các class rời rạc — cần plan riêng khi DK muốn.
