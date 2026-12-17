@@ -481,9 +481,9 @@
 }
 
 .badge {
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 0.25rem 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.1875rem 0.5rem;
   border-radius: 8px;
   background: var(--line);
   color: var(--mute);
@@ -1741,10 +1741,10 @@ textarea.inp {
 }
 .critBadge {
   margin-left: 0.5rem;
-  font-size: 0.6875rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  padding: 0.125rem 0.4rem;
-  border-radius: 7px;
+  padding: 0.1875rem 0.5rem;
+  border-radius: 8px;
   background: var(--badbg);
   color: var(--bad);
   white-space: nowrap;
@@ -2922,7 +2922,7 @@ textarea.inp {
   border: 1px solid var(--sec-bd);
   background: var(--card);
   color: var(--ink);
-  min-height: 36px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   text-decoration: none;
@@ -3033,10 +3033,10 @@ textarea.inp {
   margin-top: 0.5625rem;
 }
 .stkBdg {
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  padding: 0.1875rem 0.625rem;
-  border-radius: 999px;
+  padding: 0.1875rem 0.5rem;
+  border-radius: 8px;
   white-space: nowrap;
 }
 .stkBdgOk {
