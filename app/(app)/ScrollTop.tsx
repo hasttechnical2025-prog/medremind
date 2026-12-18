@@ -1,16 +1,31 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
+import { resetBodyScroll } from "@/lib/scrollLock";
+
+function ScrollResetInner() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const key = `${pathname}?${searchParams.toString()}`;
+
+  useEffect(() => {
+    resetBodyScroll();
+    window.scrollTo(0, 0);
+  }, [key]);
+
+  return null;
+}
 
 /**
- * Mỗi lần đổi tab/trang: cuộn về đầu trang, không giữ vị trí cuộn của tab trước.
- * (Next App Router đôi khi không tự reset cuộn khi các trang chung layout.)
+ * Mỗi lần đổi tab/trang (kể cả query ?p=...): mở khóa cuộn nếu còn kẹt từ overlay cũ
+ * và cuộn về đầu trang.
  */
 export default function ScrollTop() {
-  const pathname = usePathname();
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
-  return null;
+  return (
+    <Suspense fallback={null}>
+      <ScrollResetInner />
+    </Suspense>
+  );
 }
