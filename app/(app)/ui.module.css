@@ -47,7 +47,7 @@
 
 /* Large Title tab gốc: tên màn trái + avatar góc phải (bấm sang Tài khoản). */
 .rootHeader {
-  padding: 2px 1rem 0.75rem;
+  padding: 2px 1rem 0.625rem;
   margin-top: -26px;
   display: flex;
   align-items: flex-end;
@@ -61,11 +61,11 @@
   min-width: 0;
 }
 .rootTitle {
-  margin: 0.125rem 0 0;
-  font-size: 1.6rem;
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  line-height: 1.15;
+  margin: 0.1rem 0 0;
+  font-size: 1.3rem;
+  font-weight: 780;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 .headAva {
   width: 38px;

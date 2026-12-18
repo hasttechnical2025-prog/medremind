@@ -68,43 +68,115 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ===== Sticky Date Header (nhóm ngày phẳng, không đóng hộp accordion) ===== */
-.dateSection {
+/* ===== Thẻ ngày gập/mở gọn gàng (chỉ mở 1 ngày tại một thời điểm) ===== */
+.dayList {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.dateSticky {
-  position: sticky;
-  top: 0;
-  z-index: 8;
-  margin: 0 -16px;
-  padding: 9px 20px;
+.dayCard {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.dayHead {
+  width: 100%;
+  min-height: 54px;
+  border: 0;
+  background: transparent;
+  padding: 11px 14px;
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  background: var(--bg);
-  border-bottom: 1px solid var(--line);
-}
-
-/* Khi hiển thị trực tiếp ở tab gốc (chế độ 1 người), dính sát ngay dưới rootStickyBar. */
-.dateStickyRoot {
-  top: calc(44px + env(safe-area-inset-top));
-}
-
-.dateLbl {
-  font-size: 0.82rem;
-  font-weight: 750;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+  font-family: inherit;
   color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background var(--dur-fast);
 }
 
-.dateMini {
-  font-size: 0.76rem;
+.dayHead:active {
+  background: var(--sec-bg);
+}
+
+.dayDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex: none;
+}
+
+.dayDotOk {
+  background: var(--acc);
+}
+
+.dayDotWarn {
+  background: var(--warn);
+}
+
+.dayDotBad {
+  background: var(--bad);
+}
+
+.dayInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dayTitle {
+  font-size: 0.92rem;
+  font-weight: 730;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.daySub {
+  font-size: 0.78rem;
   font-weight: 600;
   color: var(--mute);
-  white-space: nowrap;
+}
+
+.daySubWarn {
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: var(--warn);
+}
+
+.daySubBad {
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: var(--bad);
+}
+
+.dayChev {
+  width: 18px;
+  height: 18px;
+  color: var(--mute);
+  flex: none;
+  transition: transform 180ms var(--ease);
+}
+
+.dayChevOpen {
+  transform: rotate(90deg);
+}
+
+.dayBody {
+  border-top: 1px solid var(--line);
+}
+
+.dayInnerGroup {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
 }
 
 .moreIcon {

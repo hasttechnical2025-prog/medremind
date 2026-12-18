@@ -77,13 +77,20 @@ function groupByDate(doses: DoseEvent[], todayKey: string): DateGroup[] {
   return groups;
 }
 
-// Tóm tắt một ngày cho thanh tiêu đề dính đỉnh: chỉ ĐẾM (không phán xét y khoa).
-function dayMini(rows: DoseEvent[]): string {
+// Tóm tắt một ngày cho thẻ gập/mở: chỉ ĐẾM (không phán xét y khoa).
+function daySummary(rows: DoseEvent[]): {
+  text: string;
+  tone: "ok" | "warn" | "bad";
+} {
   let ok = 0;
   let late = 0;
   let early = 0;
   let missed = 0;
   for (const d of rows) {
+    if (d.medication?.as_needed) {
+      ok++;
+      continue;
+    }
     const k = adherenceBadge(d.status, d.scheduled_at, d.taken_at).kind;
     if (k === "bad") missed++;
     else if (k === "late") late++;
@@ -95,7 +102,28 @@ function dayMini(rows: DoseEvent[]): string {
   if (missed > 0) parts.push(`Bỏ lỡ ${formatNumber(missed)}`);
   if (late > 0) parts.push(`Trễ ${formatNumber(late)}`);
   if (early > 0) parts.push(`Sớm ${formatNumber(early)}`);
-  return `${formatNumber(total)} liều · ${parts.length ? parts.join(" · ") : "Đúng giờ"}`;
+  const tone = missed > 0 ? "bad" : late > 0 || early > 0 ? "warn" : "ok";
+  return {
+    text: `${formatNumber(total)} liều · ${parts.length ? parts.join(" · ") : "Đúng giờ"}`,
+    tone,
+  };
+}
+
+function DayChevron({ open }: { open: boolean }) {
+  return (
+    <svg
+      className={open ? `${s.dayChev} ${s.dayChevOpen}` : s.dayChev}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M9 6l6 6-6 6" />
+    </svg>
+  );
 }
 
 function PersonHistoryBody({
@@ -127,6 +155,8 @@ function PersonHistoryBody({
 }) {
   const shown = showAll ? doses : recent;
   const groups = useMemo(() => groupByDate(shown, todayKey), [shown, todayKey]);
+  // Mặc định gập gọn tất cả thẻ ngày; mở 1 ngày thì ngày khác tự động gập lại.
+  const [openDateKey, setOpenDateKey] = useState<string | null>(null);
 
   return (
     <div className={s.stack}>
@@ -160,87 +190,122 @@ function PersonHistoryBody({
             : "Chưa có lần uống nào được ghi nhận."}
         </p>
       ) : (
-        groups.map((g) => (
-          <section key={g.key} className={s.dateSection}>
-            <div
-              className={
-                inRootTab ? `${s.dateSticky} ${s.dateStickyRoot}` : s.dateSticky
-              }
-            >
-              <span className={s.dateLbl}>{g.header}</span>
-              <span className={s.dateMini}>{dayMini(g.rows)}</span>
-            </div>
+        <div className={s.dayList}>
+          {groups.map((g) => {
+            const isOpen = openDateKey === g.key;
+            const info = daySummary(g.rows);
+            const dotCls =
+              info.tone === "bad"
+                ? s.dayDotBad
+                : info.tone === "warn"
+                  ? s.dayDotWarn
+                  : s.dayDotOk;
+            const subCls =
+              info.tone === "bad"
+                ? s.daySubBad
+                : info.tone === "warn"
+                  ? s.daySubWarn
+                  : s.daySub;
 
-            <InsetGroup>
-              {g.rows.map((d) => {
-                const isPrn = Boolean(d.medication?.as_needed);
-                const hasOverride = Boolean(d.override_reason?.trim());
-                const badge = adherenceBadge(d.status, d.scheduled_at, d.taken_at);
-                const badgeLabel = hasOverride
-                  ? "Ghi đè"
-                  : isPrn
-                    ? "Khi cần"
-                    : badge.label;
-                const badgeTone: BadgeTone = hasOverride
-                  ? "late"
-                  : isPrn
-                    ? "mute"
-                    : mapBadgeTone(badge.kind);
-                const icoName = hasOverride
-                  ? "alert"
-                  : isPrn
-                    ? "pill"
-                    : badge.kind === "ok"
-                      ? "check"
-                      : badge.kind === "bad"
-                        ? "alert"
-                        : "clock";
-                const iconTone: IconBoxTone = hasOverride
-                  ? "warn"
-                  : isPrn
-                    ? "acc"
-                    : mapIconTone(badge.kind);
-                const canAdmin =
-                  isAdmin && (d.status === "taken" || d.status === "missed");
-                const sub = isPrn
-                  ? `Uống lúc ${formatTime(d.taken_at ?? d.scheduled_at)}${
-                      hasOverride
-                        ? ` · Lý do: ${d.override_reason}`
-                        : " · Dùng khi cần"
-                    }`
-                  : d.taken_at
-                    ? `Uống lúc ${formatTime(d.taken_at)} · lịch ${formatTime(d.scheduled_at)}`
-                    : `Lịch ${formatTime(d.scheduled_at)}`;
+            return (
+              <section key={g.key} className={s.dayCard}>
+                <button
+                  type="button"
+                  className={s.dayHead}
+                  aria-expanded={isOpen}
+                  onClick={() =>
+                    setOpenDateKey((cur) => (cur === g.key ? null : g.key))
+                  }
+                >
+                  <span className={`${s.dayDot} ${dotCls}`} aria-hidden="true" />
+                  <span className={s.dayInfo}>
+                    <span className={s.dayTitle}>{g.header}</span>
+                    <span className={subCls}>{info.text}</span>
+                  </span>
+                  <DayChevron open={isOpen} />
+                </button>
 
-                return (
-                  <InsetRow
-                    key={d.id}
-                    icon={<Icon name={icoName} />}
-                    iconTone={iconTone}
-                    title={d.medication.name}
-                    subtitle={sub}
-                    trailing={
-                      <>
-                        <Badge tone={badgeTone}>{badgeLabel}</Badge>
-                        {canAdmin ? (
-                          <span className={s.moreIcon} aria-hidden="true">
-                            <Icon name="more" />
-                          </span>
-                        ) : null}
-                      </>
-                    }
-                    onClick={canAdmin ? () => onSelectDose(d) : undefined}
-                    aria-label={
-                      canAdmin
-                        ? `Thao tác với ${d.medication.name}, ${badgeLabel}`
-                        : undefined
-                    }
-                  />
-                );
-              })}
-            </InsetGroup>
-          </section>
-        ))
+                {isOpen ? (
+                  <div className={s.dayBody}>
+                    <InsetGroup className={s.dayInnerGroup}>
+                      {g.rows.map((d) => {
+                        const isPrn = Boolean(d.medication?.as_needed);
+                        const hasOverride = Boolean(d.override_reason?.trim());
+                        const badge = adherenceBadge(
+                          d.status,
+                          d.scheduled_at,
+                          d.taken_at,
+                        );
+                        const badgeLabel = hasOverride
+                          ? "Ghi đè"
+                          : isPrn
+                            ? "Khi cần"
+                            : badge.label;
+                        const badgeTone: BadgeTone = hasOverride
+                          ? "late"
+                          : isPrn
+                            ? "mute"
+                            : mapBadgeTone(badge.kind);
+                        const icoName = hasOverride
+                          ? "alert"
+                          : isPrn
+                            ? "pill"
+                            : badge.kind === "ok"
+                              ? "check"
+                              : badge.kind === "bad"
+                                ? "alert"
+                                : "clock";
+                        const iconTone: IconBoxTone = hasOverride
+                          ? "warn"
+                          : isPrn
+                            ? "acc"
+                            : mapIconTone(badge.kind);
+                        const canAdmin =
+                          isAdmin &&
+                          (d.status === "taken" || d.status === "missed");
+                        const sub = isPrn
+                          ? `Uống lúc ${formatTime(d.taken_at ?? d.scheduled_at)}${
+                              hasOverride
+                                ? ` · Lý do: ${d.override_reason}`
+                                : " · Dùng khi cần"
+                            }`
+                          : d.taken_at
+                            ? `Uống lúc ${formatTime(d.taken_at)} · lịch ${formatTime(d.scheduled_at)}`
+                            : `Lịch ${formatTime(d.scheduled_at)}`;
+
+                        return (
+                          <InsetRow
+                            key={d.id}
+                            icon={<Icon name={icoName} />}
+                            iconTone={iconTone}
+                            title={d.medication.name}
+                            subtitle={sub}
+                            trailing={
+                              <>
+                                <Badge tone={badgeTone}>{badgeLabel}</Badge>
+                                {canAdmin ? (
+                                  <span className={s.moreIcon} aria-hidden="true">
+                                    <Icon name="more" />
+                                  </span>
+                                ) : null}
+                              </>
+                            }
+                            onClick={canAdmin ? () => onSelectDose(d) : undefined}
+                            aria-label={
+                              canAdmin
+                                ? `Thao tác với ${d.medication.name}, ${badgeLabel}`
+                                : undefined
+                            }
+                          />
+                        );
+                      })}
+                    </InsetGroup>
+                  </div>
+                ) : null}
+              </section>
+            );
+          })}
+        </div>
       )}
 
       {hasOlder ? (
@@ -388,6 +453,7 @@ export default function HistoryRoster({
       >
         {activeRow ? (
           <PersonHistoryBody
+            key={activeRow.id}
             personId={activeRow.id}
             personName={activeRow.name}
             doses={activeRow.doses}
