@@ -30,18 +30,20 @@ export const getMyNotifyPrefs = cache(async (): Promise<NotifyPrefs | null> => {
   if (!user) return null;
   const { data } = await supabase
     .from("mr_profiles")
-    .select("notify_push, notify_telegram, telegram_chat_id")
+    .select("notify_push, notify_telegram, notify_critical_admin, telegram_chat_id")
     .eq("id", user.id)
     .maybeSingle();
   if (!data) return null;
   const row = data as {
     notify_push: boolean;
     notify_telegram: boolean;
+    notify_critical_admin: boolean;
     telegram_chat_id: number | null;
   };
   return {
     notify_push: row.notify_push,
     notify_telegram: row.notify_telegram,
+    notify_critical_admin: row.notify_critical_admin,
     telegram_connected: row.telegram_chat_id != null,
   };
 });

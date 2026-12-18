@@ -22,7 +22,13 @@ function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
   return out;
 }
 
-export default function Notifications({ initial }: { initial: NotifyPrefs }) {
+export default function Notifications({
+  initial,
+  isAdmin = false,
+}: {
+  initial: NotifyPrefs;
+  isAdmin?: boolean;
+}) {
   const [standalone, setStandalone] = useState(true);
   const [perm, setPerm] = useState<PermState>("default");
   const [subscribed, setSubscribed] = useState(false);
@@ -30,6 +36,7 @@ export default function Notifications({ initial }: { initial: NotifyPrefs }) {
 
   const [push, setPush] = useState(initial.notify_push);
   const [telegram, setTelegram] = useState(initial.notify_telegram);
+  const [critAdmin, setCritAdmin] = useState(initial.notify_critical_admin);
   const [tgConnected] = useState(initial.telegram_connected);
   const [linkCode, setLinkCode] = useState<{
     code: string;
@@ -138,12 +145,17 @@ export default function Notifications({ initial }: { initial: NotifyPrefs }) {
     setBusy(false);
   }
 
-  async function setPref(next: { push?: boolean; telegram?: boolean }) {
+  async function setPref(next: {
+    push?: boolean;
+    telegram?: boolean;
+    criticalAdmin?: boolean;
+  }) {
     try {
       await createClient().rpc("mr_set_my_prefs", {
         p_large_text: null,
         p_notify_push: next.push ?? null,
         p_notify_telegram: next.telegram ?? null,
+        p_notify_critical_admin: next.criticalAdmin ?? null,
       });
     } catch {
       // Lần tải lại sau sẽ đồng bộ với server.
@@ -253,6 +265,31 @@ export default function Notifications({ initial }: { initial: NotifyPrefs }) {
           />
         }
       />
+
+      {/* Cảnh báo thuốc quan trọng cho Admin (M3) */}
+      {isAdmin ? (
+        <InsetRow
+          icon={<Icon name="alertTri" />}
+          iconTone={critAdmin ? "bad" : "mute"}
+          title="Cảnh báo thuốc quan trọng"
+          subtitle="Báo ngay khi có thuốc quan trọng quá giờ chưa xác nhận"
+          trailing={
+            <Switch
+              checked={critAdmin}
+              onChange={(next) => {
+                setCritAdmin(next);
+                void setPref({ criticalAdmin: next });
+                showToast(
+                  next
+                    ? "Đã bật cảnh báo thuốc quan trọng."
+                    : "Đã tắt cảnh báo thuốc quan trọng.",
+                );
+              }}
+              aria-label="Cảnh báo thuốc quan trọng"
+            />
+          }
+        />
+      ) : null}
 
       {/* Kết nối Telegram */}
       {tgConnected ? (

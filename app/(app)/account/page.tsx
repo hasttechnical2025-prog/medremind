@@ -44,7 +44,7 @@ export default async function AccountPage() {
       {notifyPrefs ? (
         <>
           <div className={s.secTitle}>Thông báo</div>
-          <Notifications initial={notifyPrefs} />
+          <Notifications initial={notifyPrefs} isAdmin={isAdmin} />
         </>
       ) : null}
 

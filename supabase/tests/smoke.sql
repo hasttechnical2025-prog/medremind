@@ -233,5 +233,26 @@ do $$ declare ev uuid; st numeric; gen int; begin
   select stock_qty into st from mr_medications where id='20000000-0000-0000-0000-000000000009';
   if st <> 8 then raise exception 'tồn kho sau 2 lần uống phải là 8, got %', st; end if;
 end $$;
+-- 14. cảnh báo admin thuốc quan trọng (M3): chỉ claim thuốc is_critical=true, không nhắc trùng
+do $$ declare a int; b int; begin
+  -- Đặt lại một liều thuốc quan trọng (2000...0001) và một liều thường (2000...0002) quá 20 phút
+  update mr_dose_events set status='scheduled', taken_at=null, scheduled_at=now()-interval '20 minutes', admin_alerted_at=null
+   where id=(select id from mr_dose_events where medication_id='20000000-0000-0000-0000-000000000001' order by scheduled_at limit 1);
+  update mr_dose_events set status='scheduled', taken_at=null, scheduled_at=now()-interval '20 minutes', admin_alerted_at=null
+   where id=(select id from mr_dose_events where medication_id='20000000-0000-0000-0000-000000000002' order by scheduled_at limit 1);
+  set local role service_role;
+  select count(*) into a from mr_claim_admin_critical_alerts();
+  select count(*) into b from mr_claim_admin_critical_alerts();
+  reset role;
+  if a <> 1 then raise exception 'admin critical alert phải claim đúng 1 liều quan trọng, got %', a; end if;
+  if b <> 0 then raise exception 'admin critical alert lần 2 phải 0 (chống nhắc trùng), got %', b; end if;
+  -- admin tự bật/tắt tùy chọn qua mr_set_my_prefs
+  set local role authenticated;
+  set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
+  perform mr_set_my_prefs(null, null, null, false);
+  reset role;
+  if (select notify_critical_admin from mr_profiles where id='00000000-0000-0000-0000-0000000000a1') is not false
+    then raise exception 'notify_critical_admin phải tắt được qua mr_set_my_prefs'; end if;
+end $$;
 rollback;
 select 'SMOKE TEST PASSED' as result;

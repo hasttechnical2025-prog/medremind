@@ -1,7 +1,7 @@
 // Nội dung thông báo đẩy và tin Telegram (cố định theo docs/02-UX-UI mục "Nội dung...").
 // Mọi giờ/số đi qua lib/format.ts (CLAUDE.md: cấm tự ghép chuỗi ngày/số ở nơi khác).
-import { formatTime, formatNumber } from "@/lib/format";
-import { escapeHtml } from "@/lib/telegram";
+import { formatTime, formatNumber } from "./format";
+import { escapeHtml } from "./telegram";
 
 export interface MedLine {
   name: string;
@@ -116,6 +116,39 @@ export function followerTelegram(g: FollowerGroup): string {
   );
   return [
     `<b>Cần để ý · ${escapeHtml(g.personName)} chưa xác nhận ${k} loại thuốc lúc ${hhmm}</b> (đã quá ${m} phút).${crit}`,
+    ...lines,
+  ].join("\n");
+}
+
+export interface AdminCriticalGroup {
+  personName: string;
+  scheduledAtISO: string;
+  overdueMinutes: number;
+  medNames: string[];
+}
+
+/** Thông báo đẩy cảnh báo admin khi có thuốc quan trọng quá giờ chưa xác nhận (M3). */
+export function adminCriticalPush(g: AdminCriticalGroup): PushPayload {
+  const hhmm = formatTime(g.scheduledAtISO);
+  const k = formatNumber(g.medNames.length);
+  const m = formatNumber(g.overdueMinutes);
+  return {
+    title: `Thuốc quan trọng chưa uống · ${g.personName}`,
+    body: `Chưa xác nhận ${k} thuốc quan trọng lúc ${hhmm} (đã quá ${m} phút).`,
+    tag: `admin-crit-${g.scheduledAtISO}-${g.personName}`,
+    url: "/",
+  };
+}
+
+/** Tin Telegram cảnh báo admin thuốc quan trọng chưa uống (HTML đã escape, M3). */
+export function adminCriticalTelegram(g: AdminCriticalGroup): string {
+  const hhmm = formatTime(g.scheduledAtISO);
+  const k = formatNumber(g.medNames.length);
+  const m = formatNumber(g.overdueMinutes);
+  const lines = g.medNames.map((name) => `• ${escapeHtml(name)} (quan trọng)`);
+  return [
+    `<b>Thuốc quan trọng chưa uống · ${escapeHtml(g.personName)}</b>`,
+    `Chưa xác nhận ${k} thuốc quan trọng lúc ${hhmm} (đã quá ${m} phút).`,
     ...lines,
   ].join("\n");
 }

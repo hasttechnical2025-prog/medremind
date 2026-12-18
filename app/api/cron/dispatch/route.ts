@@ -11,6 +11,8 @@ import {
   reminderTelegram,
   followerPush,
   followerTelegram,
+  adminCriticalPush,
+  adminCriticalTelegram,
 } from "@/lib/messages";
 
 export const runtime = "nodejs";
@@ -31,6 +33,13 @@ interface AlertRow {
   r_scheduled_at: string;
   r_med_name: string;
   r_is_critical: boolean;
+}
+
+interface AdminCriticalRow {
+  r_event_id: string;
+  r_person_id: string;
+  r_scheduled_at: string;
+  r_med_name: string;
 }
 
 const PROFILE_COLS = "id, notify_push, notify_telegram, telegram_chat_id";
@@ -205,6 +214,61 @@ async function dispatchFollowerAlerts(admin: SupabaseClient, alerts: AlertRow[])
   return sent;
 }
 
+/** Báo admin (đã bật notify_critical_admin) khi có thuốc quan trọng quá giờ chưa xác nhận (M3). */
+async function dispatchAdminCriticalAlerts(
+  admin: SupabaseClient,
+  rows: AdminCriticalRow[],
+): Promise<number> {
+  if (!rows.length) return 0;
+
+  const { data: adminData } = await admin
+    .from("mr_profiles")
+    .select(PROFILE_COLS)
+    .eq("role", "admin")
+    .eq("active", true)
+    .eq("notify_critical_admin", true);
+  const admins = (adminData as NotifyRecipient[]) ?? [];
+  if (!admins.length) return 0;
+
+  const groups = groupBy(rows, (r) => `${r.r_person_id}__${r.r_scheduled_at}`);
+  const personIds = [...new Set(rows.map((r) => r.r_person_id))];
+  const { data: peopleData } = await admin
+    .from("mr_people")
+    .select("id, display_name")
+    .in("id", personIds);
+  const people = new Map(
+    ((peopleData as { id: string; display_name: string }[]) ?? []).map((p) => [p.id, p]),
+  );
+
+  const now = Date.now();
+  let sent = 0;
+  for (const grpRows of groups.values()) {
+    const first = grpRows[0];
+    const person = people.get(first.r_person_id);
+    if (!person) continue;
+
+    const overdueMinutes = Math.max(
+      0,
+      Math.round((now - new Date(first.r_scheduled_at).getTime()) / 60000),
+    );
+    const group = {
+      personName: person.display_name,
+      scheduledAtISO: first.r_scheduled_at,
+      overdueMinutes,
+      medNames: grpRows.map((r) => r.r_med_name),
+    };
+    const content = {
+      push: adminCriticalPush(group),
+      telegram: adminCriticalTelegram(group),
+    };
+    for (const target of admins) {
+      await notifyRecipient(admin, target, content);
+    }
+    sent += 1;
+  }
+  return sent;
+}
+
 async function handle(req: Request) {
   if (!isAuthorizedCron(req)) {
     return NextResponse.json({ error: "forbidden" }, { status: 401 });
@@ -224,7 +288,16 @@ async function handle(req: Request) {
   if (alertErr) console.error("claim_alerts_error", alertErr.message);
   const alerts = await dispatchFollowerAlerts(admin, (alertData as AlertRow[]) ?? []);
 
-  return NextResponse.json({ ok: true, reminders, alerts });
+  const { data: adminCritData, error: adminCritErr } = await admin.rpc(
+    "mr_claim_admin_critical_alerts",
+  );
+  if (adminCritErr) console.error("claim_admin_crit_error", adminCritErr.message);
+  const adminAlerts = await dispatchAdminCriticalAlerts(
+    admin,
+    (adminCritData as AdminCriticalRow[]) ?? [],
+  );
+
+  return NextResponse.json({ ok: true, reminders, alerts, adminAlerts });
 }
 
 export { handle as GET, handle as POST };
