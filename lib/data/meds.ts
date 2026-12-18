@@ -134,3 +134,24 @@ export async function getAsNeededByPeople(
   }
   return map;
 }
+
+/** Danh sách tên thuốc đã từng nhập trong gia đình (không trùng, dùng cho gợi ý nhanh). */
+export async function getFamilyMedNames(
+  supabase: SupabaseClient,
+): Promise<string[]> {
+  const { data } = await supabase
+    .from("mr_medications")
+    .select("name")
+    .order("created_at", { ascending: false })
+    .limit(100);
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const r of (data as { name: string }[] | null) ?? []) {
+    const clean = r.name.trim();
+    const key = clean.toLowerCase();
+    if (!clean || seen.has(key)) continue;
+    seen.add(key);
+    out.push(clean);
+  }
+  return out;
+}

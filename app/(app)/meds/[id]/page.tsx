@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getMyProfile } from "@/lib/data/profile";
-import { getMed, getPrescriptionsForPerson } from "@/lib/data/meds";
+import { getFamilyMedNames, getMed, getPrescriptionsForPerson } from "@/lib/data/meds";
 import MedForm from "../MedForm";
 
 export const dynamic = "force-dynamic";
@@ -20,8 +20,9 @@ export default async function EditMedPage({
   const med = await getMed(supabase, id);
   if (!med) redirect("/meds");
 
-  const [prescriptions, personRes, takenRes] = await Promise.all([
+  const [prescriptions, knownMedNames, personRes, takenRes] = await Promise.all([
     getPrescriptionsForPerson(supabase, med.person_id),
+    getFamilyMedNames(supabase),
     supabase.from("mr_people").select("display_name").eq("id", med.person_id).maybeSingle(),
     supabase
       .from("mr_dose_events")
@@ -40,6 +41,7 @@ export default async function EditMedPage({
       med={med}
       prescriptions={prescriptions}
       canHardDelete={canHardDelete}
+      knownMedNames={knownMedNames}
     />
   );
 }

@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getMyProfile } from "@/lib/data/profile";
 import { getViewablePeople } from "@/lib/data/people";
-import { getPrescriptionsForPerson } from "@/lib/data/meds";
+import { getFamilyMedNames, getPrescriptionsForPerson } from "@/lib/data/meds";
 import MedForm from "../MedForm";
 import styles from "../../ui.module.css";
 
@@ -23,7 +23,10 @@ export default async function NewMedPage({
   const personId = p && people.some((x) => x.id === p) ? p : people[0]?.id;
   if (!personId) return <p className={styles.note}>Chưa có người dùng thuốc.</p>;
 
-  const prescriptions = await getPrescriptionsForPerson(supabase, personId);
+  const [prescriptions, knownMedNames] = await Promise.all([
+    getPrescriptionsForPerson(supabase, personId),
+    getFamilyMedNames(supabase),
+  ]);
   const personName = people.find((x) => x.id === personId)?.display_name;
   return (
     <MedForm
@@ -32,6 +35,7 @@ export default async function NewMedPage({
       med={null}
       prescriptions={prescriptions}
       defaultRxId={rx}
+      knownMedNames={knownMedNames}
     />
   );
 }

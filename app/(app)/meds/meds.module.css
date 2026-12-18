@@ -318,6 +318,167 @@
   box-shadow: 0 0 0 3px var(--accbg);
 }
 
+/* Ô Tên thuốc kèm gợi ý thông minh 3 tầng + nút Camera quét vỏ hộp */
+.nameBox {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.nameInputWrap {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-field);
+  background: var(--bg);
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast), background var(--dur-fast);
+}
+
+.nameInputWrap:focus-within {
+  background: var(--card);
+  border-color: var(--acc);
+  box-shadow: 0 0 0 3px var(--accbg);
+}
+
+.nameInput {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 10px 4px 10px 12px;
+  font-size: 0.94rem;
+  font-family: inherit;
+  outline: none;
+}
+
+.scanBtn {
+  width: 42px;
+  height: 42px;
+  margin-right: 2px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--acc);
+  display: grid;
+  place-items: center;
+  flex: none;
+  transition: background var(--dur-fast), transform var(--dur-fast);
+}
+
+.scanBtn:active:not(:disabled) {
+  background: var(--accbg);
+  transform: scale(0.94);
+}
+
+.scanBtn:disabled {
+  opacity: 0.65;
+}
+
+.scanBtn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.scanSpin {
+  width: 17px;
+  height: 17px;
+  border: 2px solid var(--accbg);
+  border-top-color: var(--acc);
+  border-radius: 50%;
+  animation: medScanSpin 650ms linear infinite;
+}
+
+@keyframes medScanSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.scanStatus {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--acc);
+}
+
+.hiddenFile {
+  display: none;
+}
+
+.suggestMenu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 22;
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  box-shadow: var(--shadow-pop);
+  max-height: 248px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.suggestRow {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  font-family: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.suggestRow + .suggestRow {
+  border-top: 1px solid var(--line);
+}
+
+.suggestRow:active {
+  background: var(--press);
+}
+
+.suggestText {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.suggestTag {
+  flex: none;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--mute);
+  background: var(--sec-bg);
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.suggestTagFam {
+  background: var(--accbg);
+  color: var(--acc);
+}
+
+.suggestLoading {
+  padding: 9px 12px;
+  font-size: 0.78rem;
+  color: var(--mute);
+  border-top: 1px solid var(--line);
+}
+
 textarea.inp {
   min-height: 68px;
   resize: vertical;

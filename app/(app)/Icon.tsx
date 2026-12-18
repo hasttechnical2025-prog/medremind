@@ -216,6 +216,12 @@ const PATHS: Record<string, ReactNode> = {
       <path d="M14 11a5 5 0 0 0-7.1 0L4.5 13.4a5 5 0 0 0 7.1 7.1L13 19.1" />
     </>
   ),
+  camera: (
+    <>
+      <path d="M4 8a2 2 0 0 1 2-2h2.2l1.3-2h5l1.3 2H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8z" />
+      <circle cx="12" cy="13" r="3.2" />
+    </>
+  ),
 };
 
 export default function Icon({ name, className }: { name: keyof typeof PATHS | string; className?: string }) {

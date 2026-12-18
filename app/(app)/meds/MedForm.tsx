@@ -13,6 +13,7 @@ import { vnToday } from "@/lib/time";
 import type { Medication, Prescription } from "@/lib/types";
 import { saveMed, stopMed, deleteMed, type FormState } from "./actions";
 import DangerAction from "./DangerAction";
+import MedNameInput from "./MedNameInput";
 import Sheet from "../Sheet";
 import DatePicker from "../DatePicker";
 import Icon from "../Icon";
@@ -112,6 +113,7 @@ export default function MedForm({
   prescriptions,
   defaultRxId,
   canHardDelete,
+  knownMedNames = [],
 }: {
   personId: string;
   personName?: string;
@@ -119,12 +121,16 @@ export default function MedForm({
   prescriptions: Prescription[];
   defaultRxId?: string;
   canHardDelete?: boolean;
+  knownMedNames?: string[];
 }) {
   const [state, formAction, pending] = useActionState<FormState, FormData>(
     saveMed,
     { error: null },
   );
 
+  const [name, setName] = useState(med?.name ?? "");
+  const [unit, setUnit] = useState(med?.unit ?? "viên");
+  const [appearance, setAppearance] = useState(med?.appearance ?? "");
   const initDur = durKeyFromMed(med);
   const [durKey, setDurKey] = useState<DurKey>(initDur.key);
   const [durN, setDurN] = useState(initDur.n);
@@ -268,16 +274,22 @@ export default function MedForm({
             </div>
           </div>
 
-          <label className={s.field}>
+          <div className={s.field}>
             <span className={s.fieldLabel}>Tên thuốc</span>
-            <input
-              className={s.inp}
-              name="name"
-              placeholder="Ví dụ: Amlodipine 5mg"
-              defaultValue={med?.name ?? ""}
-              required
+            <MedNameInput
+              value={name}
+              onChange={setName}
+              knownNames={knownMedNames}
+              onScanFill={(scanned) => {
+                if (scanned.appearance && !appearance.trim()) {
+                  setAppearance(scanned.appearance);
+                }
+                if (scanned.unit && (!unit.trim() || unit.trim() === "viên")) {
+                  setUnit(scanned.unit);
+                }
+              }}
             />
-          </label>
+          </div>
 
           <div className={s.field2}>
             <label className={s.field}>
@@ -484,7 +496,8 @@ export default function MedForm({
                     className={s.inp}
                     name="unit"
                     placeholder="viên"
-                    defaultValue={med?.unit ?? "viên"}
+                    value={unit}
+                    onChange={(e) => setUnit(e.target.value)}
                   />
                 </label>
                 <label className={s.field}>
@@ -543,7 +556,8 @@ export default function MedForm({
                 className={s.inp}
                 name="appearance"
                 placeholder="viên tròn trắng, vỉ xanh"
-                defaultValue={med?.appearance ?? ""}
+                value={appearance}
+                onChange={(e) => setAppearance(e.target.value)}
               />
             </label>
 
