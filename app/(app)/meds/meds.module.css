@@ -9,7 +9,7 @@
 
 .secTitle {
   font-size: 0.74rem;
-  font-weight: 750;
+  font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--mute);
@@ -25,7 +25,7 @@
   text-decoration: none;
   color: var(--mute);
   font-size: 0.76rem;
-  font-weight: 750;
+  font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -38,7 +38,7 @@
   text-transform: none;
   letter-spacing: 0;
   font-size: 0.92rem;
-  font-weight: 720;
+  font-weight: 600;
 }
 
 .secLinkLeft svg {
@@ -49,7 +49,7 @@
 
 .secLinkMeta {
   font-size: 0.78rem;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--mute);
   display: inline-flex;
   align-items: center;
@@ -100,8 +100,8 @@
 
 .hiTitle {
   display: block;
-  font-size: 0.96rem;
-  font-weight: 750;
+  font-size: 0.95rem;
+  font-weight: 600;
   color: var(--acc);
 }
 
@@ -139,8 +139,8 @@
 
 .personHeroName {
   margin: 0;
-  font-size: 1.15rem;
-  font-weight: 760;
+  font-size: 1.12rem;
+  font-weight: 600;
   color: var(--ink);
 }
 
@@ -170,7 +170,7 @@
   align-items: center;
   gap: 8px;
   font-size: 0.8rem;
-  font-weight: 650;
+  font-weight: 500;
   color: var(--acc);
   margin-top: 4px;
   font-variant-numeric: tabular-nums;
@@ -181,11 +181,12 @@
   align-items: center;
   gap: 4px;
   font-size: 0.78rem;
-  font-weight: 650;
+  font-weight: 400;
   color: var(--mute);
 }
 
 .stockTagLow {
+  font-weight: 500;
   color: var(--warn);
 }
 
@@ -211,7 +212,7 @@
   background: var(--card);
   color: var(--mute);
   font-size: 0.84rem;
-  font-weight: 650;
+  font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
   flex: none;
@@ -231,7 +232,7 @@
   border-radius: 14px;
   padding: 11px 14px;
   font-size: 0.86rem;
-  font-weight: 650;
+  font-weight: 500;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -293,7 +294,7 @@
 
 .fieldLabel {
   font-size: 0.8rem;
-  font-weight: 650;
+  font-weight: 500;
   color: var(--mute);
 }
 
@@ -347,7 +348,7 @@ textarea.inp {
 .pickerVal {
   flex: 1;
   min-width: 0;
-  font-weight: 600;
+  font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -396,7 +397,7 @@ textarea.inp {
   background: transparent;
   color: var(--mute);
   font-size: 0.86rem;
-  font-weight: 700;
+  font-weight: 500;
   padding: 0 8px;
   transition: background var(--dur-fast), color var(--dur-fast);
 }
@@ -404,6 +405,7 @@ textarea.inp {
 .modeBtnOn {
   background: var(--card);
   color: var(--acc);
+  font-weight: 600;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
@@ -425,7 +427,7 @@ textarea.inp {
   background: var(--accbg);
   color: var(--acc);
   font-size: 0.92rem;
-  font-weight: 750;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -439,7 +441,7 @@ textarea.inp {
   display: grid;
   place-items: center;
   font-size: 1rem;
-  font-weight: 800;
+  font-weight: 600;
   padding: 0;
 }
 
@@ -458,7 +460,7 @@ textarea.inp {
   background: transparent;
   color: var(--acc);
   font-size: 0.86rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .timeAddBtn:active {
@@ -477,7 +479,7 @@ textarea.inp {
   border-radius: 13px;
   padding: 11px 13px;
   font-size: 0.85rem;
-  font-weight: 550;
+  font-weight: 500;
   line-height: 1.45;
 }
 
@@ -488,7 +490,7 @@ textarea.inp {
 .previewWarn {
   margin-top: 6px !important;
   color: var(--warn);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .linkBtn {
@@ -498,7 +500,7 @@ textarea.inp {
   padding: 0;
   background: transparent;
   color: var(--acc);
-  font-weight: 750;
+  font-weight: 600;
   text-decoration: underline;
 }
 
@@ -520,7 +522,7 @@ textarea.inp {
   justify-content: space-between;
   gap: 8px;
   font-size: 0.92rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink);
   cursor: pointer;
 }
@@ -577,7 +579,7 @@ textarea.inp {
 .switchTitle {
   display: block;
   font-size: 0.94rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--ink);
 }
 
@@ -595,7 +597,7 @@ textarea.inp {
   background: var(--badbg);
   color: var(--bad);
   font-size: 0.86rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .dangerCard {
@@ -613,7 +615,7 @@ textarea.inp {
   align-items: center;
   gap: 7px;
   font-size: 0.92rem;
-  font-weight: 720;
+  font-weight: 600;
   color: var(--bad);
 }
 
@@ -662,13 +664,14 @@ textarea.inp {
   background: var(--bg);
   color: var(--ink);
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .dayBtnOn {
   background: var(--acc);
   border-color: var(--acc);
   color: var(--onacc);
+  font-weight: 600;
 }
 
 .sheetDone {

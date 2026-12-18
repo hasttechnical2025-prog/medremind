@@ -9,7 +9,7 @@
 
 .secTitle {
   font-size: 0.74rem;
-  font-weight: 750;
+  font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--mute);
@@ -18,7 +18,7 @@
 
 .totalLabel {
   font-size: 0.85rem;
-  font-weight: 650;
+  font-weight: 500;
   color: var(--mute);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -42,8 +42,8 @@
 }
 
 .sumTitle {
-  font-size: 0.76rem;
-  font-weight: 750;
+  font-size: 0.74rem;
+  font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--mute);
@@ -51,14 +51,14 @@
 
 .sumSub {
   font-size: 0.94rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink);
   margin-top: 3px;
 }
 
 .sumCount {
-  font-size: 0.88rem;
-  font-weight: 750;
+  font-size: 0.86rem;
+  font-weight: 600;
   color: var(--acc);
   background: var(--accbg);
   padding: 5px 11px;
@@ -133,26 +133,26 @@
 
 .dayTitle {
   font-size: 0.92rem;
-  font-weight: 730;
+  font-weight: 600;
   color: var(--ink);
   line-height: 1.25;
 }
 
 .daySub {
   font-size: 0.78rem;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--mute);
 }
 
 .daySubWarn {
   font-size: 0.78rem;
-  font-weight: 650;
+  font-weight: 500;
   color: var(--warn);
 }
 
 .daySubBad {
   font-size: 0.78rem;
-  font-weight: 650;
+  font-weight: 500;
   color: var(--bad);
 }
 
@@ -260,7 +260,7 @@
   background: var(--sec-bg);
   color: var(--ink);
   font-size: 1.15rem;
-  font-weight: 800;
+  font-weight: 600;
   transition: transform var(--dur-fast);
 }
 
@@ -272,13 +272,13 @@
   min-width: 34px;
   text-align: center;
   font-size: 1.18rem;
-  font-weight: 800;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .timeColon {
   font-size: 1.25rem;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--mute);
 }
 
@@ -297,7 +297,7 @@
   background: var(--card);
   color: var(--mute);
   font-size: 0.8rem;
-  font-weight: 650;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
@@ -314,7 +314,7 @@
   background: var(--badbg);
   color: var(--bad);
   font-size: 0.84rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .sheetActions {

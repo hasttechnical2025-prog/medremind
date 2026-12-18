@@ -32,7 +32,7 @@
 }
 .rootStickyTitle {
   font-size: 0.94rem;
-  font-weight: 750;
+  font-weight: 600;
   color: var(--ink);
   opacity: 0;
   visibility: hidden;
@@ -63,7 +63,7 @@
 .rootTitle {
   margin: 0.1rem 0 0;
   font-size: 1.3rem;
-  font-weight: 780;
+  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
@@ -76,7 +76,7 @@
   display: grid;
   place-items: center;
   flex: none;
-  font-weight: 800;
+  font-weight: 600;
   font-size: 0.88rem;
   text-decoration: none;
   transition: transform var(--dur-fast) var(--ease);
@@ -134,7 +134,7 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  font-weight: 800;
+  font-weight: 600;
   font-size: 1rem;
 }
 .name {
@@ -483,7 +483,7 @@
 }
 .navOn {
   color: var(--acc);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* Pill nền trượt mượt tới tab đang chọn (bám đúng .navInner). */
@@ -521,7 +521,7 @@
 }
 .navBtn:has([data-pending]) {
   color: var(--acc);
-  font-weight: 700;
+  font-weight: 600;
 }
 .navBtn:has([data-pending]) .navIconWrap > svg {
   opacity: 0;
@@ -659,8 +659,8 @@
 }
 
 .badge {
-  font-size: 0.72rem;
-  font-weight: 700;
+  font-size: 0.75rem;
+  font-weight: 500;
   padding: 0.1875rem 0.5rem;
   border-radius: 8px;
   background: var(--line);
@@ -804,7 +804,7 @@
   background: var(--acc);
   color: var(--onacc);
   font-size: 0.96rem;
-  font-weight: 700;
+  font-weight: 600;
   width: 100%;
   padding: 0 0.875rem;
   display: inline-flex;
@@ -1398,7 +1398,7 @@
   background: var(--sec-bg);
   color: var(--ink);
   font-size: 0.96rem;
-  font-weight: 650;
+  font-weight: 500;
   width: 100%;
   padding: 0 0.875rem;
   display: inline-flex;
@@ -1580,7 +1580,7 @@
 }
 .flabel {
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--ink);
 }
 .hint {
@@ -1785,7 +1785,7 @@ textarea.inp {
 }
 .sheetTitle {
   font-size: 1.0625rem;
-  font-weight: 700;
+  font-weight: 600;
   margin-bottom: 0.25rem;
 }
 /* Phần B: sheet trượt lên khi mở, thanh nắm + kéo xuống để đóng. */
@@ -1899,7 +1899,7 @@ textarea.inp {
 }
 .calTitle {
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 .calGrid {
   display: grid;
@@ -2628,7 +2628,7 @@ textarea.inp {
   background: var(--card);
   color: var(--bad);
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
   padding: 0 0.75rem;
   cursor: pointer;
 }
@@ -2639,7 +2639,7 @@ textarea.inp {
   background: var(--bad);
   color: #fff;
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: 600;
   padding: 0 1rem;
   display: inline-flex;
   align-items: center;
@@ -2695,7 +2695,7 @@ textarea.inp {
 /* ===== Hướng nhẹ (redesign UI) ===== */
 .secLabel {
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--mute);
@@ -2795,7 +2795,7 @@ textarea.inp {
   gap: 0.5rem;
   margin: 0.5rem 0 0.125rem;
   font-size: 0.68rem;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--mute);
@@ -2821,7 +2821,7 @@ textarea.inp {
   gap: 0.5rem;
   margin: 1.25rem 0.25rem 0.5rem;
   font-size: 1rem;
-  font-weight: 800;
+  font-weight: 600;
 }
 .zone::before {
   content: "";
@@ -2841,7 +2841,7 @@ textarea.inp {
 }
 .grpTitle {
   font-size: 0.7rem;
-  font-weight: 700;
+  font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--mute);
@@ -2998,12 +2998,12 @@ textarea.inp {
   flex-wrap: wrap;
 }
 .accNm {
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.95rem;
 }
 .accRl {
-  font-size: 0.64rem;
-  font-weight: 700;
+  font-size: 0.66rem;
+  font-weight: 500;
   padding: 1px 7px;
   border-radius: 999px;
   background: var(--accbg);
@@ -3021,7 +3021,7 @@ textarea.inp {
 /* Nhãn phụ + vạch "hoặc" trong panel thêm người. */
 .subLbl {
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--mute);
   margin: 0.25rem 0 0.4rem;
 }
@@ -3101,7 +3101,7 @@ textarea.inp {
 }
 .bodyTtl {
   font-size: 0.9rem;
-  font-weight: 700;
+  font-weight: 600;
   margin-bottom: 0.75rem;
 }
 .pickList {
@@ -3263,7 +3263,7 @@ textarea.inp {
 }
 .stkPhead {
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: 500;
   letter-spacing: 0.05em;
   color: var(--mute);
   text-transform: uppercase;
@@ -3302,14 +3302,14 @@ textarea.inp {
   gap: 0.625rem;
 }
 .stkName {
-  font-weight: 700;
+  font-weight: 500;
   font-size: 0.98rem;
   flex: 1;
   min-width: 0;
   line-height: 1.3;
 }
 .stkQty {
-  font-weight: 800;
+  font-weight: 600;
   font-size: 1.02rem;
   white-space: nowrap;
   color: var(--acc);
@@ -3337,7 +3337,7 @@ textarea.inp {
 }
 .stkBdg {
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 500;
   padding: 0.1875rem 0.5rem;
   border-radius: 8px;
   white-space: nowrap;

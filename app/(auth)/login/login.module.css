@@ -28,7 +28,7 @@
   /* Font Inter rơi dấu sắc khi IN HOA chữ Việt (Ắ/Ố...). Dùng font hệ thống
      cho riêng tiêu đề để giữ đủ dấu. */
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.05em;
   font-size: 1.8rem;
   line-height: 1.2;
@@ -49,7 +49,7 @@
 }
 .fld label {
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 .fld input {
   min-height: 3.25rem;
@@ -84,7 +84,7 @@
   background: var(--acc);
   color: var(--onacc);
   font-size: 1.0625rem;
-  font-weight: 700;
+  font-weight: 600;
   width: 100%;
   transition: transform var(--dur-fast) var(--ease), filter var(--dur-fast);
 }
