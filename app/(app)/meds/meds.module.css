@@ -508,6 +508,18 @@ textarea.inp {
   color: var(--acc);
 }
 
+.safetyChev {
+  width: 18px;
+  height: 18px;
+  color: var(--mute);
+  flex: none;
+  transition: transform 180ms var(--ease);
+}
+
+.safetyDetails[open] .safetyChev {
+  transform: rotate(90deg);
+}
+
 .safetyBody {
   padding: 2px 14px 14px;
   border-top: 1px solid var(--line);

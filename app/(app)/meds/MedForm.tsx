@@ -371,7 +371,18 @@ export default function MedForm({
               <Icon name="shield" />
               <span>Thông tin an toàn &amp; tồn kho</span>
             </span>
-            <PickerChev />
+            <svg
+              className={s.safetyChev}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2.2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M9 6l6 6-6 6" />
+            </svg>
           </summary>
 
           <div className={s.safetyBody}>

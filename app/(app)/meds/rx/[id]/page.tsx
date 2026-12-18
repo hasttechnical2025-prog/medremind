@@ -95,7 +95,18 @@ export default async function EditRxPage({
             <Icon name="rx" />
             <span>Sửa thông tin đơn (tiêu đề, ngày cấp, ghi chú)</span>
           </span>
-          <span aria-hidden="true">›</span>
+          <svg
+            className={s.safetyChev}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2.2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M9 6l6 6-6 6" />
+          </svg>
         </summary>
         <div className={s.safetyBody}>
           <RxForm
