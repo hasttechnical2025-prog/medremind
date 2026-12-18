@@ -7,7 +7,6 @@ import { appVersion } from "@/lib/version";
 import Icon from "../../Icon";
 import AdminAccounts from "../AdminAccounts";
 import ReminderSettings from "../ReminderSettings";
-import LogoutButton from "../../LogoutButton";
 import s from "../account.module.css";
 
 export const dynamic = "force-dynamic";
@@ -58,10 +57,6 @@ export default async function AdminPage() {
           />
         </>
       ) : null}
-
-      <div style={{ marginTop: "4px" }}>
-        <LogoutButton />
-      </div>
 
       <p className={s.verNote}>Phiên bản app: {version}</p>
     </div>

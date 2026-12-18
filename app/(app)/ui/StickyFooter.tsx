@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import kit from "./ui-kit.module.css";
 
-/** Thanh nút Hủy/Lưu cố định sát đáy cho các màn Modal Form (ẩn BottomNav). */
+/** Thanh nút Hủy/Lưu cố định sát đáy cho các màn Modal Form (nền tràn 100%, ruột max 480px). */
 export default function StickyFooter({
   children,
   className,
@@ -11,7 +11,7 @@ export default function StickyFooter({
 }) {
   return (
     <div className={[kit.stickyFooter, className].filter(Boolean).join(" ")}>
-      {children}
+      <div className={kit.stickyFooterInner}>{children}</div>
     </div>
   );
 }

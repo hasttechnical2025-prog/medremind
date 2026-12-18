@@ -80,18 +80,16 @@
   top: 0;
   z-index: 8;
   margin: 0 -16px;
-  padding: 8px 20px;
+  padding: 9px 20px;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  background: var(--bg-glass);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: var(--bg);
   border-bottom: 1px solid var(--line);
 }
 
-/* Khi hiển thị trực tiếp ở tab gốc (chế độ 1 người), dính ngay dưới rootStickyBar. */
+/* Khi hiển thị trực tiếp ở tab gốc (chế độ 1 người), dính sát ngay dưới rootStickyBar. */
 .dateStickyRoot {
   top: calc(44px + env(safe-area-inset-top));
 }

@@ -161,10 +161,14 @@ function AppShellInner({
   const hasStickyFooter = isFormPath(pathname);
 
   useEffect(() => {
+    setScrolled(false);
     const onScroll = () => setScrolled(window.scrollY > 28);
-    onScroll();
+    const raf = requestAnimationFrame(onScroll);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, [pathname]);
 
   const tabs = tabsFor(profile.role);
@@ -248,29 +252,30 @@ function AppShellInner({
         </main>
 
         {!hideNav ? (
-          <nav
-            className={styles.nav}
-            aria-label="Điều hướng chính"
-            style={
-              { "--navn": tabs.length, "--navi": activeIndex } as React.CSSProperties
-            }
-          >
-            <span className={styles.navPill} aria-hidden="true" />
-            {tabs.map((t) => {
-              const on = isOn(t.href);
-              return (
-                <Link
-                  key={t.href}
-                  href={t.href}
-                  prefetch
-                  aria-current={on ? "page" : undefined}
-                  className={on ? `${styles.navBtn} ${styles.navOn}` : styles.navBtn}
-                >
-                  <NavIcon href={t.href} />
-                  <span>{t.label}</span>
-                </Link>
-              );
-            })}
+          <nav className={styles.nav} aria-label="Điều hướng chính">
+            <div
+              className={styles.navInner}
+              style={
+                { "--navn": tabs.length, "--navi": activeIndex } as React.CSSProperties
+              }
+            >
+              <span className={styles.navPill} aria-hidden="true" />
+              {tabs.map((t) => {
+                const on = isOn(t.href);
+                return (
+                  <Link
+                    key={t.href}
+                    href={t.href}
+                    prefetch
+                    aria-current={on ? "page" : undefined}
+                    className={on ? `${styles.navBtn} ${styles.navOn}` : styles.navBtn}
+                  >
+                    <NavIcon href={t.href} />
+                    <span>{t.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
           </nav>
         ) : null}
       </div>

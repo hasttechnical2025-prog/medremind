@@ -74,6 +74,7 @@ export default function InsetRow({
   const cn = [
     kit.insetRow,
     !hasLead ? kit.insetRowNoLead : "",
+    statusColor ? kit.insetRowWithEdge : "",
     interactive ? kit.insetRowInteractive : "",
     className,
   ]

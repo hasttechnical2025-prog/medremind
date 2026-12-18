@@ -71,7 +71,7 @@ export default async function AccountPage() {
       <p className={s.clinNote}>
         <Icon name="info" />
         <span>
-          App chỉ nhắc và ghi lại. App không thay lời dặn của bác sĩ hoặc dược sĩ.
+          App chỉ nhắc và ghi lại. App không thay lời dặn của bác{"\u00A0"}sĩ hoặc dược{"\u00A0"}sĩ.
         </span>
       </p>
     </div>

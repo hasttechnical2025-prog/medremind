@@ -119,13 +119,17 @@
   background: var(--press);
 }
 
+.insetRowWithEdge {
+  padding-left: 18px;
+}
+
 .statusEdge {
   position: absolute;
-  left: 0;
-  top: 12px;
-  bottom: 12px;
-  width: 4px;
-  border-radius: 0 4px 4px 0;
+  left: 6px;
+  top: 14px;
+  bottom: 14px;
+  width: 3.5px;
+  border-radius: 999px;
 }
 
 .iconBox {
@@ -381,7 +385,11 @@
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
-  padding: 12px 16px calc(6rem + env(safe-area-inset-bottom));
+  padding: 0 16px calc(3rem + env(safe-area-inset-bottom));
+}
+
+.slideBody > * {
+  padding-top: 12px;
 }
 
 /* ===== MultiTimeSheet (chọn nhiều khung giờ trong ngày) ===== */
@@ -579,29 +587,34 @@
   transform: scale(0.98);
 }
 
-/* ===== Sticky Footer (thanh Hủy/Lưu cố định đáy cho Modal Form) ===== */
+/* ===== Sticky Footer (thanh Hủy/Lưu cố định đáy cho Modal Form, nền tràn 100%) ===== */
 .stickyFooter {
   position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
   bottom: 0;
   width: 100%;
-  max-width: 480px;
   z-index: 30;
   padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
   background: var(--card-glass);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-top: 1px solid var(--line);
+}
+
+.stickyFooterInner {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
   display: flex;
   gap: 10px;
 }
 
-.stickyFooter > :first-child {
+.stickyFooterInner > :first-child {
   flex: 0 0 34%;
 }
 
-.stickyFooter > :last-child {
+.stickyFooterInner > :last-child {
   flex: 1;
 }
 
