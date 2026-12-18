@@ -26,8 +26,10 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font);
-  line-height: 1.4;
+  line-height: 1.42;
   min-height: 100dvh;
+  overscroll-behavior-y: none;
+  -webkit-font-smoothing: antialiased;
 }
 
 button,
@@ -42,8 +44,9 @@ button {
   cursor: pointer;
 }
 
-/* Phản hồi chạm tức thì trên điện thoại: bỏ trễ 300ms, bỏ ô sáng xanh mặc định,
-   và mờ nhẹ khi đang bấm để người dùng biết nút "ăn" tay ngay. */
+/* Phản hồi chạm kiểu app native: bỏ trễ 300ms, bỏ ô sáng xanh mặc định,
+   khóa chọn chữ trên nút/nav/header (tránh iOS bôi đen chữ khi bấm giữ tay),
+   và KHÔNG làm mờ cả thẻ bằng opacity:0.6 toàn cục (mỗi component tự dùng --press/scale). */
 a,
 button,
 select,
@@ -52,9 +55,19 @@ label,
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-a:active,
-button:active:not([disabled]) {
-  opacity: 0.6;
+button,
+a,
+nav,
+header,
+[role="button"] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+input,
+textarea,
+[data-selectable="true"] {
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 /* Cổng chặn PC (app chỉ dùng trên điện thoại). Ẩn mặc định (điện thoại); hiện trên máy

@@ -1,4 +1,7 @@
 import styles from "../ui.module.css";
+import kit from "./ui-kit.module.css";
+
+export type AvatarTone = "acc" | "mute" | "warn" | "bad";
 
 // Avatar chữ-cái-tên dùng chung (UIDesignSpec §5, Nhóm 2).
 function initialsOf(name: string): string {
@@ -11,19 +14,30 @@ function initialsOf(name: string): string {
     .toUpperCase();
 }
 
+const TONE_CLASS: Record<AvatarTone, string> = {
+  acc: "",
+  mute: kit.avaMute,
+  warn: kit.avaWarn,
+  bad: kit.avaBad,
+};
+
 export default function Avatar({
   name,
   muted,
+  tone,
   className,
 }: {
   name: string;
   muted?: boolean;
+  tone?: AvatarTone;
   className?: string;
 }) {
+  const effectiveTone: AvatarTone = tone ?? (muted ? "mute" : "acc");
   return (
     <span
-      className={[styles.avatar, className].filter(Boolean).join(" ")}
-      style={muted ? { background: "var(--sec-bg)", color: "var(--mute)" } : undefined}
+      className={[styles.avatar, TONE_CLASS[effectiveTone], className]
+        .filter(Boolean)
+        .join(" ")}
       aria-hidden
     >
       {initialsOf(name)}

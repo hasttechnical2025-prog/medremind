@@ -2,7 +2,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getMyProfile } from "@/lib/data/profile";
-import { getViewablePeople } from "@/lib/data/people";
 import { getPrescription, getMedsForPerson } from "@/lib/data/meds";
 import Icon from "../../../Icon";
 import { formatDate } from "@/lib/format";
@@ -29,19 +28,12 @@ export default async function EditRxPage({
   const rx = await getPrescription(supabase, id);
   if (!rx) redirect("/meds");
 
-  const [allMeds, people] = await Promise.all([
-    getMedsForPerson(supabase, rx.person_id),
-    getViewablePeople(),
-  ]);
+  const allMeds = await getMedsForPerson(supabase, rx.person_id);
   const meds = allMeds.filter((m) => m.prescription_id === rx.id);
-  const personName = people.find((x) => x.id === rx.person_id)?.display_name ?? "Người uống thuốc";
   const today = vnToday().iso;
 
   return (
     <>
-      <Link href={`/meds?p=${rx.person_id}`} prefetch className={styles.backBtn}>
-        <span className={styles.c} aria-hidden>‹</span> {personName}
-      </Link>
       <h2 className={styles.sectionTitle}>
         <Icon name="rx" className={styles.icoAcc} />
         {rx.title}

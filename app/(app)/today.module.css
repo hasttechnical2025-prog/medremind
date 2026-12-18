@@ -1,0 +1,494 @@
+/* Giao diện Tab Hôm nay chuẩn App Native (UIDesignSpec.md §5, §6).
+   Mọi màu/bo góc/bóng/chuyển động lấy từ design/tokens.css; hỗ trợ Dark Mode & Chữ lớn. */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.secTitle {
+  font-size: 0.74rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mute);
+  margin: 4px 4px -4px;
+}
+
+/* ===== DueHero: thẻ thông báo nóng, bấm cả thẻ để mở đúng người + buổi ===== */
+.dueHero {
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
+  background: var(--warnbg);
+  border: 1px solid var(--due-border);
+  border-radius: var(--radius-card);
+  padding: 15px 16px;
+  box-shadow: var(--shadow-card);
+  display: block;
+  transition: transform var(--dur-fast) var(--ease), filter var(--dur-fast);
+}
+
+.dueHero:active {
+  transform: scale(0.985);
+  filter: brightness(0.97);
+}
+
+.dhLead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--warn);
+}
+
+.dhLead svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.dhTitle {
+  font-size: 1.06rem;
+  font-weight: 760;
+  color: var(--ink);
+  margin-top: 7px;
+  line-height: 1.3;
+}
+
+.dhSub {
+  font-size: 0.85rem;
+  color: var(--mute);
+  margin-top: 3px;
+}
+
+.dhCta {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--due-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--acc);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.dhArrow {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+/* ===== Thanh đếm trên hàng danh sách người ===== */
+.countLabel {
+  font-size: 0.92rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.progWrap {
+  margin-top: 7px;
+}
+
+/* ===== Banner chỉ xem cho follower ===== */
+.roBanner {
+  background: var(--sec-bg);
+  color: var(--mute);
+  border-radius: 14px;
+  padding: 11px 13px;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.roBanner svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-top: 2px;
+  color: var(--acc);
+}
+
+/* ===== Thẻ tóm tắt trong ngày của 1 người ===== */
+.sumCard {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sumRing {
+  min-width: 52px;
+  height: 52px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--accbg);
+  color: var(--acc);
+  display: grid;
+  place-items: center;
+  font-size: 1.02rem;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+
+.sumMeta {
+  flex: 1;
+  min-width: 0;
+}
+
+.sumLead {
+  font-size: 0.96rem;
+  font-weight: 720;
+  color: var(--ink);
+  margin-bottom: 7px;
+}
+
+/* ===== Thẻ buổi (tối đa 3 khối ngang ở header — thoáng ở chế độ Chữ lớn) ===== */
+.buoiCard {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.buoiCardDue {
+  border-color: var(--due-border);
+}
+
+.buoiHead {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  min-height: 60px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  transition: background var(--dur-fast);
+}
+
+.buoiCardDue .buoiHead {
+  background: var(--warnbg);
+}
+
+.buoiHead:active {
+  background: var(--press);
+}
+
+.buoiIco {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.buoiIco svg {
+  width: 19px;
+  height: 19px;
+}
+
+.buoiSang {
+  background: var(--buoi-sang-bg);
+  color: var(--buoi-sang);
+}
+
+.buoiTrua {
+  background: var(--buoi-trua-bg);
+  color: var(--buoi-trua);
+}
+
+.buoiChieu {
+  background: var(--buoi-chieu-bg);
+  color: var(--buoi-chieu);
+}
+
+.buoiToi {
+  background: var(--buoi-toi-bg);
+  color: var(--buoi-toi);
+}
+
+.buoiMeta {
+  flex: 1;
+  min-width: 0;
+}
+
+.buoiName {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.96rem;
+  font-weight: 740;
+  color: var(--ink);
+}
+
+.buoiTime {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.buoiSub {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--mute);
+  margin-top: 2px;
+}
+
+.buoiRight {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.buoiChev {
+  width: 18px;
+  height: 18px;
+  color: var(--mute);
+  opacity: 0.65;
+  transition: transform 160ms var(--ease);
+}
+
+.buoiChevOpen {
+  transform: rotate(90deg);
+}
+
+.buoiBody {
+  padding: 2px 14px 14px;
+  border-top: 1px solid var(--line);
+}
+
+.slotBlock {
+  padding-top: 10px;
+}
+
+.slotBlock + .slotBlock {
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.slotTimeTag {
+  font-size: 0.76rem;
+  font-weight: 750;
+  color: var(--mute);
+  margin-bottom: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== Dòng thuốc trong buổi ===== */
+.medRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 0;
+}
+
+.medRow + .medRow {
+  border-top: 1px solid var(--line);
+}
+
+.medDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--acc);
+  margin-top: 7px;
+  flex: none;
+}
+
+.missDot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--badbg);
+  color: var(--bad);
+  font-size: 0.82rem;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  margin-top: 1px;
+  flex: none;
+}
+
+.medBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.medName {
+  font-size: 0.96rem;
+  font-weight: 680;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.medDesc {
+  font-size: 0.83rem;
+  color: var(--mute);
+  margin-top: 2px;
+  line-height: 1.38;
+}
+
+.missTag {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--bad);
+  margin-top: 4px;
+}
+
+.fgNote {
+  background: var(--warnbg);
+  color: var(--warn);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  margin-top: 6px;
+}
+
+/* Liều đã uống: gọn và lùi về nền */
+.takenRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+}
+
+.takenRow + .takenRow {
+  border-top: 1px solid var(--line);
+}
+
+.takenCheck {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accbg);
+  color: var(--acc);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.takenCheck svg {
+  width: 13px;
+  height: 13px;
+}
+
+.takenName {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9rem;
+  color: var(--mute);
+}
+
+.takenWho {
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+.takenTime {
+  font-size: 0.84rem;
+  font-weight: 650;
+  color: var(--acc);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+
+.slotAction {
+  margin-top: 10px;
+}
+
+.errMsg {
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--badbg);
+  color: var(--bad);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.emptyNote {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 18px 16px;
+  text-align: center;
+  color: var(--mute);
+  font-size: 0.92rem;
+  margin: 0;
+}
+
+/* ===== Nội dung Bottom Sheet xác nhận uống sớm / muộn ===== */
+.sheetDesc {
+  margin: 0 0 12px;
+  font-size: 0.92rem;
+  color: var(--mute);
+  line-height: 1.5;
+}
+
+.sheetDesc strong {
+  color: var(--ink);
+}
+
+.sheetTimeBox {
+  background: var(--sec-bg);
+  border-radius: 12px;
+  padding: 11px 13px;
+  font-size: 0.88rem;
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+
+.sheetActions {
+  display: flex;
+  gap: 10px;
+}
+
+.sheetActions > * {
+  flex: 1;
+}
+
+/* ===== Dòng tuyên bố giới hạn lâm sàng (A9) ===== */
+.clinNote {
+  margin: 4px 0 0;
+  padding: 8px 6px 4px;
+  font-size: 0.78rem;
+  color: var(--mute);
+  text-align: center;
+  line-height: 1.45;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+}
+
+.clinNote svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  margin-top: 2px;
+}

@@ -26,7 +26,11 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: brand.accent,
+  // Tiệp thanh trạng thái với màu nền --bg ở cả sáng lẫn tối (chuẩn PWA native).
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F6F7F4" },
+    { media: "(prefers-color-scheme: dark)", color: "#0F1613" },
+  ],
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

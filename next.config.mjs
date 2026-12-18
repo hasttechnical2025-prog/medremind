@@ -7,7 +7,7 @@ const nextConfig = {
     // Bộ đệm phía điện thoại (Router Cache): giữ dữ liệu trang động đã ghé/đã prefetch
     // trong 30s -> bấm Sửa/Thêm (đã prefetch) mở gần như tức thì, quay lại trang cũ không tải lại.
     // Sau khi lưu/xóa, server action gọi revalidatePath() để xóa đệm ngay, tránh hiện bản cũ.
-    staleTimes: { dynamic: 30, static: 180 },
+    staleTimes: { dynamic: 45, static: 180 },
   },
 };
 

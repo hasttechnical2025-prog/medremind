@@ -1,40 +1,77 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/browser";
+import { getDosesByIds } from "@/lib/data/doses";
+import { markStale } from "@/lib/clientCache";
 import type { DoseEvent } from "@/lib/types";
 import {
   personTodayStatus,
   slotConfirmState,
   buoiInfo,
+  type BuoiKey,
   type TodayLevel,
 } from "@/lib/doseStatus";
-import { formatTime } from "@/lib/format";
-import TodayView from "./TodayView";
+import { formatNumber, formatTime } from "@/lib/format";
+import TodayView, { type ConfirmSlotRequest } from "./TodayView";
 import Icon from "./Icon";
-import { Avatar, ProgressBar } from "./ui";
-import styles from "./ui.module.css";
+import {
+  Avatar,
+  InsetGroup,
+  InsetRow,
+  ProgressBar,
+  SlideView,
+  useToast,
+  type AvatarTone,
+} from "./ui";
+import s from "./today.module.css";
 
 export type RosterPerson = { id: string; name: string; doses: DoseEvent[] };
 
-// Màu theo mức trạng thái (dải trái + màu chữ phụ). Màu lấy từ tokens.
-const TONE: Record<TodayLevel, { color: string; sub: string }> = {
-  late: { color: "var(--bad)", sub: "var(--bad)" },
-  due: { color: "var(--warn)", sub: "var(--warn)" },
-  upcoming: { color: "var(--mute)", sub: "var(--mute)" },
-  done: { color: "var(--acc)", sub: "var(--mute)" },
+const TONE: Record<
+  TodayLevel,
+  { color: string; sub: string; ava: AvatarTone }
+> = {
+  late: { color: "var(--bad)", sub: "var(--bad)", ava: "bad" },
+  due: { color: "var(--warn)", sub: "var(--warn)", ava: "warn" },
+  upcoming: { color: "var(--mute)", sub: "var(--mute)", ava: "mute" },
+  done: { color: "var(--acc)", sub: "var(--mute)", ava: "acc" },
 };
-const RANK: Record<TodayLevel, number> = { late: 0, due: 1, upcoming: 2, done: 3 };
+const RANK: Record<TodayLevel, number> = {
+  late: 0,
+  due: 1,
+  upcoming: 2,
+  done: 3,
+};
+
+function mapRpcError(message: string): string {
+  switch (message) {
+    case "forbidden":
+      return "Bạn không có quyền xác nhận.";
+    case "taken_at_in_future":
+      return "Giờ uống không thể ở tương lai.";
+    case "taken_at_too_old":
+      return "Giờ uống quá cũ. Nhờ quản trị viên ghi giúp.";
+    case "not_authenticated":
+      return "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.";
+    default:
+      return "Chưa lưu được. Kiểm tra mạng và thử lại.";
+  }
+}
 
 type HeroPick = {
   personId: string;
   personName: string;
   timeKey: string;
-  buoi: string;
+  buoiKey: BuoiKey;
+  buoiLabel: string;
   medName: string;
   extra: number;
+  isNow: boolean;
 };
 
-/** Tìm liều cần uống kế tiếp (slot đang "đến giờ"/"muộn") để hiện DueHero. */
+/** Tìm liều kế tiếp cần chú ý (ưu tiên muộn > đến giờ > sắp tới) để hiện DueHero. */
 function pickNextDue(
   people: RosterPerson[],
   now: Date,
@@ -52,18 +89,20 @@ function pickNextDue(
     for (const [k, ds] of slots) {
       const at = ds[0].scheduled_at;
       const st = slotConfirmState(at, ds, now, missedAfterMin);
-      if (st === "done" || st === "missed") continue; // đã xong/bỏ lỡ: không đưa vào hero
-      // Ưu tiên: muộn > đến giờ > sắp tới (vẫn hiện "liều kế tiếp" khi chưa tới giờ).
+      if (st === "done" || st === "missed") continue;
       const sev = st === "late" ? 0 : st === "due" ? 1 : 2;
       const pending = ds.filter((d) => d.status !== "taken");
       const first = pending[0] ?? ds[0];
+      const b = buoiInfo(Number(k.slice(0, 2)));
       const pick: HeroPick = {
         personId: p.id,
         personName: p.name,
         timeKey: k,
-        buoi: buoiInfo(Number(k.slice(0, 2))).label.toLowerCase(),
+        buoiKey: b.key,
+        buoiLabel: b.label.toLowerCase(),
         medName: first.medication.name,
         extra: Math.max(0, pending.length - 1),
+        isNow: st === "due" || st === "late",
       };
       if (!best || sev < best.sev || (sev === best.sev && at < best.at)) {
         best = { sev, at, pick };
@@ -73,7 +112,11 @@ function pickNextDue(
   return best?.pick ?? null;
 }
 
-/** Tab Hôm nay: thẻ "Cần uống tiếp theo" + danh sách người, mỗi thẻ bấm xổ ra chi tiết. */
+/**
+ * Tab Hôm nay chuẩn App Native (UIDesignSpec §4, §5):
+ * - 1 người (bố/mẹ tự dùng): vào thẳng chi tiết các buổi uống.
+ * - Nhiều người: DueHero + Grouped Inset List phẳng -> bấm người trượt ngang 0ms (SlideView).
+ */
 export default function TodayRoster({
   people,
   canConfirm,
@@ -89,138 +132,391 @@ export default function TodayRoster({
   alertAfterMinutes: number;
   missedAfterMinutes: number;
 }) {
-  const now = useMemo(() => new Date(), []);
+  const [peopleState, setPeopleState] = useState<RosterPerson[]>(people);
+  const [now, setNow] = useState(() => new Date());
+  const [activeSlide, setActiveSlide] = useState<{
+    personId: string;
+    focusBuoi: BuoiKey | null;
+  } | null>(null);
+  const [busyByPerson, setBusyByPerson] = useState<Record<string, string | null>>({});
+  const [errorsByPerson, setErrorsByPerson] = useState<
+    Record<string, Record<string, string>>
+  >({});
+  const [confirmerNames, setConfirmerNames] = useState<Record<string, string>>({});
+
+  const peopleRef = useRef(peopleState);
+  peopleRef.current = peopleState;
+  const namesRef = useRef(confirmerNames);
+  namesRef.current = confirmerNames;
+
+  const router = useRouter();
+  const { showToast } = useToast();
+
+  // Đồng bộ khi server refresh trả dữ liệu mới.
+  useEffect(() => {
+    setPeopleState(people);
+  }, [people]);
+
+  // Làm tươi mốc thời gian mỗi 30 giây để trạng thái "Sắp tới -> Đến giờ" tự chuyển.
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 30_000);
+    return () => clearInterval(id);
+  }, []);
+
+  const updatePersonDoses = useCallback(
+    (personId: string, updater: (prev: DoseEvent[]) => DoseEvent[]) => {
+      setPeopleState((list) =>
+        list.map((p) => (p.id === personId ? { ...p, doses: updater(p.doses) } : p)),
+      );
+    },
+    [],
+  );
+
+  // Ghi xác nhận lên Supabase + đối chiếu trạng thái thật ở nền (A5 chống xác nhận hai lần).
+  const commitConfirm = useCallback(
+    async (
+      personId: string,
+      slotKey: string,
+      ids: string[],
+      takenAtISO: string,
+      snapshot: DoseEvent[],
+    ) => {
+      setBusyByPerson((b) => ({ ...b, [personId]: slotKey }));
+      try {
+        const supabase = createClient();
+        const { data: updatedCount, error } = await supabase.rpc(
+          "mr_confirm_doses",
+          {
+            p_event_ids: ids,
+            p_taken_at: takenAtISO,
+          },
+        );
+        if (error) {
+          updatePersonDoses(personId, () => snapshot);
+          const msg = mapRpcError(error.message);
+          setErrorsByPerson((e) => ({
+            ...e,
+            [personId]: { ...(e[personId] ?? {}), [slotKey]: msg },
+          }));
+          showToast(msg);
+          setBusyByPerson((b) => ({ ...b, [personId]: null }));
+          return;
+        }
+
+        const reloaded = await getDosesByIds(supabase, ids);
+        const byId = new Map(reloaded.map((d) => [d.id, d]));
+        updatePersonDoses(personId, (prev) =>
+          prev.map((d) => byId.get(d.id) ?? d),
+        );
+
+        // Tìm tên người xác nhận khác (nếu có) để hiển thị rõ khi A5 phát hiện đã xác nhận trước đó.
+        const unknown = reloaded
+          .map((d) => d.confirmed_by)
+          .filter((id): id is string => !!id && id !== myId && !namesRef.current[id]);
+        const freshNames: Record<string, string> = { ...namesRef.current };
+        if (unknown.length) {
+          const { data } = await supabase
+            .from("mr_profiles")
+            .select("id, display_name")
+            .in("id", Array.from(new Set(unknown)));
+          if (data) {
+            for (const row of data as { id: string; display_name: string }[]) {
+              freshNames[row.id] = row.display_name;
+            }
+            setConfirmerNames(freshNames);
+          }
+        }
+
+        // A5: nếu số dòng cập nhật < số liều gửi lên -> đã được máy khác xác nhận trước đó.
+        if (typeof updatedCount === "number" && updatedCount < ids.length) {
+          const already = reloaded.find((d) => d.status === "taken");
+          if (already) {
+            const when = already.taken_at ? formatTime(already.taken_at) : "";
+            const who =
+              already.confirmed_by && already.confirmed_by !== myId
+                ? freshNames[already.confirmed_by]
+                : "";
+            showToast(
+              who
+                ? `Đã được xác nhận lúc ${when} bởi ${who}`
+                : `Đã được xác nhận lúc ${when}`,
+            );
+          }
+        }
+
+        markStale("tab:history");
+        markStale("tab:stock");
+        setBusyByPerson((b) => ({ ...b, [personId]: null }));
+        router.refresh();
+      } catch {
+        updatePersonDoses(personId, () => snapshot);
+        const msg = "Chưa lưu được. Kiểm tra mạng và thử lại.";
+        setErrorsByPerson((e) => ({
+          ...e,
+          [personId]: { ...(e[personId] ?? {}), [slotKey]: msg },
+        }));
+        showToast(msg);
+        setBusyByPerson((b) => ({ ...b, [personId]: null }));
+      }
+    },
+    [myId, router, showToast, updatePersonDoses],
+  );
+
+  const handleConfirmSlot = useCallback(
+    (personId: string, req: ConfirmSlotRequest) => {
+      const person = peopleRef.current.find((p) => p.id === personId);
+      if (!person) return;
+      const snapshot = person.doses;
+      const idSet = new Set(req.ids);
+
+      // Xóa lỗi cũ của khung giờ này & cập nhật lạc quan ngay tức thì.
+      setErrorsByPerson((e) => ({
+        ...e,
+        [personId]: { ...(e[personId] ?? {}), [req.slotKey]: "" },
+      }));
+      updatePersonDoses(personId, (prev) =>
+        prev.map((d) =>
+          idSet.has(d.id)
+            ? {
+                ...d,
+                status: "taken",
+                taken_at: req.takenAtISO,
+                confirmed_by: myId,
+              }
+            : d,
+        ),
+      );
+
+      if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+        try {
+          navigator.vibrate(15);
+        } catch {
+          // Bỏ qua nếu thiết bị không hỗ trợ rung
+        }
+      }
+
+      if (req.withUndo) {
+        showToast({
+          message: `Đã ghi uống lúc ${req.takenHHmm}`,
+          undoLabel: "Hoàn tác",
+          undoSeconds: 5,
+          onUndo: () => {
+            updatePersonDoses(personId, () => snapshot);
+          },
+          onCommit: () => {
+            void commitConfirm(
+              personId,
+              req.slotKey,
+              req.ids,
+              req.takenAtISO,
+              snapshot,
+            );
+          },
+        });
+      } else {
+        showToast(`Đã ghi uống lúc ${req.takenHHmm}`);
+        void commitConfirm(
+          personId,
+          req.slotKey,
+          req.ids,
+          req.takenAtISO,
+          snapshot,
+        );
+      }
+    },
+    [commitConfirm, myId, showToast, updatePersonDoses],
+  );
+
   const rows = useMemo(
     () =>
-      people
+      peopleState
         .map((p) => ({ ...p, status: personTodayStatus(p.doses, now) }))
         .sort((a, b) => RANK[a.status.level] - RANK[b.status.level]),
-    [people, now],
+    [peopleState, now],
   );
 
   const hero = useMemo(
-    () => (canConfirm ? pickNextDue(people, now, missedAfterMinutes) : null),
-    [people, now, canConfirm, missedAfterMinutes],
+    () => (canConfirm ? pickNextDue(peopleState, now, missedAfterMinutes) : null),
+    [peopleState, now, canConfirm, missedAfterMinutes],
   );
 
-  // Mặc định: 1 người thì mở luôn (vào thẳng chi tiết); nhiều người thì gập gọn
-  // như mockup #1 (tổng quan phẳng + DueHero), bấm người mới xổ ra.
-  const defaultOpen = people.length === 1 ? (rows[0]?.id ?? null) : null;
-  const [openId, setOpenId] = useState<string | null>(defaultOpen);
+  const activePerson = activeSlide
+    ? peopleState.find((p) => p.id === activeSlide.personId) ?? null
+    : null;
 
-  function openPerson(id: string) {
-    setOpenId(id);
-    requestAnimationFrame(() => {
-      document
-        .getElementById(`today-person-${id}`)
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
+  // Chế độ 1 người (bố/mẹ tự dùng): vào thẳng chi tiết các buổi uống, không qua danh sách.
+  if (peopleState.length === 1) {
+    const only = peopleState[0];
+    return (
+      <div className={s.stack}>
+        <TodayView
+          personName={only.name}
+          canConfirm={canConfirm}
+          isFollower={isFollower}
+          myId={myId}
+          doses={only.doses}
+          now={now}
+          alertAfterMinutes={alertAfterMinutes}
+          missedAfterMinutes={missedAfterMinutes}
+          singleMode
+          busySlot={busyByPerson[only.id] ?? null}
+          slotErrors={errorsByPerson[only.id]}
+          confirmerNames={confirmerNames}
+          onConfirmSlot={(req) => handleConfirmSlot(only.id, req)}
+        />
+        <p className={s.clinNote}>
+          <Icon name="info" />
+          <span>
+            App chỉ nhắc và ghi lại. App không thay lời dặn của bác sĩ hoặc dược sĩ.
+          </span>
+        </p>
+      </div>
+    );
   }
 
+  const backLabel = isFollower ? "Theo dõi" : "Hôm nay";
+
   return (
-    <div className={styles.roster}>
+    <div className={s.stack}>
       {hero ? (
         <button
           type="button"
-          className={styles.dueHero}
-          onClick={() => openPerson(hero.personId)}
-          aria-label={`Mở ${hero.personName} để xác nhận liều ${hero.timeKey}`}
+          className={s.dueHero}
+          onClick={() =>
+            setActiveSlide({ personId: hero.personId, focusBuoi: hero.buoiKey })
+          }
+          aria-label={`Mở ${hero.personName} để xem và xác nhận liều ${hero.timeKey}`}
         >
-          <div className={styles.dhLead}>
-            <Icon name="clock" /> Cần uống tiếp theo — {hero.timeKey}
+          <div className={s.dhLead}>
+            <Icon name="bell" />
+            <span>
+              {hero.isNow ? "Đến giờ uống" : "Cần uống tiếp theo"} — {hero.timeKey}
+            </span>
           </div>
-          <div className={styles.dhMed}>
+          <div className={s.dhTitle}>
             {hero.personName} · {hero.medName}
-            {hero.extra > 0 ? ` +${hero.extra} loại` : ""}
+            {hero.extra > 0 ? ` +${formatNumber(hero.extra)} loại` : ""}
           </div>
-          <div className={styles.dhSub}>Cữ {hero.buoi}</div>
-          <div className={styles.dhGo}>
-            <span>Bấm để xem và xác nhận</span>
-            <span className={styles.dhArrow} aria-hidden>›</span>
+          <div className={s.dhSub}>Cữ {hero.buoiLabel}</div>
+          <div className={s.dhCta}>
+            <span>Bấm để mở và xác nhận</span>
+            <svg
+              className={s.dhArrow}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2.2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M9 6l6 6-6 6" />
+            </svg>
           </div>
         </button>
       ) : null}
 
-      {canConfirm && people.length > 1 ? (
-        <div className={styles.grpTitle}>Theo dõi trong ngày</div>
+      {isFollower ? (
+        <div className={s.roBanner}>
+          <Icon name="eye" />
+          <span>
+            Chế độ theo dõi (chỉ xem). Chạm vào từng người để xem chi tiết cữ uống hôm
+            nay.
+          </span>
+        </div>
       ) : null}
 
-      {rows.map((r) => {
-        const open = r.id === openId;
-        const tone = TONE[r.status.level];
-        const hasTotal = r.status.total > 0;
-        return (
-          <div
-            key={r.id}
-            id={`today-person-${r.id}`}
-            className={open ? `${styles.pCard} ${styles.pOpen}` : styles.pCard}
-          >
-            <span
-              className={styles.pBar}
-              style={{ background: tone.color }}
-              aria-hidden
-            />
-            <button
-              type="button"
-              className={styles.pHead}
-              aria-expanded={open}
-              onClick={() => setOpenId(open ? null : r.id)}
-            >
-              <Avatar name={r.name} muted={!hasTotal} />
-              <span className={styles.pMid}>
-                <span className={styles.pName}>{r.name}</span>
-                <span className={styles.pSub} style={{ color: tone.sub }}>
+      <div className={s.secTitle}>Theo dõi trong ngày</div>
+
+      <InsetGroup>
+        {rows.map((r) => {
+          const tone = TONE[r.status.level];
+          const hasTotal = r.status.total > 0;
+          const pct = hasTotal
+            ? Math.round((r.status.done / r.status.total) * 100)
+            : 0;
+          return (
+            <InsetRow
+              key={r.id}
+              statusColor={hasTotal ? tone.color : "var(--sec-bd)"}
+              leading={<Avatar name={r.name} tone={hasTotal ? tone.ava : "mute"} />}
+              title={r.name}
+              subtitle={
+                <span style={{ color: hasTotal ? tone.sub : "var(--mute)" }}>
                   {r.status.label}
                 </span>
-                {hasTotal ? (
-                  <ProgressBar
-                    value={Math.round((r.status.done / r.status.total) * 100)}
-                  />
-                ) : null}
-              </span>
-              <span className={styles.pRight}>
-                {hasTotal ? (
-                  <span className={styles.pCount} style={{ color: tone.color }}>
-                    {r.status.done}/{r.status.total}
+              }
+              extra={
+                hasTotal ? (
+                  <div className={s.progWrap}>
+                    <ProgressBar
+                      value={pct}
+                      color={
+                        r.status.level === "late"
+                          ? "var(--bad)"
+                          : r.status.level === "due"
+                            ? "var(--warn)"
+                            : "var(--acc)"
+                      }
+                    />
+                  </div>
+                ) : null
+              }
+              trailing={
+                hasTotal ? (
+                  <span className={s.countLabel} style={{ color: tone.color }}>
+                    {formatNumber(r.status.done)}/{formatNumber(r.status.total)}
                   </span>
-                ) : null}
-                <svg
-                  className={styles.pChev}
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden
-                >
-                  <path d="M9 6l6 6-6 6" />
-                </svg>
-              </span>
-            </button>
+                ) : null
+              }
+              chevron
+              onClick={() => setActiveSlide({ personId: r.id, focusBuoi: null })}
+            />
+          );
+        })}
+      </InsetGroup>
 
-            {open ? (
-              <div className={styles.pBody}>
-                <TodayView
-                  personName={r.name}
-                  showName={false}
-                  canConfirm={canConfirm}
-                  isFollower={isFollower}
-                  myId={myId}
-                  initialDoses={r.doses}
-                  alertAfterMinutes={alertAfterMinutes}
-                  missedAfterMinutes={missedAfterMinutes}
-                  embedded
-                />
-              </div>
-            ) : null}
-          </div>
-        );
-      })}
-
-      <p className={styles.clinNote}>
-        App chỉ nhắc và ghi lại. App không thay lời dặn của bác sĩ hoặc dược sĩ.
+      <p className={s.clinNote}>
+        <Icon name="info" />
+        <span>
+          App chỉ nhắc và ghi lại. App không thay lời dặn của bác sĩ hoặc dược sĩ.
+        </span>
       </p>
+
+      <SlideView
+        open={activePerson != null}
+        onClose={() => setActiveSlide(null)}
+        backLabel={backLabel}
+        title={activePerson?.name ?? ""}
+      >
+        {activePerson ? (
+          <div className={s.stack}>
+            <TodayView
+              key={activePerson.id}
+              personName={activePerson.name}
+              canConfirm={canConfirm}
+              isFollower={isFollower}
+              myId={myId}
+              doses={activePerson.doses}
+              now={now}
+              alertAfterMinutes={alertAfterMinutes}
+              missedAfterMinutes={missedAfterMinutes}
+              focusBuoi={activeSlide?.focusBuoi ?? null}
+              busySlot={busyByPerson[activePerson.id] ?? null}
+              slotErrors={errorsByPerson[activePerson.id]}
+              confirmerNames={confirmerNames}
+              onConfirmSlot={(req) => handleConfirmSlot(activePerson.id, req)}
+            />
+            <p className={s.clinNote}>
+              <Icon name="info" />
+              <span>
+                App chỉ nhắc và ghi lại. App không thay lời dặn của bác sĩ hoặc dược
+                sĩ.
+              </span>
+            </p>
+          </div>
+        ) : null}
+      </SlideView>
     </div>
   );
 }

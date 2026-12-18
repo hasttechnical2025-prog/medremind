@@ -1,9 +1,13 @@
 "use client";
 
-import Link, { useLinkStatus } from "next/link";
-import { usePathname } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { formatLongDate } from "@/lib/format";
 import type { Role } from "@/lib/types";
+import SubNavBar from "./ui/SubNavBar";
+import { ToastProvider } from "./ui/ToastProvider";
+import TabPrefetcher from "./TabPrefetcher";
 import styles from "./ui.module.css";
 
 const ROLE_LABEL: Record<Role, string> = {
@@ -28,12 +32,15 @@ function tabsFor(role: Role): { href: string; label: string }[] {
   ];
 }
 
-const TITLE: Record<string, string> = {
-  "/": "Hôm nay",
-  "/history": "Lịch sử",
-  "/account": "Tài khoản",
-  "/meds": "Người uống thuốc",
-};
+function initialsOf(name: string): string {
+  return name
+    .trim()
+    .split(/\s+/)
+    .map((w) => w[0] ?? "")
+    .slice(0, 2)
+    .join("")
+    .toUpperCase() || "?";
+}
 
 /** Icon SVG inline cho thanh điều hướng (không dùng emoji, theo quy ước dự án). */
 function NavIcon({ href }: { href: string }) {
@@ -42,7 +49,7 @@ function NavIcon({ href }: { href: string }) {
     viewBox: "0 0 24 24",
     fill: "none",
     stroke: "currentColor",
-    strokeWidth: 1.8,
+    strokeWidth: 1.9,
     strokeLinecap: "round" as const,
     strokeLinejoin: "round" as const,
     "aria-hidden": true,
@@ -86,26 +93,52 @@ function NavIcon({ href }: { href: string }) {
   );
 }
 
-/**
- * Nội dung bên trong mỗi nút tab. Dùng useLinkStatus để biết tab vừa chạm có đang
- * chuyển trang không: nếu có thì hiện spinner + đánh dấu [data-pending] ngay lập tức,
- * để người dùng thấy phản hồi tức thì thay vì tưởng app treo trong lúc chờ dữ liệu.
- */
-function NavStatus({ href, label }: { href: string; label: string }) {
-  const { pending } = useLinkStatus();
-  return (
-    <>
-      <span className={styles.navIconWrap}>
-        <NavIcon href={href} />
-        {pending ? <span className={styles.navSpin} aria-hidden="true" /> : null}
-      </span>
-      <span>{label}</span>
-      {pending ? <span data-pending="true" aria-hidden="true" hidden /> : null}
-    </>
-  );
+type SubNavConfig = {
+  backLabel: string;
+  backHref?: string;
+  title: string;
+};
+
+function resolveSubNav(pathname: string, personParam: string | null): SubNavConfig {
+  if (pathname === "/account/admin") {
+    return { backLabel: "Tài khoản", backHref: "/account", title: "Quản trị gia đình" };
+  }
+  if (pathname === "/meds" && personParam) {
+    return { backLabel: "Người uống", backHref: "/meds", title: "Chi tiết người uống" };
+  }
+  if (pathname === "/meds/stock") {
+    return { backLabel: "Người uống", backHref: "/meds", title: "Theo dõi thuốc" };
+  }
+  if (pathname === "/meds/new") {
+    return {
+      backLabel: "Hủy",
+      backHref: personParam ? `/meds?p=${personParam}` : "/meds",
+      title: "Thêm thuốc",
+    };
+  }
+  if (pathname === "/meds/rx/new") {
+    return {
+      backLabel: "Hủy",
+      backHref: personParam ? `/meds?p=${personParam}` : "/meds",
+      title: "Tạo đơn thuốc",
+    };
+  }
+  if (pathname.startsWith("/meds/rx/")) {
+    return { backLabel: "Người uống", title: "Chi tiết đơn" };
+  }
+  if (pathname.startsWith("/meds/")) {
+    return { backLabel: "Quay lại", title: "Sửa thuốc" };
+  }
+  return { backLabel: "Quay lại", backHref: "/", title: "" };
 }
 
-export default function AppShell({
+function isFormPath(pathname: string): boolean {
+  if (pathname === "/meds/new" || pathname === "/meds/rx/new") return true;
+  if (/^\/meds\/[^/]+$/.test(pathname) && pathname !== "/meds/stock") return true;
+  return false;
+}
+
+function AppShellInner({
   profile,
   children,
 }: {
@@ -113,27 +146,25 @@ export default function AppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const [scrolled, setScrolled] = useState(false);
 
-  // Tab chính (title trùng nhãn tab) → header hiện DANH TÍNH: tên + vai trò, để mở app là
-  // biết mình là ai. Trang con (title mang thông tin tab không ghi) → giữ tiêu đề, tên dồn
-  // về huy hiệu góc phải. Xem design/header-identity-mockup.html.
-  const isTopLevel =
+  const personParam = searchParams.get("p");
+  const isRootTab =
     pathname === "/" ||
     pathname === "/history" ||
     pathname === "/account" ||
-    pathname === "/meds";
+    (pathname === "/meds" && !personParam);
+  const hideNav = isFormPath(pathname);
 
-  const subTitle = pathname.startsWith("/account/admin")
-    ? "Quản trị gia đình"
-    : pathname.startsWith("/meds")
-      ? "Người uống thuốc"
-      : (TITLE[pathname] ?? "");
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 28);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [pathname]);
 
-  const name = profile.display_name.trim();
-  const initial = (name[0] ?? "?").toUpperCase();
-
-  // Tab đang chọn → pill nền trượt tới đó (translateX theo chỉ số). Trang con vẫn
-  // thuộc tab gốc của nó (vd /meds/… → tab Người uống) nhờ startsWith.
   const tabs = tabsFor(profile.role);
   const isOn = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -142,64 +173,108 @@ export default function AppShell({
     tabs.findIndex((t) => isOn(t.href)),
   );
 
+  // Tiêu đề & phụ đề cho tab gốc (Large Title chuẩn iOS/Android, không lặp tên user ở 4 tab).
+  let rootTitle = profile.role === "follower" ? "Theo dõi" : "Hôm nay";
+  let rootSub = formatLongDate(new Date());
+  if (pathname === "/history") {
+    rootTitle = "Lịch sử";
+    rootSub = "30 ngày gần nhất";
+  } else if (pathname === "/meds") {
+    rootTitle = "Người uống";
+    rootSub = "Quản lý thuốc & lịch nhắc";
+  } else if (pathname === "/account") {
+    rootTitle = "Tài khoản";
+    rootSub = ROLE_LABEL[profile.role];
+  }
+
+  const subNav = !isRootTab ? resolveSubNav(pathname, personParam) : null;
+  const initials = initialsOf(profile.display_name);
+
   return (
-    <div className={styles.shell}>
-      {/* Thanh tiến trình mảnh trên đỉnh: tự hiện khi có tab đang chuyển trang
-          (điều khiển bằng CSS :has([data-pending])), tắt khi xong. */}
-      <div className={styles.progress} aria-hidden="true" />
-      <header className={styles.header}>
-        {isTopLevel ? (
-          <div className={styles.idWrap}>
-            <div className={styles.date}>{formatLongDate(new Date())}</div>
-            <div className={styles.idRow}>
-              <span className={styles.avatar} aria-hidden="true">
-                {initial}
-              </span>
-              <div>
-                <h1 className={styles.name}>{name}</h1>
-                <div className={styles.subRole}>{ROLE_LABEL[profile.role]}</div>
-              </div>
-            </div>
-          </div>
-        ) : (
+    <ToastProvider hideNav={hideNav}>
+      <TabPrefetcher role={profile.role} />
+      <div className={styles.shell}>
+        {isRootTab ? (
           <>
-            <div>
-              <div className={styles.date}>{formatLongDate(new Date())}</div>
-              <h1 className={styles.ttl}>{subTitle}</h1>
-            </div>
-            <span className={styles.roleBadge}>{name}</span>
-          </>
-        )}
-      </header>
-
-      <main className={styles.main}>
-        {/* Khóa theo pathname: mỗi lần đổi màn, khối này remount và chạy hoạt họa vào. */}
-        <div key={pathname} className={styles.pageTrans}>
-          {children}
-        </div>
-      </main>
-
-      <nav
-        className={styles.nav}
-        style={
-          { "--navn": tabs.length, "--navi": activeIndex } as React.CSSProperties
-        }
-      >
-        <span className={styles.navPill} aria-hidden="true" />
-        {tabs.map((t) => {
-          const on = isOn(t.href);
-          return (
-            <Link
-              key={t.href}
-              href={t.href}
-              aria-current={on ? "page" : undefined}
-              className={on ? `${styles.navBtn} ${styles.navOn}` : styles.navBtn}
+            <div
+              className={
+                scrolled
+                  ? `${styles.rootStickyBar} ${styles.rootStickyBarOn}`
+                  : styles.rootStickyBar
+              }
+              aria-hidden={!scrolled}
             >
-              <NavStatus href={t.href} label={t.label} />
-            </Link>
-          );
-        })}
-      </nav>
-    </div>
+              <span className={styles.rootStickyTitle}>{rootTitle}</span>
+            </div>
+            <header className={styles.rootHeader}>
+              <div className={styles.rootHeaderText}>
+                <div className={styles.date}>{rootSub}</div>
+                <h1 className={styles.rootTitle}>{rootTitle}</h1>
+              </div>
+              <Link
+                href="/account"
+                prefetch
+                className={styles.headAva}
+                aria-label={`Tài khoản của ${profile.display_name}`}
+                title={profile.display_name}
+              >
+                {initials}
+              </Link>
+            </header>
+          </>
+        ) : subNav ? (
+          <SubNavBar
+            backLabel={subNav.backLabel}
+            backHref={subNav.backHref}
+            onBack={subNav.backHref ? undefined : () => router.back()}
+            title={subNav.title}
+          />
+        ) : null}
+
+        <main className={hideNav ? `${styles.main} ${styles.mainNoNav}` : styles.main}>
+          <div key={pathname} className={styles.pageTrans}>
+            {children}
+          </div>
+        </main>
+
+        {!hideNav ? (
+          <nav
+            className={styles.nav}
+            aria-label="Điều hướng chính"
+            style={
+              { "--navn": tabs.length, "--navi": activeIndex } as React.CSSProperties
+            }
+          >
+            <span className={styles.navPill} aria-hidden="true" />
+            {tabs.map((t) => {
+              const on = isOn(t.href);
+              return (
+                <Link
+                  key={t.href}
+                  href={t.href}
+                  prefetch
+                  aria-current={on ? "page" : undefined}
+                  className={on ? `${styles.navBtn} ${styles.navOn}` : styles.navBtn}
+                >
+                  <NavIcon href={t.href} />
+                  <span>{t.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        ) : null}
+      </div>
+    </ToastProvider>
+  );
+}
+
+export default function AppShell(props: {
+  profile: { display_name: string; role: Role };
+  children: React.ReactNode;
+}) {
+  return (
+    <Suspense fallback={null}>
+      <AppShellInner {...props} />
+    </Suspense>
   );
 }

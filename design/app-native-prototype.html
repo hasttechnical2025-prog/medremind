@@ -1,0 +1,3384 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<meta name="theme-color" content="#F6F7F4" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0F1613" media="(prefers-color-scheme: dark)" />
+<title>Prototype tương tác · Chuẩn App Native · MedRemind</title>
+<style>
+/* =========================================================
+   1. DESIGN TOKENS (đồng bộ design/tokens.css + bổ sung surface/press)
+   ========================================================= */
+:root {
+  --scale: 1;
+  --bg: #F4F6F4;
+  --card: #FFFFFF;
+  --card-glass: rgba(255, 255, 255, 0.84);
+  --bg-glass: rgba(244, 246, 244, 0.86);
+  --ink: #14201C;
+  --mute: #51615B;
+  --line: rgba(20, 32, 28, 0.08);
+  --line-strong: rgba(20, 32, 28, 0.14);
+  --press: rgba(20, 32, 28, 0.055);
+  --acc: #0F766E;
+  --accbg: #DDF2EC;
+  --onacc: #FFFFFF;
+  --sec-bg: #EBF0EE;
+  --sec-bd: #C5D0CB;
+  --warn: #8A3F06;
+  --warnbg: #FDF0DB;
+  --due-border: #E8B672;
+  --bad: #8E1F1F;
+  --badbg: #FCE3E3;
+  --buoi-sang: #A66D00;
+  --buoi-trua: #BC5600;
+  --buoi-chieu: #A44718;
+  --buoi-toi: #35549E;
+  --buoi-sang-bg: #FCF3DD;
+  --buoi-trua-bg: #FBECDC;
+  --buoi-chieu-bg: #FAE7DC;
+  --buoi-toi-bg: #E7EDF9;
+  --r-card: 18px;
+  --r-btn: 14px;
+  --r-chip: 999px;
+  --r-field: 12px;
+  --r-sheet: 24px;
+  --tap: 44px;
+  --shadow-card: 0 1px 2px rgba(15, 32, 28, 0.03), 0 4px 14px rgba(15, 76, 69, 0.045);
+  --shadow-float: 0 10px 28px rgba(15, 32, 28, 0.18);
+  --dur-fast: 130ms;
+  --dur: 260ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+  --stage-bg: #E5EAE7;
+  --bezel: #0E1412;
+}
+
+html[data-theme="dark"] {
+  --bg: #0E1512;
+  --card: #18211D;
+  --card-glass: rgba(24, 33, 29, 0.86);
+  --bg-glass: rgba(14, 21, 18, 0.86);
+  --ink: #ECF2EF;
+  --mute: #9FB0A9;
+  --line: rgba(236, 242, 239, 0.09);
+  --line-strong: rgba(236, 242, 239, 0.16);
+  --press: rgba(236, 242, 239, 0.07);
+  --acc: #4FC3B4;
+  --accbg: #173A35;
+  --onacc: #0B1411;
+  --sec-bg: #222D28;
+  --sec-bd: #394842;
+  --warn: #F2B66B;
+  --warnbg: #362611;
+  --due-border: #725429;
+  --bad: #F2A0A0;
+  --badbg: #3E1C1C;
+  --buoi-sang: #E2AC3E;
+  --buoi-trua: #EA8B44;
+  --buoi-chieu: #DE7F55;
+  --buoi-toi: #91A8E3;
+  --buoi-sang-bg: #2D2410;
+  --buoi-trua-bg: #2E1F10;
+  --buoi-chieu-bg: #2C1C12;
+  --buoi-toi-bg: #1A2338;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 6px 18px rgba(0, 0, 0, 0.3);
+  --shadow-float: 0 14px 34px rgba(0, 0, 0, 0.65);
+  --stage-bg: #070B09;
+  --bezel: #000000;
+}
+
+html[data-large="true"] {
+  --scale: 1.22;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  font-size: calc(16px * var(--scale));
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  background: var(--stage-bg);
+  color: var(--ink);
+  line-height: 1.42;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+button, input, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* =========================================================
+   2. DESKTOP WORKBENCH & MOBILE FULLSCREEN WRAPPER
+   ========================================================= */
+.workbench {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 16px 28px;
+  gap: 14px;
+}
+
+.controls {
+  width: 100%;
+  max-width: 780px;
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: var(--shadow-card);
+  font-size: 13px;
+}
+
+.ctrl-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ctrl-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--mute);
+  margin-right: 2px;
+}
+
+.seg {
+  display: inline-flex;
+  background: var(--sec-bg);
+  padding: 3px;
+  border-radius: 10px;
+  gap: 2px;
+}
+
+.seg button {
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 7px;
+  transition: background 140ms, color 140ms;
+}
+
+.seg button.on {
+  background: var(--card);
+  color: var(--acc);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.ctrl-btn {
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 120ms, transform 100ms;
+}
+
+.ctrl-btn.on {
+  background: var(--accbg);
+  border-color: var(--acc);
+  color: var(--acc);
+}
+
+.ctrl-btn:active {
+  transform: scale(0.96);
+}
+
+.stage-wrap {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 24px;
+  width: 100%;
+  max-width: 820px;
+}
+
+.notes-panel {
+  width: 310px;
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: var(--shadow-card);
+  font-size: 13px;
+  color: var(--mute);
+  line-height: 1.5;
+}
+
+.notes-panel h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.notes-panel ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.notes-panel b {
+  color: var(--ink);
+}
+
+.notes-panel .tip {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--accbg);
+  color: var(--acc);
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 550;
+}
+
+/* Phone bezel on desktop */
+.phone {
+  width: 394px;
+  height: 812px;
+  background: var(--bezel);
+  border-radius: 48px;
+  padding: 11px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+  position: relative;
+  flex: none;
+}
+
+.viewport {
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  border-radius: 38px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Status bar (desktop mockup only) */
+.statusbar {
+  height: 44px;
+  padding: 0 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink);
+  position: relative;
+  z-index: 30;
+  background: transparent;
+  flex: none;
+}
+
+.statusbar .island {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  transform: translateX(-50%);
+  width: 106px;
+  height: 26px;
+  border-radius: 16px;
+  background: #000;
+}
+
+.sb-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.home-bar {
+  position: absolute;
+  bottom: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 128px;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--ink);
+  opacity: 0.22;
+  z-index: 60;
+  pointer-events: none;
+}
+
+/* Real phone: edge-to-edge full screen! */
+@media (max-width: 560px) {
+  .workbench {
+    padding: 0;
+    gap: 0;
+    min-height: 100dvh;
+  }
+  .controls, .notes-panel, .statusbar, .home-bar {
+    display: none !important;
+  }
+  .stage-wrap {
+    max-width: none;
+  }
+  .phone {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+    padding: 0;
+    box-shadow: none;
+    background: var(--bg);
+  }
+  .viewport {
+    border-radius: 0;
+  }
+  .mobile-demo-fab {
+    display: flex !important;
+  }
+}
+
+@media (max-width: 820px) and (min-width: 561px) {
+  .notes-panel { display: none; }
+}
+
+/* Mobile floating demo switch button */
+.mobile-demo-fab {
+  display: none;
+  position: fixed;
+  top: calc(8px + env(safe-area-inset-top));
+  right: 12px;
+  z-index: 80;
+  background: var(--card-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--acc);
+  box-shadow: var(--shadow-card);
+  align-items: center;
+  gap: 5px;
+}
+
+/* =========================================================
+   3. NATIVE APP STACK & SCREEN TRANSITIONS
+   ========================================================= */
+.app-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Root tab container */
+.tab-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  transition: transform var(--dur) var(--ease-ios), filter var(--dur) var(--ease-ios);
+  will-change: transform;
+}
+
+.tab-layer.under-push {
+  transform: translateX(-24%);
+  filter: brightness(0.92);
+  pointer-events: none;
+}
+
+html[data-theme="dark"] .tab-layer.under-push {
+  filter: brightness(0.72);
+}
+
+/* Pushed sub-screen (slides in horizontally from right) */
+.push-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  z-index: 20;
+  transform: translateX(100%);
+  box-shadow: -12px 0 32px rgba(0, 0, 0, 0.14);
+  transition: transform var(--dur) var(--ease-ios);
+  will-change: transform;
+}
+
+.push-layer.active {
+  transform: translateX(0);
+}
+
+.push-layer.under-next {
+  transform: translateX(-24%);
+  filter: brightness(0.92);
+  pointer-events: none;
+}
+
+/* Modal form screen (slides up from bottom, hides BottomNav) */
+.modal-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  z-index: 35;
+  transform: translateY(100%);
+  transition: transform 300ms var(--ease-ios);
+  will-change: transform;
+}
+
+.modal-layer.active {
+  transform: translateY(0);
+}
+
+/* =========================================================
+   4. HEADERS (FROSTED STICKY TOP BAR — NO DOUBLE HEADERS)
+   ========================================================= */
+.scroll-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 16px 104px;
+}
+
+.scroll-body.no-nav {
+  padding-bottom: 100px;
+}
+
+.scroll-body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* Sticky condensed bar for root tabs */
+.root-sticky-bar {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  height: 44px;
+  margin: 0 -16px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  transition: background 180ms, border-color 180ms;
+  pointer-events: none;
+}
+
+.root-sticky-bar.scrolled {
+  background: var(--bg-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom-color: var(--line);
+}
+
+.root-sticky-bar .mini-title {
+  font-size: 0.94rem;
+  font-weight: 700;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 160ms, transform 160ms;
+}
+
+.root-sticky-bar.scrolled .mini-title {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Large Title block on root tabs */
+.large-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 2px 14px;
+  margin-top: -30px;
+  position: relative;
+  z-index: 2;
+}
+
+.large-head .date {
+  font-size: 0.78rem;
+  font-weight: 550;
+  color: var(--mute);
+  margin-bottom: 2px;
+}
+
+.large-head h1 {
+  margin: 0;
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.head-ava {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--accbg);
+  color: var(--acc);
+  font-weight: 800;
+  font-size: 0.88rem;
+  display: grid;
+  place-items: center;
+  flex: none;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.head-ava:active {
+  transform: scale(0.92);
+}
+
+/* Single-row Native Navigation Bar for sub-screens & forms */
+.sub-nav {
+  height: 52px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--line);
+  flex: none;
+  z-index: 25;
+}
+
+.sub-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border: 0;
+  background: transparent;
+  color: var(--acc);
+  font-size: 0.92rem;
+  font-weight: 650;
+  min-height: var(--tap);
+  padding: 0 8px 0 4px;
+  border-radius: 10px;
+  transition: background 120ms;
+}
+
+.sub-back:active {
+  background: var(--press);
+}
+
+.sub-nav-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.96rem;
+  font-weight: 750;
+  max-width: 52%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.sub-nav-action {
+  border: 0;
+  background: transparent;
+  color: var(--acc);
+  font-size: 0.88rem;
+  font-weight: 650;
+  min-height: var(--tap);
+  padding: 0 10px;
+  border-radius: 10px;
+}
+
+.sub-nav-action:active {
+  background: var(--press);
+}
+
+/* =========================================================
+   5. BOTTOM NAVIGATION (FROSTED GLASS FIXED BAR + SLIDING PILL)
+   ========================================================= */
+.bottom-nav {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 28;
+  background: var(--card-glass);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-top: 1px solid var(--line);
+  padding: 6px 8px 20px;
+  display: flex;
+  align-items: center;
+  transition: transform 240ms var(--ease-ios), opacity 200ms;
+}
+
+@media (max-width: 560px) {
+  .bottom-nav {
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+}
+
+.bottom-nav.hidden {
+  transform: translateY(110%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nav-pill {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  height: 48px;
+  width: calc((100% - 16px) / var(--navn, 4));
+  transform: translateX(calc(var(--navi, 0) * 100%));
+  transition: transform 260ms var(--ease);
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.nav-pill::after {
+  content: "";
+  width: calc(100% - 10px);
+  height: 100%;
+  border-radius: 14px;
+  background: var(--accbg);
+  opacity: 0.72;
+}
+
+.nav-btn {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 48px;
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 0.67rem;
+  font-weight: 600;
+  transition: color 160ms, transform 100ms;
+}
+
+.nav-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+.nav-btn.on {
+  color: var(--acc);
+  font-weight: 750;
+}
+
+.nav-btn:active {
+  transform: scale(0.93);
+}
+
+/* =========================================================
+   6. SHARED COMPONENTS (CLEAN SURFACES & GROUPED INSET LISTS)
+   ========================================================= */
+.sec-ttl {
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mute);
+  margin: 18px 4px 8px;
+}
+
+.card {
+  background: var(--card);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+  border: 0.5px solid var(--line);
+  padding: 14px;
+}
+
+/* Grouped Inset List (iOS / Apple Health style) */
+.inset-group {
+  background: var(--card);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+  border: 0.5px solid var(--line);
+  overflow: hidden;
+}
+
+.inset-row {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 12px 14px;
+  position: relative;
+  transition: background var(--dur-fast);
+}
+
+.inset-row + .inset-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 56px;
+  right: 0;
+  height: 0.5px;
+  background: var(--line);
+}
+
+.inset-row.no-icon + .inset-row::before {
+  left: 14px;
+}
+
+button.inset-row:active {
+  background: var(--press);
+}
+
+.row-ico {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--accbg);
+  color: var(--acc);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.row-ico.mute {
+  background: var(--sec-bg);
+  color: var(--mute);
+}
+
+.row-ico.warn {
+  background: var(--warnbg);
+  color: var(--warn);
+}
+
+.row-ico.bad {
+  background: var(--badbg);
+  color: var(--bad);
+}
+
+.row-ico svg {
+  width: 18px;
+  height: 18px;
+}
+
+.row-mid {
+  flex: 1;
+  min-width: 0;
+}
+
+.row-title {
+  font-size: 0.94rem;
+  font-weight: 650;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.row-sub {
+  font-size: 0.8rem;
+  color: var(--mute);
+  margin-top: 2px;
+}
+
+.chev {
+  color: var(--mute);
+  opacity: 0.55;
+  flex: none;
+  display: inline-flex;
+}
+
+.chev svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.69rem;
+  font-weight: 750;
+  border-radius: 8px;
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+
+.b-acc { background: var(--accbg); color: var(--acc); }
+.b-warn { background: var(--warnbg); color: var(--warn); }
+.b-due { background: var(--warnbg); color: var(--warn); border: 1px solid var(--due-border); }
+.b-bad { background: var(--badbg); color: var(--bad); }
+.b-mute { background: var(--sec-bg); color: var(--mute); }
+
+/* Buttons */
+.btn {
+  width: 100%;
+  min-height: 48px;
+  border-radius: var(--r-btn);
+  border: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  transition: transform var(--dur-fast) var(--ease), filter 120ms, background 120ms;
+}
+
+.btn svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  background: var(--acc);
+  color: var(--onacc);
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.22);
+}
+
+.btn-sec {
+  background: var(--sec-bg);
+  color: var(--ink);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--acc);
+}
+
+.btn-danger-soft {
+  background: var(--badbg);
+  color: var(--bad);
+}
+
+.btn-sm {
+  min-height: 40px;
+  font-size: 0.86rem;
+  border-radius: 12px;
+}
+
+/* Chips */
+.chip-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 8px;
+  margin-bottom: 4px;
+}
+
+.chip-row::-webkit-scrollbar { height: 0; }
+
+.chip {
+  border: 0.5px solid var(--line-strong);
+  background: var(--card);
+  color: var(--mute);
+  border-radius: var(--r-chip);
+  min-height: 38px;
+  padding: 0 15px;
+  font-size: 0.84rem;
+  font-weight: 650;
+  white-space: nowrap;
+  flex: none;
+  transition: background 140ms, color 140ms, border-color 140ms, transform 100ms;
+}
+
+.chip.on {
+  background: var(--acc);
+  color: var(--onacc);
+  border-color: var(--acc);
+}
+
+.chip:active {
+  transform: scale(0.95);
+}
+
+/* Toggle Switch (iOS style) */
+.switch {
+  width: 50px;
+  height: 30px;
+  border-radius: 999px;
+  border: 0;
+  padding: 0;
+  background: var(--sec-bd);
+  position: relative;
+  flex: none;
+  transition: background 180ms var(--ease);
+}
+
+.switch.on {
+  background: var(--acc);
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  transition: transform 200ms var(--ease);
+}
+
+.switch.on::after {
+  transform: translateX(20px);
+}
+
+/* Progress Bar */
+.prog {
+  height: 6px;
+  background: var(--sec-bg);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.prog > span {
+  display: block;
+  height: 100%;
+  background: var(--acc);
+  border-radius: 999px;
+  transition: width 360ms var(--ease);
+}
+
+/* Avatar */
+.ava {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--accbg);
+  color: var(--acc);
+  font-weight: 800;
+  font-size: 0.9rem;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.ava.mute {
+  background: var(--sec-bg);
+  color: var(--mute);
+}
+
+.ava.warn {
+  background: var(--warnbg);
+  color: var(--warn);
+}
+
+.ava.bad {
+  background: var(--badbg);
+  color: var(--bad);
+}
+
+/* =========================================================
+   7. SCREEN-SPECIFIC STYLES
+   ========================================================= */
+/* DueHero — Hot notification card, tap whole card to push into person detail */
+.due-hero {
+  width: 100%;
+  text-align: left;
+  background: var(--warnbg);
+  border: 1px solid var(--due-border);
+  border-radius: var(--r-card);
+  padding: 15px 16px;
+  box-shadow: var(--shadow-card);
+  display: block;
+  transition: transform var(--dur-fast) var(--ease), filter 120ms;
+}
+
+.due-hero:active {
+  transform: scale(0.98);
+  filter: brightness(0.97);
+}
+
+.dh-lead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--warn);
+}
+
+.dh-lead svg { width: 15px; height: 15px; }
+
+.dh-title {
+  font-size: 1.08rem;
+  font-weight: 780;
+  color: var(--ink);
+  margin-top: 7px;
+  line-height: 1.3;
+}
+
+.dh-sub {
+  font-size: 0.84rem;
+  color: var(--mute);
+  margin-top: 3px;
+}
+
+.dh-cta {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 0.5px solid var(--due-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--acc);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+/* Person Roster row (flat, clean, taps to push) */
+.person-row {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px 14px 16px;
+  position: relative;
+  transition: background var(--dur-fast);
+}
+
+.person-row + .person-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 70px;
+  right: 0;
+  height: 0.5px;
+  background: var(--line);
+}
+
+.person-row:active {
+  background: var(--press);
+}
+
+.status-dot {
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+}
+
+.pr-mid {
+  flex: 1;
+  min-width: 0;
+}
+
+.pr-name {
+  font-size: 1rem;
+  font-weight: 720;
+  color: var(--ink);
+}
+
+.pr-sub {
+  font-size: 0.82rem;
+  margin-top: 2px;
+  font-weight: 550;
+}
+
+.pr-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.pr-count {
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+/* Summary Pill on Person Today Detail */
+.sum-card {
+  background: var(--card);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+  border: 0.5px solid var(--line);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.sum-ring {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--accbg);
+  color: var(--acc);
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  font-weight: 850;
+  flex: none;
+}
+
+.sum-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.sum-lead {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+/* Buoi Card (clean, max 3 items in header row — senior & large-text friendly) */
+.buoi-card {
+  background: var(--card);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+  border: 0.5px solid var(--line);
+  margin-top: 12px;
+  overflow: hidden;
+}
+
+.buoi-card.is-due {
+  border: 1px solid var(--due-border);
+}
+
+.buoi-head {
+  width: 100%;
+  border: 0;
+  text-align: left;
+  padding: 13px 14px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  background: transparent;
+  transition: background var(--dur-fast);
+}
+
+.buoi-card.is-due .buoi-head {
+  background: var(--warnbg);
+}
+
+.buoi-head:active {
+  filter: brightness(0.96);
+}
+
+.buoi-ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.buoi-ico svg { width: 19px; height: 19px; }
+.buoi-ico.sang { background: var(--buoi-sang-bg); color: var(--buoi-sang); }
+.buoi-ico.trua { background: var(--buoi-trua-bg); color: var(--buoi-trua); }
+.buoi-ico.chieu { background: var(--buoi-chieu-bg); color: var(--buoi-chieu); }
+.buoi-ico.toi { background: var(--buoi-toi-bg); color: var(--buoi-toi); }
+
+.buoi-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.buoi-name {
+  font-size: 0.96rem;
+  font-weight: 740;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.buoi-time {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--mute);
+}
+
+.buoi-sub {
+  font-size: 0.78rem;
+  color: var(--mute);
+  margin-top: 1px;
+}
+
+.buoi-body {
+  padding: 4px 14px 14px;
+  border-top: 0.5px solid var(--line);
+}
+
+.med-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+}
+
+.med-item + .med-item {
+  border-top: 0.5px solid var(--line);
+}
+
+.med-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--acc);
+  margin-top: 7px;
+  flex: none;
+}
+
+.med-dot.miss {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  background: var(--badbg);
+  color: var(--bad);
+  font-size: 0.78rem;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+}
+
+.med-dot.done {
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  background: var(--accbg);
+  color: var(--acc);
+  display: grid;
+  place-items: center;
+}
+
+.med-dot.done svg { width: 13px; height: 13px; }
+
+.med-name {
+  font-size: 0.96rem;
+  font-weight: 680;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.med-desc {
+  font-size: 0.82rem;
+  color: var(--mute);
+  margin-top: 2px;
+}
+
+.taken-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+}
+
+.taken-line + .taken-line {
+  border-top: 0.5px solid var(--line);
+}
+
+.taken-name {
+  flex: 1;
+  font-size: 0.9rem;
+  color: var(--mute);
+}
+
+.taken-time {
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--acc);
+}
+
+.missed-note {
+  background: var(--warnbg);
+  color: var(--warn);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  margin-top: 6px;
+}
+
+.slot-action {
+  margin-top: 10px;
+}
+
+/* Read-only follower banner */
+.ro-banner {
+  background: var(--sec-bg);
+  color: var(--mute);
+  border-radius: 14px;
+  padding: 11px 13px;
+  font-size: 0.82rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 10px;
+}
+
+.ro-banner svg { width: 17px; height: 17px; flex: none; margin-top: 2px; color: var(--acc); }
+
+/* History sticky date header */
+.date-sticky {
+  position: sticky;
+  top: 44px;
+  z-index: 10;
+  background: var(--bg-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  margin: 12px -16px 6px;
+  padding: 7px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 750;
+  color: var(--mute);
+  border-bottom: 0.5px solid var(--line);
+}
+
+.date-sticky .d-sum {
+  font-weight: 600;
+  font-size: 0.74rem;
+}
+
+/* Clinical Note */
+.clin-note {
+  font-size: 0.76rem;
+  color: var(--mute);
+  text-align: center;
+  padding: 16px 10px 8px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  line-height: 1.45;
+}
+
+.clin-note svg { width: 15px; height: 15px; flex: none; margin-top: 2px; }
+
+/* Highlight nav banner (Theo dõi thuốc) */
+.highlight-row {
+  width: 100%;
+  border: 1px solid var(--acc);
+  background: var(--accbg);
+  border-radius: var(--r-card);
+  padding: 13px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.highlight-row:active {
+  transform: scale(0.98);
+}
+
+.highlight-row .hi-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--acc);
+  color: var(--onacc);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.highlight-row .hi-ico svg { width: 20px; height: 20px; }
+
+/* Stock alert bar */
+.warn-bar {
+  background: var(--warnbg);
+  color: var(--warn);
+  border: 1px solid var(--due-border);
+  border-radius: 14px;
+  padding: 11px 14px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 8px;
+}
+
+.warn-bar svg { width: 18px; height: 18px; flex: none; }
+
+/* Form fields */
+.field {
+  margin-top: 14px;
+}
+
+.field label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: var(--mute);
+  margin-bottom: 6px;
+}
+
+.inp {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-field);
+  background: var(--card);
+  color: var(--ink);
+  padding: 0 13px;
+  font-size: 0.94rem;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+  transition: border-color 140ms, box-shadow 140ms;
+}
+
+.inp:focus {
+  border-color: var(--acc);
+  box-shadow: 0 0 0 3px var(--accbg);
+}
+
+.picker-btn {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-field);
+  background: var(--card);
+  color: var(--ink);
+  padding: 0 13px;
+  font-size: 0.94rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background 120ms;
+}
+
+.picker-btn:active {
+  background: var(--press);
+}
+
+.field-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+
+.field-hint {
+  font-size: 0.74rem;
+  color: var(--mute);
+  margin-top: 5px;
+}
+
+.preview-box {
+  background: var(--accbg);
+  color: var(--acc);
+  border-radius: 13px;
+  padding: 11px 13px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin-top: 14px;
+}
+
+/* Sticky bottom bar for forms (replaces BottomNav) */
+.sticky-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 12px 16px 24px;
+  background: var(--card-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: 10px;
+  z-index: 40;
+}
+
+@media (max-width: 560px) {
+  .sticky-footer {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+}
+
+.sticky-footer .btn { flex: 1; }
+
+/* =========================================================
+   8. FLOATING UNDO TOAST (ABOVE BOTTOM NAV, ZERO LAYOUT JUMP)
+   ========================================================= */
+.toast-wrap {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 84px;
+  z-index: 45;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+}
+
+.toast {
+  width: 100%;
+  background: #162420;
+  color: #F4F8F6;
+  border-radius: 15px;
+  padding: 11px 14px;
+  box-shadow: var(--shadow-float);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: auto;
+  transform: translateY(20px) scale(0.96);
+  opacity: 0;
+  transition: transform 220ms var(--ease), opacity 200ms;
+}
+
+html[data-theme="dark"] .toast {
+  background: #273832;
+  border: 0.5px solid var(--line-strong);
+}
+
+.toast.show {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+.toast-msg {
+  font-size: 0.86rem;
+  font-weight: 550;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toast-undo {
+  border: 0;
+  background: rgba(79, 195, 180, 0.2);
+  color: #6CE0D0;
+  font-size: 0.84rem;
+  font-weight: 750;
+  padding: 7px 12px;
+  border-radius: 10px;
+  flex: none;
+}
+
+.toast-undo:active {
+  transform: scale(0.94);
+}
+
+/* =========================================================
+   9. NATIVE BOTTOM SHEET (DRAG TO DISMISS)
+   ========================================================= */
+.sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 18, 15, 0.44);
+  z-index: 50;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms;
+}
+
+.sheet-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 55;
+  background: var(--card);
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  box-shadow: var(--shadow-float);
+  transform: translateY(105%);
+  transition: transform 280ms var(--ease-ios);
+  max-height: 82%;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 24px;
+}
+
+.sheet.open {
+  transform: translateY(0);
+}
+
+.sheet-handle-zone {
+  padding: 10px 18px 12px;
+  cursor: grab;
+  text-align: center;
+  border-bottom: 0.5px solid var(--line);
+}
+
+.sheet-grab {
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line-strong);
+  margin: 0 auto 10px;
+}
+
+.sheet-title {
+  font-size: 1rem;
+  font-weight: 760;
+}
+
+.sheet-body {
+  padding: 14px 18px 4px;
+  overflow-y: auto;
+}
+
+.time-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.time-opt {
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.time-opt.on {
+  background: var(--acc);
+  color: var(--onacc);
+  border-color: var(--acc);
+}
+
+.time-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.time-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 10px 0 13px;
+  border-radius: 12px;
+  background: var(--accbg);
+  color: var(--acc);
+  font-size: 0.92rem;
+  font-weight: 750;
+  border: 0.5px solid rgba(15, 118, 110, 0.25);
+}
+
+.time-chip-x {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(15, 118, 110, 0.14);
+  color: var(--acc);
+  display: grid;
+  place-items: center;
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1;
+  padding: 0;
+}
+
+.time-chip-x:active {
+  transform: scale(0.9);
+}
+
+.time-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 12px;
+  border: 1px dashed var(--acc);
+  background: transparent;
+  color: var(--acc);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.time-add-btn svg { width: 16px; height: 16px; }
+.time-add-btn:active { background: var(--accbg); }
+
+.preset-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.preset-pill {
+  border: 0.5px solid var(--line-strong);
+  background: var(--sec-bg);
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 7px 11px;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.preset-pill:active {
+  background: var(--accbg);
+  color: var(--acc);
+}
+
+.custom-time-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 0.5px solid var(--line);
+}
+
+.custom-time-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--sec-bg);
+  border-radius: 12px;
+  padding: 4px 8px;
+}
+
+.custom-time-box button {
+  width: 32px;
+  height: 36px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--card);
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.custom-time-box span {
+  min-width: 28px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 0.96rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.num-stepper {
+  display: inline-flex;
+  align-items: center;
+  background: var(--sec-bg);
+  border-radius: 11px;
+  padding: 2px;
+  gap: 4px;
+}
+
+.num-stepper button {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.num-stepper span {
+  min-width: 32px;
+  text-align: center;
+  font-weight: 750;
+  font-size: 0.92rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="workbench">
+  <!-- Desktop simulation toolbar -->
+  <div class="controls" aria-label="Bảng điều khiển thử nghiệm">
+    <div class="ctrl-group">
+      <span class="ctrl-label">Vai trò</span>
+      <div class="seg" id="roleSeg">
+        <button data-role="admin" class="on">Quản trị (3 người)</button>
+        <button data-role="user">Người uống (1 người)</button>
+        <button data-role="follower">Theo dõi</button>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <button class="ctrl-btn" id="btnLarge" type="button">Chữ lớn (+22%)</button>
+      <button class="ctrl-btn" id="btnDark" type="button">Chế độ tối</button>
+      <button class="ctrl-btn" id="btnReset" type="button">Đặt lại thử</button>
+    </div>
+  </div>
+
+  <div class="stage-wrap">
+    <!-- Interactive Phone Prototype -->
+    <div class="phone">
+      <div class="viewport" id="viewport">
+        <!-- Mobile-only quick switch button -->
+        <button class="mobile-demo-fab" id="mobileDemoBtn" type="button">Chế độ thử</button>
+
+        <!-- Simulated iOS Status Bar (hidden on real mobile) -->
+        <div class="statusbar">
+          <span>08:10</span>
+          <div class="island"></div>
+          <div class="sb-icons">
+            <svg width="16" height="11" viewBox="0 0 18 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="5" y="4" width="3" height="7" rx="1"/><rect x="10" y="2" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="11" rx="1"/></svg>
+            <svg width="15" height="11" viewBox="0 0 16 11" fill="currentColor"><path d="M8 2.2c2 0 3.8.8 5.1 2l1.3-1.4A9.1 9.1 0 0 0 8 .2 9.1 9.1 0 0 0 1.6 2.8L2.9 4.2A7.1 7.1 0 0 1 8 2.2Z"/><path d="M8 6c1 0 1.9.4 2.6 1l1.3-1.4A5.3 5.3 0 0 0 8 4a5.3 5.3 0 0 0-3.9 1.6L5.4 7A3.6 3.6 0 0 1 8 6Z"/><circle cx="8" cy="9.4" r="1.4"/></svg>
+            <svg width="24" height="12" viewBox="0 0 25 12" fill="none"><rect x="1" y="1" width="21" height="10" rx="3" stroke="currentColor" opacity=".45"/><rect x="3" y="3" width="16" height="6" rx="1.5" fill="currentColor"/><rect x="23" y="4" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".45"/></svg>
+          </div>
+        </div>
+
+        <!-- Screen Stack Stage -->
+        <div class="app-stage" id="appStage">
+          <!-- Root Tab Screen -->
+          <div class="tab-layer" id="rootLayer">
+            <div class="scroll-body" id="rootScroll"></div>
+          </div>
+
+          <!-- Push Layer 1 (e.g., Person Today Detail, Person Meds, Stock, Admin) -->
+          <div class="push-layer" id="push1"></div>
+
+          <!-- Push Layer 2 (e.g., nested detail if needed) -->
+          <div class="push-layer" id="push2"></div>
+
+          <!-- Modal Layer (Forms: Thêm thuốc, Tạo đơn) -->
+          <div class="modal-layer" id="modalLayer"></div>
+        </div>
+
+        <!-- Floating Undo / Info Toast -->
+        <div class="toast-wrap" aria-live="polite">
+          <div class="toast" id="toast">
+            <span class="toast-msg" id="toastMsg"></span>
+            <button class="toast-undo" id="toastUndo" type="button" style="display:none">Hoàn tác</button>
+          </div>
+        </div>
+
+        <!-- Frosted Bottom Navigation -->
+        <nav class="bottom-nav" id="bottomNav" aria-label="Điều hướng chính"></nav>
+
+        <!-- Native Bottom Sheet -->
+        <div class="sheet-backdrop" id="sheetBack"></div>
+        <div class="sheet" id="sheet" role="dialog" aria-modal="true">
+          <div class="sheet-handle-zone" id="sheetHandle">
+            <div class="sheet-grab"></div>
+            <div class="sheet-title" id="sheetTitle"></div>
+          </div>
+          <div class="sheet-body" id="sheetBody"></div>
+        </div>
+
+        <div class="home-bar"></div>
+      </div>
+    </div>
+
+    <!-- Objective Guide Panel on Desktop -->
+    <aside class="notes-panel">
+      <h3>Thử cảm giác "App thật"</h3>
+      <ul>
+        <li><b>Bấm người → trượt ngang:</b> Ở tab <i>Hôm nay</i>, bấm thẻ <b>Cần uống tiếp theo</b> hoặc bấm <b>Minh Anh / Bà Nội</b> để xem hiệu ứng đẩy màn (push), bỏ hẳn 2 tầng accordion lồng nhau.</li>
+        <li><b>Chuyển tab tức thì:</b> Bấm qua lại 4 tab đáy — không thanh loading, không chớp trắng, pill trượt mượt.</li>
+        <li><b>Header 1 tầng + kính mờ:</b> Cuộn xuống để xem thanh tiêu đề thu gọn; vào màn con không bị chồng 2 header.</li>
+        <li><b>Xác nhận + Hoàn tác nổi:</b> Bấm <b>Xác nhận đã uống</b> → thanh Hoàn tác 5s nổi trên BottomNav, không nhảy bố cục.</li>
+        <li><b>Form kiểu app:</b> Vào <i>Người uống → Minh Anh → Thêm thuốc</i>: BottomNav tự ẩn, nút Hủy/Lưu cố định đáy, chọn giờ bằng Bottom Sheet kéo đóng được.</li>
+        <li><b>Chế độ 1 người:</b> Đổi vai trò sang <i>Người uống (1 người)</i> để xem giao diện tối giản cho bố/mẹ.</li>
+      </ul>
+      <div class="tip">Mẹo: Mở file này trực tiếp trên điện thoại, khung viền đen sẽ tự ẩn để chạy toàn màn hình như app thật.</div>
+    </aside>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   ICONS (SVG inline — tuyệt đối không dùng emoji)
+   ========================================================= */
+const ICONS = {
+  today: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.5 4.8-5.2"/></svg>',
+  history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M6.2 3.4v3.2h3.2"/><path d="M12 8v4.3l2.8 1.6"/></svg>',
+  people: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3"/><path d="M3.8 19a5.2 5.2 0 0 1 10.4 0"/><path d="M15.5 6.2a3 3 0 0 1 0 5.6"/><path d="M16.8 14.3a5 5 0 0 1 3.4 4.4"/></svg>',
+  account: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h7M15 7h5"/><circle cx="13" cy="7" r="2"/><path d="M4 17h5M13 17h7"/><circle cx="11" cy="17" r="2"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+  chevDown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+  bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  sunrise: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M5.6 9.6l2.1 2.1M18.4 9.6l-2.1 2.1M3 18h18M7 18a5 5 0 0 1 10 0"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  sunset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10V3M5.6 11.6l2.1 2.1M18.4 11.6l-2.1 2.1M3 18h18M7 18a5 5 0 0 1 10 0"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.3 14.7A8.5 8.5 0 0 1 9.3 3.7a8.5 8.5 0 1 0 11 11Z"/></svg>',
+  box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>',
+  pill: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>',
+  rx: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
+  alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6l-8-3Z"/></svg>',
+  text: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></svg>',
+  send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7Z"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4M12 8h.01"/></svg>',
+  logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>',
+  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>',
+  more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>'
+};
+
+/* =========================================================
+   SAMPLE DATA (mẫu minh họa, KHÔNG ghi tên bệnh/chẩn đoán)
+   ========================================================= */
+function createInitialState() {
+  return {
+    role: 'admin', // 'admin' | 'user' | 'follower'
+    tab: 'today',  // 'today' | 'history' | 'people' | 'account'
+    stack: [],     // [{ type, id, backLabel }]
+    modal: null,   // null | { type: 'add-med' | 'add-rx', personId }
+    historyFilter: 'all',
+    stockFilter: 'all',
+    largeText: false,
+    darkMode: false,
+    notifyPush: true,
+    notifyTelegram: true,
+    settings: {
+      repeatMinutes: 15,
+      maxRepeats: 2,
+      alertAfter: 30,
+      criticalAfter: 15,
+      missedAfter: 120
+    },
+    people: [
+      {
+        id: 'ma',
+        name: 'Minh Anh',
+        initials: 'MA',
+        careSummary: 'Quản trị xác nhận · 1 theo dõi',
+        prescriptions: [
+          { id: 'rx1', title: 'Đơn tháng 12/2026', duration: 'Dùng lâu dài' }
+        ],
+        meds: [
+          {
+            id: 'm1', rxId: 'rx1', name: 'Levetiracetam 500mg', dose: '1 viên',
+            appearance: 'viên nén dài màu trắng', instr: 'Sau ăn',
+            times: ['08:00', '20:00'], critical: true,
+            stock: 55, unit: 'viên', perDay: 2, lowDays: 5, eta: '14/01/2027', daysLeft: 27,
+            missedNote: 'Uống ngay nếu nhớ trong vòng 2 giờ; nếu gần cữ kế tiếp thì bỏ qua và báo bác sĩ. Không uống gấp đôi.'
+          },
+          {
+            id: 'm2', rxId: 'rx1', name: 'Sắt III Hydroxyl (Polyhema)', dose: '1 ống',
+            appearance: 'ống uống màu nâu', instr: 'Sau ăn sáng',
+            times: ['08:00'], critical: false,
+            stock: 4, unit: 'ống', perDay: 1, lowDays: 5, eta: '22/12/2026', daysLeft: 4,
+            missedNote: ''
+          }
+        ],
+        todaySlots: [
+          {
+            id: 'ma-s1', buoi: 'sang', buoiLabel: 'Sáng', time: '08:00', state: 'due',
+            doses: [
+              { id: 'd1', medName: 'Levetiracetam 500mg', dose: '1 viên', appearance: 'viên nén dài màu trắng', critical: true, status: 'scheduled', takenAt: null, missedNote: 'Uống ngay nếu nhớ trong vòng 2 giờ; nếu gần cữ kế tiếp thì bỏ qua và báo bác sĩ. Không uống gấp đôi.' },
+              { id: 'd2', medName: 'Sắt III Hydroxyl (Polyhema)', dose: '1 ống', appearance: 'ống uống màu nâu', critical: false, status: 'scheduled', takenAt: null, missedNote: '' }
+            ]
+          },
+          {
+            id: 'ma-s2', buoi: 'toi', buoiLabel: 'Tối', time: '20:00', state: 'early',
+            doses: [
+              { id: 'd3', medName: 'Levetiracetam 500mg', dose: '1 viên', appearance: 'viên nén dài màu trắng', critical: true, status: 'scheduled', takenAt: null, missedNote: 'Uống ngay nếu nhớ trong vòng 2 giờ; nếu gần cữ kế tiếp thì bỏ qua và báo bác sĩ.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'bn',
+        name: 'Bà Nội',
+        initials: 'BN',
+        careSummary: 'Tự đăng nhập · 2 theo dõi',
+        prescriptions: [
+          { id: 'rx2', title: 'Đơn định kỳ tháng 12', duration: 'còn 12 ngày' }
+        ],
+        meds: [
+          {
+            id: 'm3', rxId: 'rx2', name: 'Amlodipine 5mg', dose: '1 viên',
+            appearance: 'viên tròn nhỏ màu trắng', instr: 'Trước ăn sáng',
+            times: ['06:00'], critical: true,
+            stock: 18, unit: 'viên', perDay: 1, lowDays: 5, eta: '05/01/2027', daysLeft: 18,
+            missedNote: 'Bỏ qua liều đã quên, tiếp tục liều ngày hôm sau đúng giờ.'
+          },
+          {
+            id: 'm4', rxId: 'rx2', name: 'Vitamin B tổng hợp', dose: '1 viên',
+            appearance: 'viên nang vàng', instr: 'Sau ăn sáng',
+            times: ['07:30'], critical: false,
+            stock: 24, unit: 'viên', perDay: 1, lowDays: 5, eta: '11/01/2027', daysLeft: 24,
+            missedNote: ''
+          },
+          {
+            id: 'm5', rxId: 'rx2', name: 'Canxi D3', dose: '1 viên',
+            appearance: 'viên dài trắng', instr: 'Sau ăn trưa',
+            times: ['12:30'], critical: false,
+            stock: 12, unit: 'viên', perDay: 1, lowDays: 5, eta: '30/12/2026', daysLeft: 12,
+            missedNote: ''
+          }
+        ],
+        todaySlots: [
+          {
+            id: 'bn-s0', buoi: 'sang', buoiLabel: 'Sáng sớm', time: '06:00', state: 'missed',
+            doses: [
+              { id: 'd4', medName: 'Amlodipine 5mg', dose: '1 viên', appearance: 'viên tròn nhỏ màu trắng', critical: true, status: 'missed', takenAt: null, missedNote: 'Bỏ qua liều đã quên, tiếp tục liều ngày hôm sau đúng giờ.' }
+            ]
+          },
+          {
+            id: 'bn-s1', buoi: 'sang', buoiLabel: 'Sáng', time: '07:30', state: 'done',
+            doses: [
+              { id: 'd5', medName: 'Vitamin B tổng hợp', dose: '1 viên', appearance: 'viên nang vàng', critical: false, status: 'taken', takenAt: '07:34', missedNote: '' }
+            ]
+          },
+          {
+            id: 'bn-s2', buoi: 'trua', buoiLabel: 'Trưa', time: '12:30', state: 'early',
+            doses: [
+              { id: 'd6', medName: 'Canxi D3', dose: '1 viên', appearance: 'viên dài trắng', critical: false, status: 'scheduled', takenAt: null, missedNote: '' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'bo',
+        name: 'Bố',
+        initials: 'B',
+        careSummary: 'Tự đăng nhập · 1 theo dõi',
+        prescriptions: [],
+        meds: [
+          {
+            id: 'm6', rxId: null, name: 'Omega 3', dose: '1 viên',
+            appearance: 'viên nang mềm vàng trong', instr: 'Sau ăn sáng',
+            times: ['07:00'], critical: false,
+            stock: 30, unit: 'viên', perDay: 1, lowDays: 5, eta: '17/01/2027', daysLeft: 30,
+            missedNote: ''
+          }
+        ],
+        todaySlots: [
+          {
+            id: 'bo-s1', buoi: 'sang', buoiLabel: 'Sáng', time: '07:00', state: 'done',
+            doses: [
+              { id: 'd7', medName: 'Omega 3', dose: '1 viên', appearance: 'viên nang mềm vàng trong', critical: false, status: 'taken', takenAt: '07:05', missedNote: '' }
+            ]
+          }
+        ]
+      }
+    ],
+    history: [
+      {
+        date: '18/12/2026', label: 'Hôm nay · 18/12/2026',
+        items: [
+          { id: 'h1', personId: 'bn', personName: 'Bà Nội', med: 'Vitamin B tổng hợp', sched: '07:30', taken: '07:34', badge: 'Đúng giờ', tone: 'acc' },
+          { id: 'h2', personId: 'bo', personName: 'Bố', med: 'Omega 3', sched: '07:00', taken: '07:05', badge: 'Đúng giờ', tone: 'acc' },
+          { id: 'h3', personId: 'bn', personName: 'Bà Nội', med: 'Amlodipine 5mg', sched: '06:00', taken: null, badge: 'Bỏ lỡ', tone: 'bad' }
+        ]
+      },
+      {
+        date: '17/12/2026', label: 'Thứ Năm · 17/12/2026',
+        items: [
+          { id: 'h4', personId: 'ma', personName: 'Minh Anh', med: 'Levetiracetam 500mg', sched: '20:00', taken: '20:42', badge: 'Trễ 42 phút', tone: 'warn' },
+          { id: 'h5', personId: 'bn', personName: 'Bà Nội', med: 'Canxi D3', sched: '12:30', taken: '12:35', badge: 'Đúng giờ', tone: 'acc' },
+          { id: 'h6', personId: 'ma', personName: 'Minh Anh', med: 'Levetiracetam 500mg', sched: '08:00', taken: '08:04', badge: 'Đúng giờ', tone: 'acc' },
+          { id: 'h7', personId: 'ma', personName: 'Minh Anh', med: 'Sắt III Hydroxyl (Polyhema)', sched: '08:00', taken: '08:04', badge: 'Đúng giờ', tone: 'acc' }
+        ]
+      },
+      {
+        date: '16/12/2026', label: 'Thứ Tư · 16/12/2026',
+        items: [
+          { id: 'h8', personId: 'ma', personName: 'Minh Anh', med: 'Levetiracetam 500mg', sched: '20:00', taken: '19:58', badge: 'Đúng giờ', tone: 'acc' },
+          { id: 'h9', personId: 'bn', personName: 'Bà Nội', med: 'Amlodipine 5mg', sched: '06:00', taken: '06:10', badge: 'Đúng giờ', tone: 'acc' },
+          { id: 'h10', personId: 'bo', personName: 'Bố', med: 'Omega 3', sched: '07:00', taken: '07:12', badge: 'Đúng giờ', tone: 'acc' }
+        ]
+      }
+    ],
+    formMed: {
+      name: '',
+      dose: '1 viên',
+      times: ['08:00', '19:00'],
+      customH: 12,
+      customM: 30,
+      repeat: 'Hằng ngày',
+      instr: 'Sau ăn',
+      qty: '1',
+      unit: 'viên',
+      stock: '30',
+      critical: false
+    }
+  };
+}
+
+let state = createInitialState();
+let openBuois = {}; // { slotId: true }
+let toastTimer = null;
+let undoAction = null;
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+function fmtNum(n) {
+  return new Intl.NumberFormat('vi-VN').format(n);
+}
+
+function visiblePeople() {
+  if (state.role === 'user') return [state.people[0]]; // 1 người (Minh Anh)
+  if (state.role === 'follower') return state.people.slice(0, 2);
+  return state.people;
+}
+
+function personStats(p) {
+  let total = 0, done = 0, due = 0, missed = 0;
+  for (const s of p.todaySlots) {
+    for (const d of s.doses) {
+      total++;
+      if (d.status === 'taken') done++;
+      else if (s.state === 'missed') missed++;
+      else if (s.state === 'due') due++;
+    }
+  }
+  let level = 'done', color = 'var(--acc)', sub = `Đã uống đủ hôm nay (${done}/${total})`;
+  if (missed > 0) {
+    level = 'bad'; color = 'var(--bad)'; sub = `${missed} liều bỏ lỡ · ${done}/${total} đã uống`;
+  } else if (due > 0) {
+    level = 'due'; color = 'var(--warn)'; sub = `Đến giờ uống ${due} loại`;
+  } else if (done < total) {
+    level = 'upcoming'; color = 'var(--mute)'; sub = `Còn ${total - done} loại sắp tới`;
+  }
+  return { total, done, due, missed, level, color, sub };
+}
+
+function pickNextDue() {
+  const people = visiblePeople();
+  let best = null;
+  for (const p of people) {
+    for (const s of p.todaySlots) {
+      const pending = s.doses.filter(d => d.status !== 'taken');
+      if (!pending.length || s.state === 'missed') continue;
+      const sev = s.state === 'due' ? 0 : 1;
+      if (!best || sev < best.sev || (sev === best.sev && s.time < best.time)) {
+        best = {
+          sev,
+          person: p,
+          slot: s,
+          time: s.time,
+          medName: pending[0].medName,
+          extra: pending.length - 1
+        };
+      }
+    }
+  }
+  return best;
+}
+
+function showToast(msg, onUndo) {
+  const el = document.getElementById('toast');
+  const msgEl = document.getElementById('toastMsg');
+  const undoEl = document.getElementById('toastUndo');
+  clearTimeout(toastTimer);
+  undoAction = onUndo || null;
+  msgEl.innerHTML = `<span style="color:#6CE0D0;display:inline-flex">${ICONS.check}</span> <span>${msg}</span>`;
+  if (onUndo) {
+    undoEl.style.display = 'inline-block';
+    undoEl.textContent = 'Hoàn tác (5s)';
+    let sec = 5;
+    toastTimer = setInterval(() => {
+      sec--;
+      if (sec <= 0) {
+        clearInterval(toastTimer);
+        el.classList.remove('show');
+        undoAction = null;
+      } else {
+        undoEl.textContent = `Hoàn tác (${sec}s)`;
+      }
+    }, 1000);
+  } else {
+    undoEl.style.display = 'none';
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+  el.classList.add('show');
+}
+
+document.getElementById('toastUndo').addEventListener('click', () => {
+  if (undoAction) {
+    clearInterval(toastTimer);
+    document.getElementById('toast').classList.remove('show');
+    const fn = undoAction;
+    undoAction = null;
+    fn();
+  }
+});
+
+/* =========================================================
+   SHEET (NATIVE DRAG-TO-DISMISS)
+   ========================================================= */
+let sheetOpen = false;
+function openSheet(title, html) {
+  document.getElementById('sheetTitle').textContent = title;
+  document.getElementById('sheetBody').innerHTML = html;
+  document.getElementById('sheetBack').classList.add('open');
+  document.getElementById('sheet').classList.add('open');
+  document.getElementById('sheet').style.transform = '';
+  sheetOpen = true;
+}
+
+function closeSheet() {
+  document.getElementById('sheetBack').classList.remove('open');
+  document.getElementById('sheet').classList.remove('open');
+  document.getElementById('sheet').style.transform = '';
+  sheetOpen = false;
+}
+
+document.getElementById('sheetBack').addEventListener('click', closeSheet);
+
+// Touch & mouse drag-to-close on sheet handle
+(() => {
+  const handle = document.getElementById('sheetHandle');
+  const sheetEl = document.getElementById('sheet');
+  let startY = 0, dy = 0, dragging = false;
+  const start = (y) => { dragging = true; startY = y; dy = 0; sheetEl.style.transition = 'none'; };
+  const move = (y) => { if (!dragging) return; dy = Math.max(0, y - startY); sheetEl.style.transform = `translateY(${dy}px)`; };
+  const end = () => {
+    if (!dragging) return;
+    dragging = false;
+    sheetEl.style.transition = '';
+    if (dy > 85) closeSheet();
+    else sheetEl.style.transform = '';
+  };
+  handle.addEventListener('touchstart', e => start(e.touches[0].clientY), { passive: true });
+  handle.addEventListener('touchmove', e => move(e.touches[0].clientY), { passive: true });
+  handle.addEventListener('touchend', end);
+  handle.addEventListener('mousedown', e => start(e.clientY));
+  window.addEventListener('mousemove', e => move(e.clientY));
+  window.addEventListener('mouseup', end);
+})();
+
+/* =========================================================
+   NAVIGATION (INSTANT TABS · HORIZONTAL PUSH · MODAL FORM)
+   ========================================================= */
+function switchTab(tab) {
+  state.tab = tab;
+  state.stack = [];
+  state.modal = null;
+  renderAll();
+}
+
+function pushScreen(screen) {
+  state.stack.push(screen);
+  renderLayers();
+}
+
+function popScreen() {
+  state.stack.pop();
+  renderLayers();
+}
+
+function openModal(modal) {
+  state.modal = modal;
+  renderLayers();
+}
+
+function closeModal() {
+  state.modal = null;
+  renderLayers();
+}
+
+/* =========================================================
+   ACTIONS (CONFIRM DOSE, UNDO, EARLY CONFIRM, FORM SAVE)
+   ========================================================= */
+function confirmSlotNow(personId, slotId, customTime) {
+  const p = state.people.find(x => x.id === personId);
+  const s = p?.todaySlots.find(x => x.id === slotId);
+  if (!p || !s) return;
+
+  const snapDoses = JSON.parse(JSON.stringify(s.doses));
+  const snapState = s.state;
+  const nowStr = customTime || '08:10';
+
+  for (const d of s.doses) {
+    if (d.status !== 'taken') {
+      d.status = 'taken';
+      d.takenAt = nowStr;
+    }
+  }
+  s.state = 'done';
+
+  // Sync to History top group
+  const addedIds = [];
+  for (const d of s.doses) {
+    const hid = 'h-' + Date.now() + Math.random();
+    addedIds.push(hid);
+    state.history[0].items.unshift({
+      id: hid, personId: p.id, personName: p.name,
+      med: d.medName, sched: s.time, taken: nowStr,
+      badge: customTime ? 'Uống sớm' : 'Đúng giờ',
+      tone: customTime ? 'warn' : 'acc'
+    });
+  }
+
+  if (navigator.vibrate) navigator.vibrate(15);
+  renderAll();
+
+  showToast(`Đã ghi uống lúc ${nowStr}`, () => {
+    s.doses = snapDoses;
+    s.state = snapState;
+    state.history[0].items = state.history[0].items.filter(x => !addedIds.includes(x.id));
+    renderAll();
+    showToast('Đã hoàn tác xác nhận');
+  });
+}
+
+function openEarlySheet(personId, slotId) {
+  const p = state.people.find(x => x.id === personId);
+  const s = p?.todaySlots.find(x => x.id === slotId);
+  if (!p || !s) return;
+  openSheet('Ghi uống sớm?', `
+    <p style="margin:0 0 12px;font-size:.9rem;color:var(--mute);line-height:1.5">
+      <b style="color:var(--ink)">${p.name}</b> · buổi ${s.buoiLabel} · lịch <b style="color:var(--ink)">${s.time}</b>.<br>
+      Bây giờ mới <b style="color:var(--ink)">08:10</b> — còn sớm hơn giờ nhắc.
+    </p>
+    <div style="background:var(--sec-bg);border-radius:12px;padding:11px 13px;font-size:.86rem;margin-bottom:16px">
+      Giờ uống sẽ ghi nhận: <b>08:10</b> (18/12/2026)
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-sec" type="button" onclick="closeSheet()">Hủy</button>
+      <button class="btn btn-primary" type="button" onclick="closeSheet();confirmSlotNow('${personId}','${slotId}','08:10')">${ICONS.check} Xác nhận</button>
+    </div>
+  `);
+}
+
+function openHistoryMenu(itemId) {
+  let item = null;
+  for (const g of state.history) {
+    const f = g.items.find(x => x.id === itemId);
+    if (f) { item = f; break; }
+  }
+  if (!item) return;
+  openSheet(item.med, `
+    <p style="margin:0 0 14px;font-size:.84rem;color:var(--mute)">
+      ${item.personName} · Lịch ${item.sched}${item.taken ? ` · Đã uống lúc ${item.taken}` : ' · Chưa xác nhận'}
+    </p>
+    <div class="inset-group" style="margin-bottom:12px">
+      <button class="inset-row" type="button" onclick="closeSheet();showToast('Đã cập nhật giờ uống thành 08:05')">
+        <span class="row-ico">${ICONS.clock}</span>
+        <span class="row-mid"><span class="row-title">Sửa giờ uống</span><span class="row-sub">Chỉnh lại giờ uống thực tế</span></span>
+        <span class="chev">${ICONS.chev}</span>
+      </button>
+      ${item.taken ? `
+      <button class="inset-row" type="button" onclick="closeSheet();showToast('Đã hủy xác nhận & hoàn tồn kho')">
+        <span class="row-ico bad">${ICONS.alert}</span>
+        <span class="row-mid"><span class="row-title" style="color:var(--bad)">Hủy xác nhận liều này</span><span class="row-sub">Hoàn lại số lượng vào tồn kho</span></span>
+      </button>` : ''}
+    </div>
+    <button class="btn btn-sec" type="button" onclick="closeSheet()">Đóng</button>
+  `);
+}
+
+function pad2(n) {
+  return String(n).padStart(2, '0');
+}
+
+function toggleFormTime(t) {
+  const arr = state.formMed.times;
+  const idx = arr.indexOf(t);
+  if (idx >= 0) arr.splice(idx, 1);
+  else { arr.push(t); arr.sort(); }
+  renderLayers();
+  if (sheetOpen) renderTimePickerBody();
+}
+
+function applyTimePreset(list) {
+  state.formMed.times = [...list].sort();
+  renderLayers();
+  if (sheetOpen) renderTimePickerBody();
+}
+
+function adjustCustomTime(part, delta) {
+  if (part === 'h') state.formMed.customH = (state.formMed.customH + delta + 24) % 24;
+  else state.formMed.customM = (state.formMed.customM + delta + 60) % 60;
+  renderTimePickerBody();
+}
+
+function addCustomFormTime() {
+  const t = `${pad2(state.formMed.customH)}:${pad2(state.formMed.customM)}`;
+  if (!state.formMed.times.includes(t)) {
+    state.formMed.times.push(t);
+    state.formMed.times.sort();
+  }
+  renderLayers();
+  renderTimePickerBody();
+}
+
+function renderTimePickerBody() {
+  const f = state.formMed;
+  const opts = ['06:00','07:00','07:30','08:00','11:30','12:00','17:30','19:00','19:30','20:00','21:00','22:00'];
+  document.getElementById('sheetBody').innerHTML = `
+    <div style="font-size:.76rem;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">
+      Đã chọn (${f.times.length} khung giờ/ngày)
+    </div>
+    <div class="time-chips" style="margin-bottom:12px">
+      ${f.times.length
+        ? f.times.map(t => `
+            <span class="time-chip">
+              ${t}
+              <button type="button" class="time-chip-x" aria-label="Bỏ ${t}" onclick="toggleFormTime('${t}')">×</button>
+            </span>
+          `).join('')
+        : '<span style="font-size:.84rem;color:var(--mute)">Chưa chọn giờ nào. Chạm các mốc bên dưới để thêm.</span>'}
+    </div>
+
+    <div style="font-size:.76rem;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">
+      Chọn nhanh theo cữ
+    </div>
+    <div class="preset-row">
+      <button type="button" class="preset-pill" onclick="applyTimePreset(['08:00'])">1 lần · 08:00</button>
+      <button type="button" class="preset-pill" onclick="applyTimePreset(['08:00','19:00'])">2 lần · 08:00, 19:00</button>
+      <button type="button" class="preset-pill" onclick="applyTimePreset(['07:30','12:00','19:00'])">3 lần · Sáng, Trưa, Tối</button>
+    </div>
+
+    <div style="font-size:.76rem;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px">
+      Chạm để bật / tắt nhiều giờ
+    </div>
+    <div class="time-grid">
+      ${opts.map(t => `<button type="button" class="time-opt ${f.times.includes(t) ? 'on' : ''}" onclick="toggleFormTime('${t}')">${t}</button>`).join('')}
+    </div>
+
+    <div class="custom-time-bar">
+      <div style="flex:1">
+        <div style="font-size:.74rem;font-weight:700;color:var(--mute);margin-bottom:5px">Hoặc thêm giờ lẻ (24h)</div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <div class="custom-time-box">
+            <button type="button" onclick="adjustCustomTime('h',-1)">−</button>
+            <span>${pad2(f.customH)}</span>
+            <button type="button" onclick="adjustCustomTime('h',1)">+</button>
+          </div>
+          <b>:</b>
+          <div class="custom-time-box">
+            <button type="button" onclick="adjustCustomTime('m',-5)">−</button>
+            <span>${pad2(f.customM)}</span>
+            <button type="button" onclick="adjustCustomTime('m',5)">+</button>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-sec btn-sm" style="width:auto;margin-top:18px;padding:0 14px" onclick="addCustomFormTime()">${ICONS.plus} Thêm</button>
+    </div>
+
+    <button class="btn btn-primary" style="margin-top:16px" type="button" onclick="closeSheet()">
+      ${ICONS.check} Xong (${f.times.length} khung giờ)
+    </button>
+  `;
+}
+
+function openTimePickerSheet() {
+  openSheet('Giờ uống trong ngày', '');
+  renderTimePickerBody();
+}
+
+function openRepeatPickerSheet() {
+  const opts = ['Hằng ngày', 'Thứ 2, 4, 6', 'Thứ 3, 5, 7', 'Cuối tuần (T7, CN)'];
+  openSheet('Chọn lịch lặp lại', `
+    <div class="inset-group">
+      ${opts.map(r => `
+        <button type="button" class="inset-row no-icon" onclick="state.formMed.repeat='${r}';closeSheet();renderLayers()">
+          <span class="row-mid"><span class="row-title">${r}</span></span>
+          ${state.formMed.repeat === r ? `<span style="color:var(--acc)">${ICONS.check}</span>` : ''}
+        </button>
+      `).join('')}
+    </div>
+  `);
+}
+
+function openInstrPickerSheet() {
+  const opts = ['Trước ăn', 'Sau ăn', 'Cùng bữa ăn', 'Lúc đói', 'Không yêu cầu'];
+  openSheet('Thời điểm uống', `
+    <div class="inset-group">
+      ${opts.map(r => `
+        <button type="button" class="inset-row no-icon" onclick="state.formMed.instr='${r}';closeSheet();renderLayers()">
+          <span class="row-mid"><span class="row-title">${r}</span></span>
+          ${state.formMed.instr === r ? `<span style="color:var(--acc)">${ICONS.check}</span>` : ''}
+        </button>
+      `).join('')}
+    </div>
+  `);
+}
+
+function saveNewMed() {
+  const p = state.people.find(x => x.id === state.modal?.personId);
+  if (!p) return;
+  if (!state.formMed.times.length) {
+    showToast('Vui lòng chọn ít nhất 1 khung giờ uống');
+    return;
+  }
+  const name = (document.getElementById('fMedName')?.value || '').trim() || 'Vitamin C 500mg';
+  const dose = (document.getElementById('fMedDose')?.value || '').trim() || '1 viên';
+  const stock = parseInt(document.getElementById('fMedStock')?.value || '30', 10) || 30;
+  const unit = (document.getElementById('fMedUnit')?.value || '').trim() || 'viên';
+  const times = [...state.formMed.times].sort();
+  p.meds.unshift({
+    id: 'm-' + Date.now(), rxId: p.prescriptions[0]?.id || null,
+    name, dose, appearance: '', instr: state.formMed.instr,
+    times, critical: state.formMed.critical,
+    stock, unit, perDay: times.length, lowDays: 5,
+    eta: '17/01/2027', daysLeft: Math.floor(stock / Math.max(1, times.length)), missedNote: ''
+  });
+  state.formMed.name = '';
+  closeModal();
+  renderAll();
+  showToast(`Đã thêm "${name}" (${times.join(', ')})`);
+}
+
+/* =========================================================
+   RENDERERS — ROOT TABS
+   ========================================================= */
+function renderRootStickyHeader(title, dateText) {
+  const meInitial = state.role === 'admin' ? 'Q' : state.role === 'user' ? 'MA' : 'TD';
+  return `
+    <div class="root-sticky-bar" id="rootStickyBar">
+      <span class="mini-title">${title}</span>
+    </div>
+    <div class="large-head">
+      <div>
+        ${dateText ? `<div class="date">${dateText}</div>` : ''}
+        <h1>${title}</h1>
+      </div>
+      <button class="head-ava" type="button" title="Tài khoản" onclick="switchTab('account')">${meInitial}</button>
+    </div>
+  `;
+}
+
+function renderTodaySlots(p, isSingleMode) {
+  const canConfirm = state.role !== 'follower';
+  const st = personStats(p);
+  const pct = st.total ? Math.round((st.done / st.total) * 100) : 0;
+
+  let html = '';
+  if (state.role === 'follower') {
+    html += `<div class="ro-banner">${ICONS.eye}<span>Chế độ chỉ xem. Bạn được báo khi ${p.name} quá ${state.settings.alertAfter} phút chưa xác nhận (thuốc quan trọng sau ${state.settings.criticalAfter} phút).</span></div>`;
+  }
+
+  html += `
+    <div class="sum-card">
+      <div class="sum-ring">${st.done}/${st.total}</div>
+      <div class="sum-meta">
+        <div class="sum-lead">${st.done === st.total ? 'Đã uống đủ hôm nay' : `Còn ${st.total - st.done} loại chưa uống`}</div>
+        <div class="prog"><span style="width:${pct}%"></span></div>
+      </div>
+    </div>
+  `;
+
+  for (const s of p.todaySlots) {
+    // Open due/missed by default; allow toggle
+    const isOpen = (s.id in openBuois) ? openBuois[s.id] : (s.state === 'due' || s.state === 'missed' || isSingleMode);
+    let badgeHtml = `<span class="badge b-acc">Đã uống</span>`;
+    if (s.state === 'due') badgeHtml = `<span class="badge b-due">Đến giờ</span>`;
+    else if (s.state === 'missed') badgeHtml = `<span class="badge b-bad">Bỏ lỡ</span>`;
+    else if (s.state === 'early') badgeHtml = `<span class="badge b-mute">Sắp tới</span>`;
+
+    const icoName = s.buoi === 'sang' ? 'sunrise' : s.buoi === 'trua' ? 'sun' : s.buoi === 'chieu' ? 'sunset' : 'moon';
+    const subText = s.state === 'done'
+      ? `${s.doses.length} loại · đã xác nhận`
+      : s.state === 'missed'
+        ? `${s.doses.length} loại quá giờ`
+        : `${s.doses.length} loại`;
+
+    html += `
+      <section class="buoi-card ${s.state === 'due' ? 'is-due' : ''}">
+        <button type="button" class="buoi-head" onclick="openBuois['${s.id}']=!${isOpen};renderAll()">
+          <span class="buoi-ico ${s.buoi}">${ICONS[icoName]}</span>
+          <span class="buoi-meta">
+            <span class="buoi-name">${s.buoiLabel} <span class="buoi-time">${s.time}</span></span>
+            <span class="buoi-sub">${subText}</span>
+          </span>
+          ${badgeHtml}
+          <span class="chev" style="transform:${isOpen ? 'rotate(90deg)' : 'none'};transition:transform 160ms">${ICONS.chev}</span>
+        </button>
+        ${isOpen ? `<div class="buoi-body">${renderSlotContent(p, s, canConfirm)}</div>` : ''}
+      </section>
+    `;
+  }
+
+  return html;
+}
+
+function renderSlotContent(p, s, canConfirm) {
+  if (s.state === 'done') {
+    return s.doses.map(d => `
+      <div class="taken-line">
+        <span class="med-dot done">${ICONS.check}</span>
+        <span class="taken-name">${d.medName}</span>
+        <span class="taken-time">${d.takenAt || s.time}</span>
+      </div>
+    `).join('');
+  }
+
+  if (s.state === 'missed') {
+    return s.doses.map(d => `
+      <div class="med-item">
+        <span class="med-dot miss">!</span>
+        <div style="flex:1">
+          <div class="med-name">${d.medName} ${d.critical ? '<span class="badge b-warn">Quan trọng</span>' : ''}</div>
+          <div class="med-desc">${d.dose}${d.appearance ? ` · ${d.appearance}` : ''}</div>
+          <div class="missed-note"><b>Nếu quên liều:</b> ${d.missedNote || 'Hỏi bác sĩ hoặc dược sĩ.'}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  const medsHtml = s.doses.map(d => `
+    <div class="med-item">
+      <span class="med-dot"></span>
+      <div style="flex:1">
+        <div class="med-name">${d.medName} ${d.critical ? '<span class="badge b-warn">Quan trọng</span>' : ''}</div>
+        <div class="med-desc">${d.dose}${d.appearance ? ` · ${d.appearance}` : ''}</div>
+      </div>
+    </div>
+  `).join('');
+
+  if (!canConfirm) return medsHtml;
+
+  if (s.state === 'due') {
+    return `
+      ${medsHtml}
+      <div class="slot-action">
+        <button type="button" class="btn btn-primary" onclick="confirmSlotNow('${p.id}','${s.id}')">
+          ${ICONS.check} Xác nhận đã uống
+        </button>
+      </div>
+    `;
+  }
+
+  return `
+    ${medsHtml}
+    <div class="slot-action">
+      <button type="button" class="btn btn-sec btn-sm" onclick="openEarlySheet('${p.id}','${s.id}')">
+        ${ICONS.clock} Ghi uống sớm…
+      </button>
+    </div>
+  `;
+}
+
+function renderTabToday() {
+  const people = visiblePeople();
+  let body = renderRootStickyHeader(state.role === 'follower' ? 'Theo dõi' : 'Hôm nay', 'Thứ Sáu, 18/12/2026');
+
+  // Single-person mode (Người uống chỉ quản 1 người -> vào thẳng lịch hôm nay, không qua danh sách)
+  if (people.length === 1) {
+    body += renderTodaySlots(people[0], true);
+    body += `<div class="clin-note">${ICONS.info}<span>App chỉ nhắc và ghi lại. App không thay lời dặn của bác sĩ hoặc dược sĩ.</span></div>`;
+    return body;
+  }
+
+  // Multi-person mode: DueHero + flat roster (tap -> horizontal slide push!)
+  const hero = state.role !== 'follower' ? pickNextDue() : null;
+  if (hero) {
+    body += `
+      <button type="button" class="due-hero" onclick="openBuois['${hero.slot.id}']=true;pushScreen({type:'today-person',id:'${hero.person.id}',backLabel:'Hôm nay'})">
+        <div class="dh-lead">${ICONS.bell} ${hero.sev === 0 ? 'Đến giờ uống' : 'Cần uống tiếp theo'} — ${hero.time}</div>
+        <div class="dh-title">${hero.person.name} · ${hero.medName}${hero.extra > 0 ? ` +${hero.extra} loại` : ''}</div>
+        <div class="dh-sub">Cữ ${hero.slot.buoiLabel.toLowerCase()}</div>
+        <div class="dh-cta">
+          <span>Bấm để mở và xác nhận</span>
+          <span class="chev" style="color:var(--acc);opacity:1">${ICONS.chev}</span>
+        </div>
+      </button>
+    `;
+  } else if (state.role === 'follower') {
+    body += `<div class="ro-banner" style="margin-top:0;margin-bottom:10px">${ICONS.eye}<span>Chế độ theo dõi (chỉ xem). Bấm vào từng người để xem chi tiết cữ uống hôm nay.</span></div>`;
+  }
+
+  body += `<div class="sec-ttl">Theo dõi trong ngày</div>`;
+  body += `<div class="inset-group">`;
+  const rank = { bad: 0, due: 1, upcoming: 2, done: 3 };
+  const sorted = [...people].sort((a, b) => rank[personStats(a).level] - rank[personStats(b).level]);
+
+  for (const p of sorted) {
+    const st = personStats(p);
+    const pct = st.total ? Math.round((st.done / st.total) * 100) : 0;
+    const avaTone = st.level === 'bad' ? 'bad' : st.level === 'due' ? 'warn' : st.level === 'upcoming' ? 'mute' : '';
+    body += `
+      <button type="button" class="person-row" onclick="pushScreen({type:'today-person',id:'${p.id}',backLabel:'${state.role === 'follower' ? 'Theo dõi' : 'Hôm nay'}'})">
+        <span class="status-dot" style="background:${st.color}"></span>
+        <span class="ava ${avaTone}">${p.initials}</span>
+        <span class="pr-mid">
+          <span class="pr-name">${p.name}</span>
+          <span class="pr-sub" style="color:${st.level === 'done' ? 'var(--mute)' : st.color}">${st.sub}</span>
+          <div class="prog"><span style="width:${pct}%;background:${st.level === 'bad' ? 'var(--bad)' : st.level === 'due' ? 'var(--warn)' : 'var(--acc)'}"></span></div>
+        </span>
+        <span class="pr-right">
+          <span class="pr-count" style="color:${st.color}">${st.done}/${st.total}</span>
+          <span class="chev">${ICONS.chev}</span>
+        </span>
+      </button>
+    `;
+  }
+  body += `</div>`;
+  body += `<div class="clin-note">${ICONS.info}<span>App chỉ nhắc và ghi lại. App không thay lời dặn của bác sĩ hoặc dược sĩ.</span></div>`;
+  return body;
+}
+
+function renderTabHistory() {
+  const people = visiblePeople();
+  let body = renderRootStickyHeader('Lịch sử', '30 ngày gần nhất');
+
+  if (people.length > 1) {
+    body += `<div class="chip-row">
+      <button type="button" class="chip ${state.historyFilter === 'all' ? 'on' : ''}" onclick="state.historyFilter='all';renderAll()">Tất cả</button>
+      ${people.map(p => `<button type="button" class="chip ${state.historyFilter === p.id ? 'on' : ''}" onclick="state.historyFilter='${p.id}';renderAll()">${p.name}</button>`).join('')}
+    </div>`;
+  }
+
+  const allowedIds = new Set(people.map(p => p.id));
+  for (const grp of state.history) {
+    const items = grp.items.filter(it => allowedIds.has(it.personId) && (state.historyFilter === 'all' || it.personId === state.historyFilter));
+    if (!items.length) continue;
+
+    const missedN = items.filter(x => x.tone === 'bad').length;
+    const lateN = items.filter(x => x.tone === 'warn').length;
+    const sumParts = [`${items.length} liều`];
+    if (missedN) sumParts.push(`Bỏ lỡ ${missedN}`);
+    if (lateN) sumParts.push(`Trễ/sớm ${lateN}`);
+    if (!missedN && !lateN) sumParts.push('Đúng giờ');
+
+    body += `<div class="date-sticky"><span>${grp.label}</span><span class="d-sum">${sumParts.join(' · ')}</span></div>`;
+    body += `<div class="inset-group">`;
+    for (const it of items) {
+      const icoTone = it.tone === 'bad' ? 'bad' : it.tone === 'warn' ? 'warn' : '';
+      const icoSvg = it.tone === 'bad' ? ICONS.alert : ICONS.check;
+      const isAdmin = state.role === 'admin';
+      body += `
+        <${isAdmin ? 'button type="button"' : 'div'} class="inset-row" ${isAdmin ? `onclick="openHistoryMenu('${it.id}')"` : ''}>
+          <span class="row-ico ${icoTone}">${icoSvg}</span>
+          <span class="row-mid">
+            <span class="row-title">${it.med}</span>
+            <span class="row-sub">${people.length > 1 ? `${it.personName} · ` : ''}${it.taken ? `Uống lúc ${it.taken} (lịch ${it.sched})` : `Lịch ${it.sched}`}</span>
+          </span>
+          <span class="badge b-${it.tone}">${it.badge}</span>
+          ${isAdmin ? `<span class="chev" style="margin-left:2px">${ICONS.more}</span>` : ''}
+        </${isAdmin ? 'button' : 'div'}>
+      `;
+    }
+    body += `</div>`;
+  }
+  return body;
+}
+
+function renderTabPeople() {
+  const lowCount = state.people.flatMap(p => p.meds).filter(m => m.daysLeft <= m.lowDays).length;
+  let body = renderRootStickyHeader('Người uống', 'Quản lý thuốc & lịch nhắc');
+
+  body += `
+    <button type="button" class="highlight-row" onclick="pushScreen({type:'stock',backLabel:'Người uống'})">
+      <span class="hi-ico">${ICONS.box}</span>
+      <span class="row-mid">
+        <span class="row-title" style="color:var(--acc)">Theo dõi thuốc</span>
+        <span class="row-sub" style="color:var(--acc);opacity:.85">Xem số còn lại${lowCount ? ` · ${fmtNum(lowCount)} sắp hết` : ''}</span>
+      </span>
+      <span class="chev" style="color:var(--acc);opacity:1">${ICONS.chev}</span>
+    </button>
+  `;
+
+  body += `<div class="sec-ttl">Danh sách gia đình</div>`;
+  body += `<div class="inset-group">`;
+  for (const p of state.people) {
+    body += `
+      <button type="button" class="person-row" onclick="pushScreen({type:'person-meds',id:'${p.id}',backLabel:'Người uống'})">
+        <span class="ava">${p.initials}</span>
+        <span class="pr-mid">
+          <span class="pr-name">${p.name}</span>
+          <span class="pr-sub" style="color:var(--mute)">${fmtNum(p.meds.length)} thuốc · ${p.careSummary}</span>
+        </span>
+        <span class="chev">${ICONS.chev}</span>
+      </button>
+    `;
+  }
+  body += `</div>`;
+
+  body += `
+    <div style="margin-top:16px">
+      <button type="button" class="btn btn-primary" onclick="showToast('Mở sheet thêm người uống thuốc')">
+        ${ICONS.plus} Thêm người uống thuốc
+      </button>
+    </div>
+  `;
+  return body;
+}
+
+function renderTabAccount() {
+  const roleLabel = state.role === 'admin' ? 'Quản trị' : state.role === 'user' ? 'Người dùng thuốc' : 'Người theo dõi';
+  const name = state.role === 'admin' ? 'Quản trị gia đình' : state.role === 'user' ? 'Minh Anh' : 'Con gái';
+  const username = state.role === 'admin' ? 'admin' : state.role === 'user' ? 'minhanh' : 'theodoi';
+
+  let body = renderRootStickyHeader('Tài khoản', 'Cài đặt cá nhân');
+
+  body += `
+    <div class="inset-group">
+      <div class="inset-row">
+        <span class="ava">${name[0]}</span>
+        <span class="row-mid">
+          <span class="row-title">${name}</span>
+          <span class="row-sub">Đăng nhập: ${username} · Giữ trên máy này</span>
+        </span>
+        <span class="badge b-acc">${roleLabel}</span>
+      </div>
+    </div>
+
+    <div class="sec-ttl">Hiển thị & Thông báo</div>
+    <div class="inset-group">
+      <div class="inset-row">
+        <span class="row-ico">${ICONS.text}</span>
+        <span class="row-mid">
+          <span class="row-title">Chữ lớn</span>
+          <span class="row-sub">Tăng cỡ chữ dễ đọc trên máy này</span>
+        </span>
+        <button type="button" class="switch ${state.largeText ? 'on' : ''}" aria-label="Bật chữ lớn" onclick="toggleLarge()"></button>
+      </div>
+      <div class="inset-row">
+        <span class="row-ico">${ICONS.bell}</span>
+        <span class="row-mid">
+          <span class="row-title">Thông báo trên máy</span>
+          <span class="row-sub">Web Push · đang hoạt động</span>
+        </span>
+        <button type="button" class="switch ${state.notifyPush ? 'on' : ''}" aria-label="Bật thông báo đẩy" onclick="state.notifyPush=!state.notifyPush;renderAll()"></button>
+      </div>
+      <div class="inset-row">
+        <span class="row-ico mute">${ICONS.send}</span>
+        <span class="row-mid">
+          <span class="row-title">Nhắc qua Telegram</span>
+          <span class="row-sub">Đã kết nối · kênh phụ</span>
+        </span>
+        <button type="button" class="switch ${state.notifyTelegram ? 'on' : ''}" aria-label="Bật Telegram" onclick="state.notifyTelegram=!state.notifyTelegram;renderAll()"></button>
+      </div>
+    </div>
+  `;
+
+  if (state.role === 'admin') {
+    body += `
+      <div class="sec-ttl">Quản trị gia đình</div>
+      <div class="inset-group">
+        <button type="button" class="inset-row" onclick="pushScreen({type:'admin',backLabel:'Tài khoản'})">
+          <span class="row-ico">${ICONS.shield}</span>
+          <span class="row-mid">
+            <span class="row-title">Cài đặt & tài khoản gia đình</span>
+            <span class="row-sub">Thông số nhắc, tạo và khóa tài khoản</span>
+          </span>
+          <span class="chev">${ICONS.chev}</span>
+        </button>
+      </div>
+    `;
+  }
+
+  body += `
+    <div style="margin-top:18px">
+      <button type="button" class="btn btn-danger-soft" onclick="showToast('Chỉ đăng xuất khi đổi máy')">
+        ${ICONS.logout} Đăng xuất
+      </button>
+    </div>
+    <div class="clin-note">${ICONS.info}<span>App chỉ nhắc và ghi lại. App không thay lời dặn của bác sĩ hoặc dược sĩ.</span></div>
+  `;
+  return body;
+}
+
+/* =========================================================
+   RENDERERS — PUSHED SUB-SCREENS (1-ROW NATIVE TOP BAR)
+   ========================================================= */
+function renderSubNav(backLabel, title, actionHtml = '') {
+  return `
+    <div class="sub-nav">
+      <button type="button" class="sub-back" onclick="popScreen()">${ICONS.back} ${backLabel}</button>
+      <div class="sub-nav-title">${title}</div>
+      <div>${actionHtml}</div>
+    </div>
+  `;
+}
+
+function renderPushScreen(scr) {
+  if (scr.type === 'today-person') {
+    const p = state.people.find(x => x.id === scr.id);
+    if (!p) return '';
+    return `
+      ${renderSubNav(scr.backLabel, p.name)}
+      <div class="scroll-body">
+        ${renderTodaySlots(p, false)}
+        <div class="clin-note">${ICONS.info}<span>App chỉ nhắc và ghi lại. App không thay lời dặn của bác sĩ hoặc dược sĩ.</span></div>
+      </div>
+    `;
+  }
+
+  if (scr.type === 'person-meds') {
+    const p = state.people.find(x => x.id === scr.id);
+    if (!p) return '';
+    return `
+      ${renderSubNav(scr.backLabel, p.name)}
+      <div class="scroll-body">
+        <div style="display:flex;gap:10px;margin-top:12px">
+          <button type="button" class="btn btn-sec btn-sm" style="flex:1" onclick="showToast('Mở form Tạo đơn thuốc')">${ICONS.rx} Tạo đơn</button>
+          <button type="button" class="btn btn-primary btn-sm" style="flex:1" onclick="openModal({type:'add-med',personId:'${p.id}'})">${ICONS.plus} Thêm thuốc</button>
+        </div>
+
+        <div class="sec-ttl">${p.prescriptions[0] ? `${p.prescriptions[0].title} · ${p.prescriptions[0].duration}` : 'Danh sách thuốc'}</div>
+        <div class="inset-group">
+          ${p.meds.map(m => `
+            <button type="button" class="inset-row" onclick="showToast('Mở chi tiết: ${m.name}')">
+              <span class="row-ico ${m.daysLeft <= m.lowDays ? 'warn' : ''}">${ICONS.pill}</span>
+              <span class="row-mid">
+                <span class="row-title">${m.name} ${m.critical ? '<span class="badge b-warn">Quan trọng</span>' : ''}</span>
+                <span class="row-sub">${m.dose} · ${m.instr} · ${m.times.join(' · ')}</span>
+                <span class="row-sub" style="color:${m.daysLeft <= m.lowDays ? 'var(--warn)' : 'var(--acc)'};font-weight:650">
+                  Còn ${fmtNum(m.stock)} ${m.unit}${m.daysLeft <= m.lowDays ? ' · Sắp hết' : ''}
+                </span>
+              </span>
+              <span class="chev">${ICONS.chev}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="sec-ttl">Ai lo thuốc cho ${p.name}</div>
+        <div class="inset-group">
+          <div class="inset-row no-icon">
+            <span class="row-mid">
+              <span class="row-title">Phân công hiện tại</span>
+              <span class="row-sub">${p.careSummary}</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  if (scr.type === 'stock') {
+    const allMeds = state.people.flatMap(p => p.meds.map(m => ({ ...m, personId: p.id, personName: p.name })));
+    const filtered = state.stockFilter === 'all' ? allMeds : allMeds.filter(m => m.personId === state.stockFilter);
+    const lowN = filtered.filter(m => m.daysLeft <= m.lowDays).length;
+
+    return `
+      ${renderSubNav(scr.backLabel, 'Theo dõi thuốc')}
+      <div class="scroll-body">
+        <div class="chip-row" style="margin-top:10px">
+          <button type="button" class="chip ${state.stockFilter === 'all' ? 'on' : ''}" onclick="state.stockFilter='all';renderLayers()">Tất cả</button>
+          ${state.people.map(p => `<button type="button" class="chip ${state.stockFilter === p.id ? 'on' : ''}" onclick="state.stockFilter='${p.id}';renderLayers()">${p.name}</button>`).join('')}
+        </div>
+
+        ${lowN ? `<div class="warn-bar">${ICONS.alert} ${fmtNum(lowN)} thuốc sắp hết cần chuẩn bị</div>` : ''}
+
+        <div class="sec-ttl">Tồn kho ước lượng</div>
+        <div class="inset-group">
+          ${filtered.map(m => {
+            const isLow = m.daysLeft <= m.lowDays;
+            return `
+              <div class="inset-row">
+                <span class="row-ico ${isLow ? 'warn' : ''}">${ICONS.box}</span>
+                <span class="row-mid">
+                  <span class="row-title">${m.name}</span>
+                  <span class="row-sub">${m.personName} · còn <b>${fmtNum(m.stock)} ${m.unit}</b> (đến ~${m.eta})</span>
+                </span>
+                <span class="badge ${isLow ? 'b-warn' : 'b-acc'}">${isLow ? 'Sắp hết' : 'Đủ dùng'}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  if (scr.type === 'admin') {
+    const s = state.settings;
+    return `
+      ${renderSubNav(scr.backLabel, 'Quản trị gia đình')}
+      <div class="scroll-body">
+        <div class="sec-ttl">Thông số nhắc chung</div>
+        <div class="inset-group">
+          <div class="inset-row no-icon">
+            <span class="row-mid"><span class="row-title">Nhắc lại sau (phút)</span></span>
+            <div class="num-stepper">
+              <button type="button" onclick="state.settings.repeatMinutes=Math.max(5,state.settings.repeatMinutes-5);renderLayers()">−</button>
+              <span>${fmtNum(s.repeatMinutes)}</span>
+              <button type="button" onclick="state.settings.repeatMinutes+=5;renderLayers()">+</button>
+            </div>
+          </div>
+          <div class="inset-row no-icon">
+            <span class="row-mid"><span class="row-title">Báo người theo dõi (phút)</span></span>
+            <div class="num-stepper">
+              <button type="button" onclick="state.settings.alertAfter=Math.max(10,state.settings.alertAfter-5);renderLayers()">−</button>
+              <span>${fmtNum(s.alertAfter)}</span>
+              <button type="button" onclick="state.settings.alertAfter+=5;renderLayers()">+</button>
+            </div>
+          </div>
+          <div class="inset-row no-icon">
+            <span class="row-mid"><span class="row-title">Thuốc quan trọng báo sớm (phút)</span></span>
+            <div class="num-stepper">
+              <button type="button" onclick="state.settings.criticalAfter=Math.max(5,state.settings.criticalAfter-5);renderLayers()">−</button>
+              <span>${fmtNum(s.criticalAfter)}</span>
+              <button type="button" onclick="state.settings.criticalAfter+=5;renderLayers()">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-ttl">Tài khoản gia đình</div>
+        <div class="inset-group">
+          <div class="inset-row">
+            <span class="ava">Q</span>
+            <span class="row-mid"><span class="row-title">Quản trị</span><span class="row-sub">admin · Web Push + Telegram</span></span>
+            <span class="badge b-acc">Đang bật</span>
+          </div>
+          <div class="inset-row">
+            <span class="ava">BN</span>
+            <span class="row-mid"><span class="row-title">Bà Nội</span><span class="row-sub">banoi · Web Push</span></span>
+            <span class="badge b-acc">Đang bật</span>
+          </div>
+          <div class="inset-row">
+            <span class="ava mute">CG</span>
+            <span class="row-mid"><span class="row-title">Con gái</span><span class="row-sub">theodoi · Người theo dõi</span></span>
+            <span class="badge b-warn">Chưa bật Push</span>
+          </div>
+        </div>
+        <div style="margin-top:14px">
+          <button type="button" class="btn btn-primary" onclick="showToast('Mở form Tạo tài khoản mới')">${ICONS.plus} Tạo tài khoản</button>
+        </div>
+        <div class="clin-note">Phiên bản app 1.0.0 · Cơ sở dữ liệu đã đồng bộ</div>
+      </div>
+    `;
+  }
+
+  return '';
+}
+
+/* =========================================================
+   RENDERER — MODAL FORM (HIDES BOTTOM NAV, STICKY SAVE BAR)
+   ========================================================= */
+function renderModalForm() {
+  if (!state.modal) return '';
+  const p = state.people.find(x => x.id === state.modal.personId);
+  const f = state.formMed;
+  return `
+    <div class="sub-nav">
+      <button type="button" class="sub-back" onclick="closeModal()">Hủy</button>
+      <div class="sub-nav-title">Thêm thuốc · ${p?.name || ''}</div>
+      <div style="width:52px"></div>
+    </div>
+    <div class="scroll-body no-nav">
+      <div class="card" style="margin-top:12px">
+        <div class="field" style="margin-top:0">
+          <label for="fMedName">Tên thuốc</label>
+          <input id="fMedName" class="inp" placeholder="Ví dụ: Vitamin C 500mg" value="${f.name}" oninput="state.formMed.name=this.value" />
+        </div>
+        <div class="field">
+          <label for="fMedDose">Liều mỗi lần</label>
+          <input id="fMedDose" class="inp" value="${f.dose}" oninput="state.formMed.dose=this.value" />
+        </div>
+        <div class="field">
+          <label>Giờ uống trong ngày (chọn nhiều khung giờ)</label>
+          <div class="time-chips">
+            ${f.times.map(t => `
+              <span class="time-chip">
+                ${t}
+                <button type="button" class="time-chip-x" aria-label="Bỏ ${t}" onclick="toggleFormTime('${t}')">×</button>
+              </span>
+            `).join('')}
+            <button type="button" class="time-add-btn" onclick="openTimePickerSheet()">
+              ${ICONS.plus} ${f.times.length ? 'Thêm / sửa giờ' : 'Chọn giờ uống'}
+            </button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Lặp lại</label>
+          <button type="button" class="picker-btn" onclick="openRepeatPickerSheet()">
+            <span>${f.repeat}</span>
+            <span class="chev">${ICONS.chev}</span>
+          </button>
+        </div>
+        <div class="field">
+          <label>Thời điểm với bữa ăn</label>
+          <button type="button" class="picker-btn" onclick="openInstrPickerSheet()">
+            <span>${f.instr}</span>
+            <span class="chev">${ICONS.chev}</span>
+          </button>
+        </div>
+        <div class="field">
+          <label>Tồn kho (tùy chọn)</label>
+          <div class="field-grid-3">
+            <input class="inp" value="${f.qty}" aria-label="Trừ mỗi lần" placeholder="Trừ/lần" oninput="state.formMed.qty=this.value" />
+            <input id="fMedUnit" class="inp" value="${f.unit}" aria-label="Đơn vị" placeholder="Đơn vị" oninput="state.formMed.unit=this.value" />
+            <input id="fMedStock" class="inp" value="${f.stock}" aria-label="Số còn" placeholder="Số còn" oninput="state.formMed.stock=this.value" />
+          </div>
+          <div class="field-hint">Trừ mỗi lần · Đơn vị · Số còn hiện tại</div>
+        </div>
+        <div class="preview-box">
+          ${f.times.length
+            ? `Nhắc ${f.repeat.toLowerCase()} · <b>${f.times.length} lần/ngày</b> lúc <b>${f.times.join(', ')}</b> · ${f.instr}.`
+            : 'Chưa chọn khung giờ uống.'}
+        </div>
+      </div>
+
+      <div class="inset-group" style="margin-top:12px">
+        <div class="inset-row no-icon">
+          <span class="row-mid">
+            <span class="row-title">Thuốc quan trọng</span>
+            <span class="row-sub">Báo người theo dõi sớm sau ${state.settings.criticalAfter} phút</span>
+          </span>
+          <button type="button" class="switch ${f.critical ? 'on' : ''}" onclick="state.formMed.critical=!state.formMed.critical;renderLayers()"></button>
+        </div>
+      </div>
+    </div>
+    <div class="sticky-footer">
+      <button type="button" class="btn btn-sec" onclick="closeModal()">Hủy</button>
+      <button type="button" class="btn btn-primary" onclick="saveNewMed()">${ICONS.check} Lưu thuốc</button>
+    </div>
+  `;
+}
+
+/* =========================================================
+   RENDER ORCHESTRATION
+   ========================================================= */
+function renderBottomNav() {
+  const tabs = state.role === 'admin'
+    ? [
+        { id: 'today', label: 'Hôm nay', ico: 'today' },
+        { id: 'history', label: 'Lịch sử', ico: 'history' },
+        { id: 'people', label: 'Người uống', ico: 'people' },
+        { id: 'account', label: 'Tài khoản', ico: 'account' }
+      ]
+    : [
+        { id: 'today', label: state.role === 'follower' ? 'Theo dõi' : 'Hôm nay', ico: 'today' },
+        { id: 'history', label: 'Lịch sử', ico: 'history' },
+        { id: 'account', label: 'Tài khoản', ico: 'account' }
+      ];
+
+  if (!tabs.some(t => t.id === state.tab)) state.tab = 'today';
+  const idx = tabs.findIndex(t => t.id === state.tab);
+  const nav = document.getElementById('bottomNav');
+  nav.style.setProperty('--navn', tabs.length);
+  nav.style.setProperty('--navi', idx);
+  nav.classList.toggle('hidden', !!state.modal);
+
+  nav.innerHTML = `
+    <span class="nav-pill" aria-hidden="true"></span>
+    ${tabs.map(t => `
+      <button type="button" class="nav-btn ${t.id === state.tab ? 'on' : ''}" onclick="switchTab('${t.id}')">
+        ${ICONS[t.ico]}
+        <span>${t.label}</span>
+      </button>
+    `).join('')}
+  `;
+}
+
+function renderLayers() {
+  const rootLayer = document.getElementById('rootLayer');
+  const push1 = document.getElementById('push1');
+  const push2 = document.getElementById('push2');
+  const modalLayer = document.getElementById('modalLayer');
+
+  rootLayer.classList.toggle('under-push', state.stack.length > 0);
+
+  if (state.stack[0]) {
+    push1.innerHTML = renderPushScreen(state.stack[0]);
+    push1.classList.add('active');
+    push1.classList.toggle('under-next', state.stack.length > 1);
+  } else {
+    push1.classList.remove('active', 'under-next');
+  }
+
+  if (state.stack[1]) {
+    push2.innerHTML = renderPushScreen(state.stack[1]);
+    push2.classList.add('active');
+  } else {
+    push2.classList.remove('active');
+  }
+
+  if (state.modal) {
+    modalLayer.innerHTML = renderModalForm();
+    modalLayer.classList.add('active');
+  } else {
+    modalLayer.classList.remove('active');
+  }
+
+  renderBottomNav();
+}
+
+function renderAll() {
+  const rootScroll = document.getElementById('rootScroll');
+  const prevTop = rootScroll.scrollTop;
+
+  if (state.tab === 'today') rootScroll.innerHTML = renderTabToday();
+  else if (state.tab === 'history') rootScroll.innerHTML = renderTabHistory();
+  else if (state.tab === 'people') rootScroll.innerHTML = renderTabPeople();
+  else rootScroll.innerHTML = renderTabAccount();
+
+  rootScroll.scrollTop = prevTop;
+  syncStickyHeader();
+  renderLayers();
+}
+
+function syncStickyHeader() {
+  const sc = document.getElementById('rootScroll');
+  const bar = document.getElementById('rootStickyBar');
+  if (bar) bar.classList.toggle('scrolled', sc.scrollTop > 28);
+}
+
+document.getElementById('rootScroll').addEventListener('scroll', syncStickyHeader, { passive: true });
+
+/* =========================================================
+   CONTROLS (ROLE, LARGE TEXT, DARK MODE, RESET, MOBILE DEMO)
+   ========================================================= */
+function toggleLarge() {
+  state.largeText = !state.largeText;
+  document.documentElement.dataset.large = state.largeText ? 'true' : 'false';
+  document.getElementById('btnLarge').classList.toggle('on', state.largeText);
+  renderAll();
+}
+
+function toggleDark() {
+  state.darkMode = !state.darkMode;
+  document.documentElement.dataset.theme = state.darkMode ? 'dark' : 'light';
+  document.getElementById('btnDark').classList.toggle('on', state.darkMode);
+}
+
+document.querySelectorAll('#roleSeg button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#roleSeg button').forEach(b => b.classList.remove('on'));
+    btn.classList.add('on');
+    state.role = btn.dataset.role;
+    state.stack = [];
+    state.modal = null;
+    state.historyFilter = 'all';
+    document.getElementById('rootScroll').scrollTop = 0;
+    renderAll();
+  });
+});
+
+document.getElementById('btnLarge').addEventListener('click', toggleLarge);
+document.getElementById('btnDark').addEventListener('click', toggleDark);
+document.getElementById('btnReset').addEventListener('click', () => {
+  const keepDark = state.darkMode;
+  const keepLarge = state.largeText;
+  const keepRole = state.role;
+  state = createInitialState();
+  state.darkMode = keepDark;
+  state.largeText = keepLarge;
+  state.role = keepRole;
+  openBuois = {};
+  renderAll();
+  showToast('Đã đặt lại dữ liệu thử');
+});
+
+document.getElementById('mobileDemoBtn').addEventListener('click', () => {
+  openSheet('Chế độ thử trên điện thoại', `
+    <div class="sec-ttl" style="margin-top:0">Vai trò đang xem</div>
+    <div class="inset-group" style="margin-bottom:12px">
+      ${[
+        ['admin', 'Quản trị (nhiều người)'],
+        ['user', 'Người uống (1 người)'],
+        ['follower', 'Người theo dõi (chỉ xem)']
+      ].map(([r, lbl]) => `
+        <button type="button" class="inset-row no-icon" onclick="state.role='${r}';state.stack=[];state.modal=null;closeSheet();renderAll()">
+          <span class="row-mid"><span class="row-title">${lbl}</span></span>
+          ${state.role === r ? `<span style="color:var(--acc)">${ICONS.check}</span>` : ''}
+        </button>
+      `).join('')}
+    </div>
+    <div style="display:flex;gap:10px">
+      <button type="button" class="btn btn-sec btn-sm" onclick="toggleLarge();closeSheet()">Chữ lớn: ${state.largeText ? 'Bật' : 'Tắt'}</button>
+      <button type="button" class="btn btn-sec btn-sm" onclick="toggleDark();closeSheet()">Tối: ${state.darkMode ? 'Bật' : 'Tắt'}</button>
+    </div>
+  `);
+});
+
+// Swipe from left edge to pop pushed screen (native iOS feel)
+(() => {
+  const p1 = document.getElementById('push1');
+  let sx = 0, dx = 0, swiping = false;
+  p1.addEventListener('touchstart', e => {
+    if (!state.stack.length || state.modal || sheetOpen) return;
+    const x = e.touches[0].clientX;
+    const rect = p1.getBoundingClientRect();
+    if (x - rect.left < 32) {
+      swiping = true; sx = x; dx = 0;
+      p1.style.transition = 'none';
+    }
+  }, { passive: true });
+  p1.addEventListener('touchmove', e => {
+    if (!swiping) return;
+    dx = Math.max(0, e.touches[0].clientX - sx);
+    p1.style.transform = `translateX(${dx}px)`;
+  }, { passive: true });
+  p1.addEventListener('touchend', () => {
+    if (!swiping) return;
+    swiping = false;
+    p1.style.transition = '';
+    p1.style.transform = '';
+    if (dx > 90) popScreen();
+  });
+})();
+
+// Initial render
+renderAll();
+</script>
+</body>
+</html>

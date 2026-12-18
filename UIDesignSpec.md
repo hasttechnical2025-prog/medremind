@@ -3,150 +3,135 @@
 > Nguồn chân lý về UI/UX cho app. Mọi màn phải đi qua hệ thống trong file này.
 > Đây là tài liệu **giao diện**, không đổi chức năng/logic/bảo mật. Đọc cùng CLAUDE.md và docs/.
 > Bản mẫu tái dùng cho app khác: `docs/UIDesignSpec.template.md`.
+> Prototype tương tác chuẩn app native (nguồn hình + cảm giác chạm đã duyệt 18/12/2026): **`design/app-native-prototype.html`**.
 
 ## 0. Cách dùng (cho Claude Code)
-- **Dùng lại component ở mục 5, không tự chế class/màu rời rạc.** Mỗi màn chỉ được ráp từ danh mục đó.
-- Cần component mới → thêm vào mục 5 **trước**, rồi mới dùng. Không có mẫu màn phù hợp (mục 7) → hỏi DK.
+- **Dùng lại component ở mục 5 (`app/(app)/ui/`), không tự chế class/màu rời rạc.** Mỗi màn chỉ được ráp từ danh mục đó.
+- Cần component mới → thêm vào mục 5 **trước**, rồi mới dùng. Không có mẫu màn phù hợp (mục 6) → hỏi DK.
 - Không đụng chức năng, RPC, RLS, server actions. Giữ mọi bất biến trong CLAUDE.md (an toàn lâm sàng, phân quyền, định dạng, tính di động, nhiều gia đình).
-- **Luật vàng:** dựng nền (token + shell + component) trước, rồi dời từng màn lên — không vá từng mảnh.
-- **Mỗi tab/màn: mockup trước, code sau (BẮT BUỘC).** Trước khi viết/sửa code cho một tab hay màn, phải có **mockup tĩnh đúng màn đó** (dùng preview/ảnh có sẵn ở §11 hoặc dựng mới) và **DK duyệt mockup**. Code xong thì **soi app thật cạnh mockup, sửa tới khi khớp** rồi mới sang màn khác. Không code thẳng một màn khi chưa có mockup được DK duyệt.
+- **Logo thật của app:** Luôn dùng `/icons/icon-512.png`, `/icons/icon-192.png`, `/icons/apple-touch-icon.png` — **tuyệt đối không vẽ/chế logo khác**.
+- **Luật vàng:** dựng nền (token + shell + component + tối ưu chuyển tab) trước, rồi dời từng màn lên — không vá từng mảnh.
+- **Mỗi tab/màn: mockup trước, code sau (BẮT BUỘC).** Soi app thật cạnh prototype đã duyệt rồi mới sang bước tiếp theo.
 
 ## 1. Tinh thần
-App mobile thật, **điềm tĩnh và rõ ràng cho người lớn tuổi**: mỗi màn chỉ nêu bật *việc cần làm tiếp theo*, chữ to dễ đọc, ít màu, không hù dọa. Không được có cảm giác "web nhiều trang ghép lại".
+App mobile thật (chuẩn native iOS/Android), **điềm tĩnh và rõ ràng cho người lớn tuổi**: mỗi màn chỉ nêu bật *việc cần làm tiếp theo*, chữ to dễ đọc, ít màu, không hù dọa, bề mặt gọn theo **Grouped Inset List** (tránh hộp lồng hộp và tránh accordion nhiều tầng).
 
 ## 2. Nền tảng — Thang đo
 
-### Màu
-Nguồn duy nhất: **`design/tokens.css`** (có sẵn bảng sáng + tối). KHÔNG viết màu hex rời trong component; luôn dùng biến `var(--...)`. Chính:
-- Nền `--bg` · thẻ `--card` · chữ `--ink` · phụ `--mute` · viền `--line`
-- Primary `--acc` (#0F766E) + nền nhạt `--accbg` · chữ trên nền `--onacc`
+### Màu & Bề mặt
+Nguồn duy nhất: **`design/tokens.css`** (bảng sáng + tối). KHÔNG viết màu hex rời trong component; luôn dùng biến `var(--...)`.
+- Nền `--bg` (`#F6F7F4` sáng / `#0F1613` tối) · thẻ `--card` · chữ `--ink` · phụ `--mute` · viền mảnh `--line` / `--line-strong`
+- Kính mờ thanh điều hướng: `--bg-glass` (header dính đỉnh) · `--card-glass` (BottomNav / thanh đáy form)
+- Phản hồi chạm list row: `--press` (tối nền nhẹ thay vì làm mờ cả thẻ)
+- Primary `--acc` (`#0F766E` / `#4FC3B4`) + nền nhạt `--accbg` · chữ trên nền `--onacc`
 - Cảnh báo/đến giờ `--warn` / `--warnbg` / `--due-border` · lỗi/xóa `--bad` / `--badbg`
 - Màu theo buổi: `--buoi-sang/-trua/-chieu/-toi` (+ `-bg`)
 > Dự án cố ý chọn tông warn/bad **đậm** để đạt **WCAG AA** cho người lớn tuổi. Không thay bằng tông sáng hơn.
-> **Dark mode bắt buộc** — mọi màu phải lấy từ token để tự đổi theo chế độ máy.
+> **Dark mode bắt buộc** — mọi màu lấy từ token; `themeColor` của viewport phải tiệp màu `--bg` theo cả sáng lẫn tối.
 
 ### Cỡ chữ
 | vai trò | cỡ | đậm |
 |---|---|---|
-| Tiêu đề màn (display) | 1.35rem | 750 |
-| Tiêu đề phụ (title) | 1.15rem | 720 |
-| Thân (body) | .95rem | 400–600 |
-| Phụ (sub) | .82–.85rem | 400 |
-| Nhãn field | .8rem | 600 |
-| Tiêu đề mục (section) | .72rem IN HOA, giãn chữ | 700, màu `--mute` |
+| Large Title (tab gốc) | 1.55–1.65rem | 780–800 |
+| Tiêu đề màn con (Top Nav) | 0.96–1.15rem | 720–750 |
+| Thân (body) | .95rem | 400–650 |
+| Phụ (sub) | .80–.85rem | 400–550 |
+| Nhãn field | .80rem | 650 |
+| Tiêu đề mục (section) | .72rem IN HOA, giãn chữ | 750, màu `--mute` |
 
-### Khoảng cách
-Thang **4 · 8 · 12 · 16 · 20 · 24**. Padding màn ngang 16. Giữa các card 10–12. Chỉ dùng các bậc này.
+### Khoảng cách, Bo góc & Bóng
+- Thang khoảng cách: **4 · 8 · 12 · 16 · 20 · 24**. Padding màn ngang 16px (`1rem`).
+- Card / InsetGroup: `16–18px` (`--radius-card`) · Button chuẩn `14px` (`--radius-btn`) · Chip bo tròn (`--radius-chip`) · Ô nhập `10–12px` (`--radius-field`) · Sheet `20–24px` (`--radius-sheet`).
+- Bóng lấy từ token: `--shadow-card` (siêu nhẹ), `--shadow-pop` (sheet/overlay), `--shadow-float` (toast nổi).
 
-### Bo góc & bóng
-- Card 16px (`--radius-card`) · Button chuẩn 14px (`--radius-btn`), nút nhỏ 12px · Chip bo tròn (`--radius-chip`) · Ô nhập 10px (`--radius-field`) · Sheet 20px (`--radius-sheet`) · pill (`--radius-pill`).
-- Bóng lấy từ token, KHÔNG viết hex rời: card `--shadow-card` (teal rất nhạt, 2 lớp), sheet/overlay `--shadow-pop` (rõ hơn). Dark mode có bản bóng riêng.
-
-### Vùng chạm & chuyển động
-- Vùng chạm **tối thiểu 44px** (`--tap`, chuẩn bắt buộc theo CLAUDE.md); nút chính/control quan trọng nhắm 48px.
-- Thời lượng từ token: `--dur-fast` 120ms · `--dur` 200ms · `--dur-slow` 240ms (sheet trượt). Easing `--ease` (cubic-bezier .2 .7 .2 1). Press state: scale .975 + hơi tối (mọi nút); control chọn (chip/thứ) đổi màu mượt theo `--dur-fast`.
+### Vùng chạm, Vật lý PWA & Chuyển động
+- Vùng chạm **tối thiểu 44px** (`--tap`), nút chính nhắm **48px**.
+- **Vật lý PWA bắt buộc:**
+  - `user-select: none` cho toàn bộ nút, thanh điều hướng, tiêu đề (tránh iOS bôi đen chữ khi người lớn tuổi bấm giữ tay); vẫn cho chọn chữ ở `input`, `textarea` và vùng mã cần sao chép (`[data-selectable="true"]`).
+  - **Không** dùng `opacity: 0.6` toàn cục trên `a:active / button:active` (gây chớp mờ thẻ khi cuộn). List row đổi nền `--press`; nút bấm nhún `scale(0.97)`.
+  - `overscroll-behavior-y: none` trên `body`; khóa cuộn `body` khi mở `Sheet`.
+- Thời lượng & easing: `--dur-fast` 120ms · `--dur` 200–260ms · `--dur-slow` 280ms · `--ease` và `--ease-ios` (`cubic-bezier(.32,.72,0,1)`).
+- Phân biệt hướng chuyển cảnh: chuyển 4 tab đáy = tức thì / fade nhẹ; vào màn chi tiết = trượt ngang (push); mở bảng chọn = Bottom Sheet trượt từ dưới lên.
 
 ## 3. App Shell (khung chung — MỌI màn kế thừa)
-Một component `AppHeader` + một `BottomNav` + một lớp padding chuẩn. Không màn nào tự dựng header riêng.
-- **AppHeader**: hai kiểu — (a) *tiêu đề lớn* cho màn gốc của tab (ngày nhỏ + tiêu đề đậm + avatar/hành động góc phải); (b) *màn con* có nút back `‹ Tên nơi quay lại` + tiêu đề + phụ đề. Cùng chiều cao, cùng cỡ chữ.
-  - **Quy tắc BackLink: MỌI màn con (không phải tab gốc) đều PHẢI có `‹ ...` góc trên trái.** Hiện 2 màn form còn **thiếu**, cần vá khi dựng component chung: Tạo đơn (`meds/rx/new` → `RxForm`) và Thêm thuốc (`meds/new` → `MedForm`). Đã có sẵn: Chi tiết người (`meds/page.tsx`), Quản trị gia đình (`account/admin`), Theo dõi thuốc (`meds/stock`), Chi tiết đơn (`meds/rx/[id]`).
-- **BottomNav** cố định đáy, **4 tab**: Hôm nay · Lịch sử · Người uống · Tài khoản. Active = màu `--acc`, icon + chữ đậm, nền pill nhạt; **không gạch ngang đậm** cạnh trên.
-- **Padding màn**: ngang 16; chừa safe-area trên (tai thỏ) và dưới (home-bar + bottom nav).
-- Icon trong nav & khắp app: **SVG inline qua `Icon.tsx`**, không emoji.
+- **Tab gốc (`/`, `/history`, `/meds` hub, `/account`):**
+  - **Large Title** bên trái (ngày/phụ đề nhỏ + tên màn lớn) + **Avatar tròn** góc phải (bấm nhảy nhanh sang `/account`).
+  - Khi cuộn quá 28px, **thanh tiêu đề kính mờ dính đỉnh** (`sticky` + `backdrop-filter: blur`) hiện tiêu đề gọn.
+- **Màn con & Form (`/meds?p=...`, `/meds/stock`, `/meds/new`, `/meds/[id]`, `/meds/rx/new`, `/meds/rx/[id]`, `/account/admin`):**
+  - **Top Nav Bar 1 tầng duy nhất** (`SubNavBar`: `‹ Quay lại` góc trên trái + tiêu đề ở giữa + hành động góc phải nếu có). **Không chồng 2 tầng header**, không lặp lại nút quay lại trong thân trang.
+  - **BottomNav tự ẩn** ở các màn Form (`/meds/new`, `/meds/[id]`, `/meds/rx/new`) để thanh nút `Hủy / Lưu` ghim cố định sát đáy (`safe-area-inset-bottom`).
+- **BottomNav:** `position: fixed` sát đáy, nền kính mờ `--card-glass`, **4 tab** cho admin (`Hôm nay · Lịch sử · Người uống · Tài khoản`) hoặc **3 tab** cho user/follower, có viên pill trượt theo tab active, **không** thanh progress kiểu web trên đỉnh.
+- Icon khắp app: **SVG inline qua `app/(app)/Icon.tsx`**, không emoji.
 
-## 4. Chất "app" (vs "website")
-- Chọn giờ / lặp lại / thời gian dùng / vai trò: dùng **Sheet** (bottom sheet trượt lên) hoặc picker tùy biến (`DatePicker`, `TimePicker`), **không** `<select>`/`<input type=date>` thô.
-- Chuyển màn và gập/mở có hoạt họa ngắn; nút có press state.
-- Thông báo: **Toast**; xác nhận nguy hiểm: **Modal**. Cấm `alert()`/`confirm()` trình duyệt.
+## 4. Chất "app" & Hiệu năng mạng (Tokyo ↔ Hà Nội)
+- **Ghim Vercel Function Region `hnd1` (Tokyo)** trong `vercel.json` để server Next.js nằm cùng vùng Supabase Tokyo.
+- **Chuyển tab mượt (SWR + Idle Prefetch):**
+  - Next.js Router Cache (`staleTimes.dynamic`) + `TabPrefetcher` prefetch ngầm các tab gốc lúc rảnh + lớp `lib/clientCache.ts` (SWR cache theo khóa trong RAM phía client, `invalidateCache` ngay sau khi xác nhận/lưu).
+  - Bấm người ở **Hôm nay** trượt ngang sang chi tiết chạy **0ms** trên dữ liệu đã tải sẵn.
+  - Mọi truy cập dữ liệu vẫn đi qua `lib/data/*` + JWT/RLS; không dùng Edge Functions/Realtime/Storage.
+- **Điều hướng đồng nhất 3 tab (`Hôm nay`, `Lịch sử`, `Người uống`):**
+  - **Nhiều người:** Danh sách người phẳng dạng thẻ (`InsetGroup`) → **bấm người trượt ngang (push) sang màn chi tiết**. Không accordion nhiều tầng; không chip lọc người gây tràn ngang ở Lịch sử.
+  - **1 người (`user` quản 1 người):** Vào thẳng màn chi tiết của người đó ở *Hôm nay* và *Lịch sử*.
+- **Thông báo & chọn dữ liệu:** Dùng `FloatingToast` (nổi trên BottomNav, không đẩy nhảy bố cục) và `Sheet` (kéo xuống để đóng); cấm `alert()`/`confirm()` và `<select>`/`<input type="date">` thô ở các control chính.
 
-## 5. Danh mục component (định nghĩa một lần)
-Gom về **một bộ dùng chung** (thay cho class một-lần-dùng rải rác). Bản xem bằng mắt đầy đủ: **`design/ui-components-preview.html`** (~40 mảnh, 5 nhóm). Nhãn trong trang: *đã có* (app sẵn có) · *gom lại* (có nhưng rời rạc) · *mới* (dựng mới). Lever: gom/dựng thành component React, mỗi tên một định nghĩa; màn chỉ được ráp từ danh mục này.
+## 5. Danh mục component chung (`app/(app)/ui/`)
+Mọi component nền đặt tại `app/(app)/ui/` (dùng `ui-kit.module.css` tách biệt khỏi class cũ), export qua `app/(app)/ui/index.ts`.
 
 ### Nhóm 1 — Khung & điều hướng
-- **Header** (`AppHeader`): tiêu đề lớn + ngày + avatar/hành động (màn gốc tab) — xem §3.
-- **BackLink** (`backBtn`): "‹ Tên nơi quay lại", góc trên trái. **Bắt buộc mọi màn con** (quy tắc §3).
-- **ChevronForward** (`chev` ›): gợi ý "bấm xem chi tiết" cuối dòng/thẻ.
-- **BottomNav**: 4 tab cố định đáy (§3), viên pill trượt theo tab active.
-- **PageHeader**: tiêu đề màn con + phụ đề (đi kèm BackLink).
-- **SectionTitle**: tiêu đề mục in hoa nhỏ, màu `--mute`.
-- **ClinicalNote**: dòng an toàn "App chỉ nhắc và ghi lại…" chân màn Hôm nay (chữ cố định).
-- **Logo**: logo app thật `/icons/icon-512.png` (màn đăng nhập) — **giữ nguyên, không vẽ lại**.
+- **AppShell** (`AppShell.tsx`): Large Title + thanh kính mờ dính đỉnh (tab gốc) / `SubNavBar` 1 tầng (màn con) + `BottomNav` cố định kính mờ (ẩn ở màn form) + `ToastProvider` + `TabPrefetcher`.
+- **SubNavBar** (`ui/SubNavBar.tsx`): Thanh đỉnh 1 tầng `‹ Quay lại` + tiêu đề giữa + nút phải tùy chọn.
+- **SlideView** (`ui/SlideView.tsx`): Lớp đẩy màn ngang chuẩn native (push từ phải sang trái + hỗ trợ vuốt từ mép trái để quay lại), dùng cho chi tiết người ở *Hôm nay* và *Lịch sử*.
+- **Logo**: Ảnh logo thật `/icons/icon-512.png` — giữ nguyên, không vẽ lại.
 
-### Nhóm 2 — Nút & nhãn
-- **Button**: `primary` (teal), `secondary` (`--sec-bg`+viền), `danger` (viền/nền `--bad`), `ghost`, `softdng`. Bo **14px**, nút nhỏ **12px**; icon trái tùy chọn, **mọi nút có press (scale .975)** + disabled. (Hiện là class chung `go`/`sec`/`dngBtn`/`ghostBtn`/`pillBtn`/`saveBtn`/`doneBtn`… đã đồng nhất; gom thành `<Button>`.)
-- **Badge**: **một kiểu chung** (bo **8px**, .72rem/700) — `warn` (Quan trọng/Sắp hết), `acc` (Đã uống/Đủ dùng/Đã kết nối/Đã đặt), `mute` (Sắp tới/vai trò phụ), `bad` (Bỏ lỡ), `due` (Đến giờ, viền `--due-border`). Chip vai trò (`chipUser`/`chipFollower`) là nhãn **định danh**, giữ pill riêng.
-- **Chip / SegmentedPills**: lọc (Tất cả/tên người) bo tròn `--radius-chip` cao 44; chọn thứ/vai trò bo 12. `on` = nền `--acc`, đổi màu mượt. (Class cũ `.chip/.chipOn` đã **xóa**.)
-- **Toggle**: công tắc bật/tắt (`--acc` khi bật).
-- **ProgressBar**: thanh tiến độ uống trong ngày.
-- **Avatar**: chữ cái tên, 3 cỡ (38/40/46), nền `--accbg` (hoặc `--sec-bg` khi phụ).
-- **NumBox**: ô số cài đặt nhắc (64×40, bo 11).
+### Nhóm 2 — Nút, nhãn & điều khiển
+- **Button** (`ui/Button.tsx`): `primary`, `secondary`, `danger`, `ghost`.
+- **Badge** (`ui/Badge.tsx`): `mute`, `ok`, `due`, `late`, `crit`.
+- **Avatar** (`ui/Avatar.tsx`): Chữ cái đầu, hỗ trợ tông `acc` / `mute` / `warn` / `bad`.
+- **ProgressBar** (`ui/ProgressBar.tsx`): Thanh tiến độ mượt, hỗ trợ màu trạng thái.
+- **Switch** (`ui/Switch.tsx`): Công tắc kiểu iOS (`role="switch"`, vùng chạm ≥ 44px).
+- **FloatingToast / ToastProvider** (`ui/ToastProvider.tsx`): Toast nổi trên BottomNav + tùy chọn nút **Hoàn tác** đếm ngược (5s).
 
-### Nhóm 3 — Form (xem §4 "chất app")
-- **Field**: nhãn (.8rem/600) + input/textarea + hint (.74rem `--mute`) + dòng lỗi; bố cục 1/2/3 cột (`field2`/`field3`). Ô cao 44, bo **10px** `--radius-field`, **focus = vòng teal 2px** `--acc`.
-- **Select**: ô xổ (mở Sheet), mũi tên xuống.
-- **Picker**: ô tóm tắt (giờ/lặp) + `›`, mở Sheet.
-- **Preview**: câu tóm tắt lịch uống (nền `--accbg`).
-- **ToggleRow**: công tắc + nhãn + mô tả (ví dụ "Thuốc quan trọng").
-- **Details**: khối gập "Thông tin an toàn & nâng cao".
+### Nhóm 3 — Bề mặt & Danh sách (Grouped Inset List)
+- **InsetGroup** (`ui/InsetGroup.tsx`): Khối thẻ bo tròn chuẩn, chứa các `InsetRow` ngăn bằng đường kẻ mảnh thụt lề sau icon.
+- **InsetRow** (`ui/InsetRow.tsx`): Dòng chuẩn có icon box / avatar trái + tiêu đề/phụ đề giữa + badge/switch/chevron phải + hiệu ứng chạm `--press`.
+- **Sheet** (`Sheet.tsx`): Bottom Sheet trượt lên, kéo xuống để đóng, tự khóa cuộn nền `body`.
+- **MultiTimeSheet** (`ui/MultiTimeSheet.tsx`): Bottom Sheet chọn **nhiều khung giờ trong ngày** (chip giờ đã chọn + gợi ý nhanh 1/2/3 cữ + lưới bật/tắt nhiều mốc giờ + thêm giờ lẻ 24h `HH:mm`).
 
-### Nhóm 4 — Thẻ & dòng danh sách
-- **Card**: nền `--card`, viền `--line`, bo 16, bóng nhẹ, padding 14. Biến thể `lcard` có **dải màu trái** 5px theo trạng thái.
-- **StatusRow / PersonCard**: dải màu trái + avatar + (tiêu đề + phụ đề + progress) + ✓/chevron. Màn Hôm nay dạng **phẳng** (không accordion), danh sách người, lịch sử.
-- **AccountRow**: avatar + tên + phụ đề + (badge/toggle/chip). "Ai lo thuốc", tài khoản gia đình, thông báo & kết nối.
-- **SettingRow**: nhãn + NumBox (cài đặt nhắc).
-- **DayGroup**: dòng gập theo ngày (Lịch sử); ngày hôm nay nền `--accbg` nổi.
-- **HistoryRow**: dấu ✓ + giờ + tên thuốc (đã uống).
-- **RxCard + MedRow**: thẻ đơn thuốc gập + thuốc trong đơn (tên + badge + liều + giờ + tồn).
-- **NavRow**: ô nổi "Theo dõi thuốc" (nền `--accbg`, viền `--acc`).
-- **Alert**: dải cảnh báo "x thuốc sắp hết" (nền `--warnbg`).
-- **StockRow**: dải màu trái + tên + badge + số còn + hạn dùng (tồn kho).
-
-### Nhóm 5 — Màn Hôm nay (cốt lõi)
-- **DueHero**: thẻ "Cần uống tiếp theo — HH:mm" (nền `--warnbg`, viền `--due-border`) — **thông báo nóng, BẤM CẢ THẺ để mở đúng người + buổi**, không có nút xác nhận riêng (tránh "double one action"; xác nhận chỉ ở chi tiết buổi). Hiện liều kế tiếp kể cả khi còn "sắp tới".
-- **SummaryBar**: "x/y" + progress (khi mở một người).
-- **BuoiGroup**: dải+icon buổi + tên/giờ + badge trạng thái + slot thuốc; nền theo `--buoi-*`.
-- **MedLine / MedMissed**: thuốc trong buổi (chấm + tên + liều + badge); bỏ lỡ = chấm "!" đỏ.
-- **FgNote**: "Nếu quên liều: …" (chữ admin nhập, nguyên văn) — chỉ khi bỏ lỡ.
-- **UndoBar**: "Đã ghi uống · HH:mm" + Hoàn tác (5s).
-- **TakenRow**: dòng đã uống nhỏ (✓ + tên + giờ).
-
-> **Trạng thái chung** (mọi danh sách): EmptyState / Loading (skeleton) / Error — icon + dòng chữ + (hành động). Toast cho thông báo; ConfirmModal/`DangerAction` cho xác nhận nguy hiểm. Picker/Select/giờ/lặp/vai trò mở **Sheet** (bottom sheet), không `<select>`/`<input type=date>` thô.
+### Nhóm 4 — Màn Hôm nay & Lịch sử
+- **DueHero**: Thẻ thông báo nóng "Đến giờ / Cần uống tiếp theo" — **bấm cả thẻ** để trượt ngang mở đúng người + buổi, không đặt nút xác nhận trùng lặp trên hero.
+- **BuoiCard**: Thẻ buổi Sáng/Trưa/Chiều/Tối tối đa 3 khối ngang ở header (icon + tên/giờ + badge/mũi tên, bỏ icon khóa thừa) để không vỡ ở chế độ Chữ lớn.
+- **StickyDateHeader**: Tiêu đề ngày dính nhẹ khi cuộn trong chi tiết lịch sử của một người.
 
 ## 6. Mẫu màn (archetypes)
-- **Màn gốc của tab**: AppHeader (tiêu đề lớn) + nội dung + BottomNav.
-- **Màn danh sách**: header + (Chips lọc) + danh sách ListRow/Card + Button thêm. → Người uống, Theo dõi thuốc, Tài khoản gia đình.
-- **Màn chi tiết**: back + card tóm tắt (profile/đơn) + các nhóm + hành động nguy hiểm cuối. → Chi tiết người uống, Chi tiết đơn.
-- **Màn form**: các Field trong card + Button Hủy/Lưu 50/50 cuối; tùy chọn nâng cao gập trong một khối. → Thêm/sửa thuốc, Tạo đơn, Tạo tài khoản.
-- **Trạng thái**: rỗng / đang tải (skeleton) / lỗi mạng → EmptyState; khóa/không quyền → màn khóa.
+- **Màn tab gốc (nhiều người):** Large Title + (DueHero / banner nổi) + `InsetGroup` danh sách người → bấm trượt ngang sang chi tiết.
+- **Màn chi tiết người (Hôm nay / Lịch sử / Người uống):** `SubNavBar` 1 tầng + thẻ tóm tắt + nhóm buổi / danh sách ngày dính đỉnh / đơn thuốc.
+- **Màn Form (Thêm/sửa thuốc, Tạo đơn, Tạo tài khoản):** `SubNavBar` 1 tầng + ẩn BottomNav + các trường nhập trong card + thanh `Hủy / Lưu` cố định đáy (`stickyFooter`).
+- **Màn Đăng nhập:** Giữ nguyên bố cục gọn giữa + logo thật `/icons/icon-512.png`, đồng bộ token màu/focus.
 
-## 7. Giữ nguyên hành vi an toàn & quyền (UI chỉ phản ánh, không gỡ)
-- **Xác nhận uống chốt theo giờ**: *đến giờ* = một chạm + thanh **Hoàn tác 5s**; chưa tới = bước **Ghi sớm/muộn** riêng; **bỏ lỡ = KHÔNG có nút uống bù**, hiện dòng "Nếu quên liều" (chữ admin nhập, nguyên văn).
+## 7. Giữ nguyên hành vi an toàn & quyền
+- **Xác nhận uống chốt theo giờ:** *đến giờ* = 1 chạm + **Floating Undo Toast 5s**; *sớm/muộn* = xác nhận qua `Sheet`; **bỏ lỡ = KHÔNG có nút uống bù**, hiện nguyên văn lời dặn "Nếu quên liều" (mặc định "Hỏi bác sĩ hoặc dược sĩ.").
 - **Không** hiển thị tư vấn liều / tương tác thuốc / tên bệnh.
-- Thao tác admin (tạo/khóa/xóa tài khoản, cấp lại mật khẩu, thêm follower) **chạy server**; vai trò `follower` chỉ xem — UI ẩn mọi nút ghi với follower.
-- Đổi tùy chọn cá nhân qua RPC (`mr_set_my_prefs`), không ghi thẳng.
+- Thao tác admin chạy ở server; `follower` chỉ xem (ẩn mọi nút ghi); tùy chọn cá nhân đổi qua `mr_set_my_prefs`.
 
 ## 8. Định dạng hiển thị
 Mọi ngày/giờ/số qua **`lib/format.ts`** (`formatDate` DD/MM/YYYY, `formatTime` 24h, `formatNumber` #.###). Cấm tự ghép chuỗi ngày/số trong component.
 
 ## 9. Icon
-Dùng/ mở rộng **`app/(app)/Icon.tsx`** (SVG nét mảnh, stroke 1.8–2.2). Không thêm thư viện icon mới, không emoji.
+Dùng/mở rộng **`app/(app)/Icon.tsx`** (SVG nét mảnh, stroke 1.8–2.2). Không thêm thư viện icon mới, không emoji.
 
 ## 10. Nhiều gia đình
-Không viết cứng tên người / màu riêng / tên bot trong UI; khác biệt mỗi gia đình đi qua env. Mẫu dữ liệu trong preview chỉ là ví dụ.
+Không viết cứng tên người / màu riêng / tên bot trong UI; khác biệt đi qua env.
 
 ## 11. Màn tham chiếu & mốc nghiệm thu
-- `design/ui-components-preview.html` — **thư viện component** (~40 mảnh, 5 nhóm) — nguồn hình cho §5.
-- `design/ui-redesign-preview.html` — 6 màn: Hôm nay, Lịch sử, Chi tiết người, Tạo đơn, Quản trị gia đình, Tài khoản.
-- `design/ui-redesign-preview-2.html` — 6 màn: Đăng nhập, Người uống (danh sách), Theo dõi thuốc, Thêm/sửa thuốc, Hôm nay (mở một người: đến giờ/sớm-muộn/bỏ lỡ), Tạo tài khoản.
+- **`design/app-native-prototype.html`** — **prototype tương tác chuẩn app native** (DK duyệt 18/12/2026) — nguồn tham chiếu chính về luồng trượt ngang, header 1 tầng, Grouped Inset List, Floating Undo Toast và Multi-time Sheet.
+- `design/ui-redesign-preview.html` & `design/ui-redesign-preview-2.html` — tham chiếu bổ sung các màn phụ.
 - `design/tokens.css` — nguồn màu.
+- Hai nguyên tắc nghiệm thu giữ nguyên: (1) số liệu theo DATA THẬT, chỗ không có dữ liệu thì ẩn; (2) bỏ biểu đồ "Thống kê 30 ngày" ở Lịch sử.
 
-**Mốc nghiệm thu UI final (DK chốt 17/12/2026):** app final phải **khớp 6 màn ảnh mockup về THIẾT KẾ** (bố cục · thành phần · màu · khoảng cách). Cách làm: dựng từng màn → **soi cạnh ảnh, sửa tới khi DK duyệt** từng màn. Hai ngoại lệ DK đã đồng ý:
-1. **Số liệu/nội dung theo DATA THẬT**, không phải chữ mẫu trong ảnh (tên người, số thuốc, đã uống/chưa…); chỗ không có dữ liệu thì ẩn.
-2. **Bỏ biểu đồ "Thống kê 30 ngày"** ở màn Lịch sử (nên #2 khác ảnh đúng ở chỗ đó) — không làm.
-
-## 12. Thứ tự dời màn (reskin) — trạng thái 17/12/2026
-1. ✅ Chuẩn hóa `tokens.css` (thang space/radius/shadow/motion) + xử lý shell (AppHeader/BottomNav: bóng mềm, bỏ gạch nav, press).
-2. ✅ Dời **màn Hôm nay** lên hệ thống trước (màn trụ), DK duyệt máy thật.
-3. ✅ Đồng nhất các màn còn lại: bề mặt/bóng, badge, nút, chip, ô nhập — cùng một ngôn ngữ (6 bước).
-4. ✅ Xóa class một-lần-dùng cũ (đã xóa `.chip/.chipOn`).
-5. ◻ **Vòng hiện tại — dựng bộ UI + component chung** (DK chốt 17/12/2026): (1) ghi danh mục §5 + quy tắc BackLink + mốc nghiệm thu vào spec [xong]; (2) dựng component chung (React + class) theo §5; (3) **dựng lại từng màn khớp 6 màn mockup**, soi cạnh ảnh (§11), vá luôn BackLink 2 màn form. Giữ mọi guardrail lâm sàng & phân quyền.
+## 12. Lộ trình tái thiết kế chuẩn App Native (chốt 18/12/2026)
+- **Bước 0:** ✅ Cập nhật `UIDesignSpec.md` khớp bản chốt final.
+- **Bước 1:** ✅ Dựng nền PWA (`tokens.css`, `globals.css`, `app/layout.tsx`, `Sheet.tsx`), `AppShell` mới (Large Title + `SubNavBar` 1 tầng + `BottomNav` kính mờ tự ẩn ở form), bộ component chung `app/(app)/ui/` (`InsetGroup`, `InsetRow`, `Switch`, `FloatingToast`, `SubNavBar`, `SlideView`, `MultiTimeSheet`), tối ưu chuyển tab (`vercel.json` `hnd1` + `TabPrefetcher` + `lib/clientCache.ts`).
+- **Bước 2:** ✅ Dời tab **Hôm nay** (bấm người trượt ngang 0ms qua `SlideView`, 1 người vào thẳng, Floating Undo Toast 5s, Sheet uống sớm/muộn).
+- **Bước 3:** ◻ Dời tab **Lịch sử** (danh sách người dạng thẻ → trượt ngang sang chi tiết lịch sử với sticky date header + Inset List + Bottom Sheet sửa/hủy xác nhận).
+- **Bước 4:** ◻ Dời tab **Người uống**, **Theo dõi thuốc** & các màn **Form** (Thêm/sửa thuốc dùng `MultiTimeSheet` nhiều khung giờ, Tạo đơn — thanh Hủy/Lưu cố định đáy).
+- **Bước 5:** ◻ Dời tab **Tài khoản**, **Quản trị gia đình**, rà soát **Đăng nhập** & dọn gọn các class thừa trong `ui.module.css`.

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getMyProfile } from "@/lib/data/profile";
@@ -29,10 +28,6 @@ export default async function AdminPage() {
 
   return (
     <>
-      <Link href="/account" className={styles.backBtn}>
-        <span className={styles.c}>‹</span> Tài khoản
-      </Link>
-
       {schema?.behind ? (
         <div className={styles.ro}>
           Cơ sở dữ liệu đang ở phiên bản {schema.applied ?? "chưa có"}, cũ hơn app (cần{" "}

@@ -182,9 +182,6 @@ async function PersonView({
 
   return (
     <>
-      <Link href="/meds" prefetch className={styles.backBtn}>
-        <span className={styles.c} aria-hidden>‹</span> Người uống thuốc
-      </Link>
       <h2 className={styles.sectionTitle}>
         <Icon name="person" className={styles.icoAcc} />
         {personName}

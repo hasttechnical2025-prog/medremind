@@ -45,11 +45,17 @@ export default function Sheet({
 
   useEffect(() => {
     if (!open) return;
+    // Khóa cuộn trang nền phía sau khi mở Sheet (chuẩn app native).
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") onClose();
     }
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", onKey);
+    };
   }, [open, onClose]);
 
   if (!mounted) return null;

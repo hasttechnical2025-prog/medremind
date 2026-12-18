@@ -1,10 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/browser";
-import { getDosesByIds } from "@/lib/data/doses";
-import { formatTime } from "@/lib/format";
+import { useEffect, useState, type ReactNode } from "react";
+import { formatDate, formatNumber, formatTime } from "@/lib/format";
 import { vnTimeTodayToISO } from "@/lib/time";
 import {
   buoiInfo,
@@ -14,12 +11,9 @@ import {
 } from "@/lib/doseStatus";
 import type { DoseEvent } from "@/lib/types";
 import Icon from "./Icon";
-import styles from "./ui.module.css";
-
-// Số giây được phép "Hoàn tác" sau khi bấm một chạm (chống bấm nhầm). Trong khoảng
-// này chưa gửi lên server; hết giờ (hoặc rời màn) mới ghi — nên hoàn tác là tức thì,
-// không cần gọi server đảo ngược.
-const UNDO_SECONDS = 5;
+import Sheet from "./Sheet";
+import { Badge, Button, ProgressBar } from "./ui";
+import s from "./today.module.css";
 
 type Slot = { key: string; scheduledAt: string; doses: DoseEvent[] };
 type BuoiGroup = { key: BuoiKey; label: string; slots: Slot[] };
@@ -36,36 +30,20 @@ const BUOI_LABEL: Record<BuoiKey, string> = {
   chieu: "Chiều",
   toi: "Tối",
 };
-// Lớp dải màu theo buổi cho thẻ buổi (vạch + nền + tên). Màu lấy từ tokens.css.
-const BUOI_GROUP_CLS: Record<BuoiKey, string> = {
-  sang: styles.gSang,
-  trua: styles.gTrua,
-  chieu: styles.gChieu,
-  toi: styles.gToi,
+const BUOI_ICO_CLS: Record<BuoiKey, string> = {
+  sang: s.buoiSang,
+  trua: s.buoiTrua,
+  chieu: s.buoiChieu,
+  toi: s.buoiToi,
 };
 const BUOI_ORDER: BuoiKey[] = ["sang", "trua", "chieu", "toi"];
-
-function mapRpcError(message: string): string {
-  switch (message) {
-    case "forbidden":
-      return "Bạn không có quyền xác nhận.";
-    case "taken_at_in_future":
-      return "Giờ uống không thể ở tương lai.";
-    case "taken_at_too_old":
-      return "Giờ uống quá cũ. Nhờ quản trị viên ghi giúp.";
-    case "not_authenticated":
-      return "Phiên đăng nhập đã hết. Vui lòng đăng nhập lại.";
-    default:
-      return "Chưa lưu được. Kiểm tra mạng và thử lại.";
-  }
-}
 
 function buildSlots(doses: DoseEvent[]): Slot[] {
   const map = new Map<string, Slot>();
   for (const d of doses) {
     const key = formatTime(d.scheduled_at);
-    const s = map.get(key);
-    if (s) s.doses.push(d);
+    const cur = map.get(key);
+    if (cur) cur.doses.push(d);
     else map.set(key, { key, scheduledAt: d.scheduled_at, doses: [d] });
   }
   return Array.from(map.values()).sort((a, b) =>
@@ -75,11 +53,11 @@ function buildSlots(doses: DoseEvent[]): Slot[] {
 
 function buildGroups(slots: Slot[]): BuoiGroup[] {
   const m = new Map<BuoiKey, Slot[]>();
-  for (const s of slots) {
-    const b = buoiInfo(Number(s.key.slice(0, 2))).key;
+  for (const slot of slots) {
+    const b = buoiInfo(Number(slot.key.slice(0, 2))).key;
     const arr = m.get(b);
-    if (arr) arr.push(s);
-    else m.set(b, [s]);
+    if (arr) arr.push(slot);
+    else m.set(b, [slot]);
   }
   return BUOI_ORDER.filter((k) => m.has(k)).map((k) => ({
     key: k,
@@ -88,613 +66,451 @@ function buildGroups(slots: Slot[]): BuoiGroup[] {
   }));
 }
 
-// Buổi mở sẵn: buổi có liều ĐẾN GIỜ/MUỘN cần bấm; nếu không có thì buổi sắp tới gần nhất.
-function computeOpenBuoi(
-  initialDoses: DoseEvent[],
+function computeInitialOpen(
+  doses: DoseEvent[],
+  now: Date,
   missedAfterMin: number,
-): BuoiKey | null {
-  const now = new Date();
-  const groups = buildGroups(buildSlots(initialDoses));
+  focusBuoi?: BuoiKey | null,
+  expandAll?: boolean,
+): Set<BuoiKey> {
+  const groups = buildGroups(buildSlots(doses));
+  if (expandAll) return new Set(groups.map((g) => g.key));
+  const open = new Set<BuoiKey>();
+  if (focusBuoi && groups.some((g) => g.key === focusBuoi)) {
+    open.add(focusBuoi);
+  }
   let due: BuoiKey | null = null;
   let soon: BuoiKey | null = null;
   for (const g of groups) {
-    for (const s of g.slots) {
-      const st = slotConfirmState(s.scheduledAt, s.doses, now, missedAfterMin);
-      if ((st === "due" || st === "late") && !due) due = g.key;
+    for (const slot of g.slots) {
+      const st = slotConfirmState(slot.scheduledAt, slot.doses, now, missedAfterMin);
+      if ((st === "due" || st === "late" || st === "missed") && !due) due = g.key;
       else if (st === "early" && !soon) soon = g.key;
     }
   }
-  return due ?? soon ?? groups[0]?.key ?? null;
+  const pick = due ?? soon ?? groups[0]?.key ?? null;
+  if (pick) open.add(pick);
+  return open;
 }
 
-function medLine(d: DoseEvent) {
+function ChevRight({ open }: { open: boolean }) {
+  return (
+    <svg
+      className={open ? `${s.buoiChev} ${s.buoiChevOpen}` : s.buoiChev}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M9 6l6 6-6 6" />
+    </svg>
+  );
+}
+
+function medMetaLine(d: DoseEvent): ReactNode {
   const m = d.medication;
   return (
     <>
       {m.dose_text}
       {m.appearance ? ` · ${m.appearance}` : ""}
-      {m.is_critical ? (
-        <>
-          {" "}
-          <span className={`${styles.badge} ${styles.late}`}>Quan trọng</span>
-        </>
-      ) : null}
     </>
   );
 }
 
-function LockIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="16"
-      height="16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="5" y="11" width="14" height="10" rx="2" />
-      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-    </svg>
-  );
-}
-
-function ChevIcon({ open }: { open: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="20"
-      height="20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      style={{
-        transition: "transform .15s ease",
-        transform: open ? "rotate(180deg)" : "none",
-      }}
-    >
-      <path d="m6 9 6 6 6-6" />
-    </svg>
-  );
-}
-
-type Pending = {
+export type ConfirmSlotRequest = {
+  slotKey: string;
   ids: string[];
   takenAtISO: string;
-  snapshot: DoseEvent[];
-  timer: ReturnType<typeof setInterval>;
+  takenHHmm: string;
+  /** true = một chạm (đến giờ) có Hoàn tác 5s nổi; false = ghi ngay (đã qua Sheet sớm/muộn). */
+  withUndo: boolean;
 };
 
 export default function TodayView({
   personName,
-  showName,
   canConfirm,
   isFollower,
   myId,
-  initialDoses,
+  doses,
+  now,
   alertAfterMinutes,
   missedAfterMinutes = 120,
-  embedded = false,
+  focusBuoi = null,
+  singleMode = false,
+  busySlot = null,
+  slotErrors = {},
+  confirmerNames = {},
+  onConfirmSlot,
 }: {
   personName: string;
-  showName: boolean;
   canConfirm: boolean;
   isFollower: boolean;
   myId: string;
-  initialDoses: DoseEvent[];
-  /** Phút chưa xác nhận thì báo người theo dõi (cài đặt alert_after_minutes). */
+  doses: DoseEvent[];
+  now: Date;
   alertAfterMinutes: number;
-  /** Phút quá giờ thì coi là "Bỏ lỡ" (cài đặt missed_after_minutes). */
   missedAfterMinutes?: number;
-  /** Khi nhúng trong thẻ người (tab Hôm nay): bỏ thẻ tổng quan + dòng an toàn (đã có ở ngoài). */
-  embedded?: boolean;
+  /** Buổi ưu tiên mở sẵn (khi bấm từ DueHero). */
+  focusBuoi?: BuoiKey | null;
+  /** Chế độ 1 người (bố/mẹ tự dùng): mở sẵn buổi để nhìn ngay. */
+  singleMode?: boolean;
+  busySlot?: string | null;
+  slotErrors?: Record<string, string>;
+  confirmerNames?: Record<string, string>;
+  onConfirmSlot: (req: ConfirmSlotRequest) => void;
 }) {
-  const [doses, setDoses] = useState<DoseEvent[]>(initialDoses);
-  const [busy, setBusy] = useState<string | null>(null);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [names, setNames] = useState<Record<string, string>>({});
-  const [panelOpen, setPanelOpen] = useState<Record<string, boolean>>({});
-  const [undoLeft, setUndoLeft] = useState<Record<string, number>>({});
-  const [openSet, setOpenSet] = useState<Set<BuoiKey>>(() => {
-    const k = computeOpenBuoi(initialDoses, missedAfterMinutes);
-    return new Set(k ? [k] : []);
-  });
-  const pendingRef = useRef<Record<string, Pending>>({});
-  const router = useRouter();
+  const [openSet, setOpenSet] = useState<Set<BuoiKey>>(() =>
+    computeInitialOpen(doses, now, missedAfterMinutes, focusBuoi, singleMode),
+  );
+  // Bottom Sheet xác nhận uống sớm / muộn (thay hộp xác nhận chèn trong thẻ).
+  const [extraSheet, setExtraSheet] = useState<{
+    slot: Slot;
+    early: boolean;
+  } | null>(null);
 
-  // Rời màn (gập thẻ người / đổi tab): ghi nốt các liều đang chờ hoàn tác, best-effort.
   useEffect(() => {
-    return () => {
-      const pend = pendingRef.current;
-      const keys = Object.keys(pend);
-      if (!keys.length) return;
-      const sb = createClient();
-      for (const k of keys) {
-        const p = pend[k];
-        clearInterval(p.timer);
-        void sb.rpc("mr_confirm_doses", {
-          p_event_ids: p.ids,
-          p_taken_at: p.takenAtISO,
-        });
-      }
-      pendingRef.current = {};
-    };
-  }, []);
+    if (focusBuoi) {
+      setOpenSet((prev) => {
+        if (prev.has(focusBuoi)) return prev;
+        const next = new Set(prev);
+        next.add(focusBuoi);
+        return next;
+      });
+    }
+  }, [focusBuoi]);
 
-  const now = new Date();
-  const nowHHmm = formatTime(now);
-  const stateOf = (s: Slot): ConfirmState =>
-    slotConfirmState(s.scheduledAt, s.doses, now, missedAfterMinutes);
+  const stateOf = (slot: Slot): ConfirmState =>
+    slotConfirmState(slot.scheduledAt, slot.doses, now, missedAfterMinutes);
 
   const slots = buildSlots(doses);
   const groups = buildGroups(slots);
   const total = doses.length;
   const done = doses.filter((d) => d.status === "taken").length;
 
-  // Gửi xác nhận lên server + đối chiếu trạng thái thật ở nền (A5). snapshot để hoàn lại khi lỗi.
-  async function sendConfirm(
-    slotKey: string,
-    ids: string[],
-    takenAtISO: string,
-    snapshot: DoseEvent[],
-  ) {
-    setBusy(slotKey);
-    try {
-      const supabase = createClient();
-      const { error } = await supabase.rpc("mr_confirm_doses", {
-        p_event_ids: ids,
-        p_taken_at: takenAtISO,
-      });
-      if (error) {
-        setDoses(snapshot);
-        setErrors((e) => ({ ...e, [slotKey]: mapRpcError(error.message) }));
-        setBusy(null);
-        return;
-      }
-      setBusy(null);
-
-      const reloaded = await getDosesByIds(supabase, ids);
-      const byId = new Map(reloaded.map((d) => [d.id, d]));
-      setDoses((prev) => prev.map((d) => byId.get(d.id) ?? d));
-      router.refresh();
-
-      const unknown = reloaded
-        .map((d) => d.confirmed_by)
-        .filter((id): id is string => !!id && id !== myId && !names[id]);
-      if (unknown.length) {
-        const { data } = await supabase
-          .from("mr_profiles")
-          .select("id, display_name")
-          .in("id", Array.from(new Set(unknown)));
-        if (data) {
-          setNames((n) => {
-            const next = { ...n };
-            for (const row of data as { id: string; display_name: string }[])
-              next[row.id] = row.display_name;
-            return next;
-          });
-        }
-      }
-    } catch {
-      setDoses(snapshot);
-      setErrors((e) => ({
-        ...e,
-        [slotKey]: "Chưa lưu được. Kiểm tra mạng và thử lại.",
-      }));
-      setBusy(null);
-    }
-  }
-
-  function optimisticTake(ids: string[], takenAtISO: string) {
-    const idSet = new Set(ids);
-    setDoses((prev) =>
-      prev.map((d) =>
-        idSet.has(d.id)
-          ? { ...d, status: "taken", taken_at: takenAtISO, confirmed_by: myId }
-          : d,
-      ),
-    );
+  function toggleBuoi(k: BuoiKey) {
+    setOpenSet((prev) => {
+      const next = new Set(prev);
+      if (next.has(k)) next.delete(k);
+      else next.add(k);
+      return next;
+    });
   }
 
   function pendingIds(slot: Slot) {
     return slot.doses.filter((d) => d.status !== "taken").map((d) => d.id);
   }
 
-  // MỘT CHẠM (đến giờ): hiện "đã uống" ngay + mở thanh Hoàn tác 5 giây, hoãn ghi tới khi hết giờ.
-  function confirmOneTap(slot: Slot) {
+  function handleOneTap(slot: Slot) {
     const ids = pendingIds(slot);
     if (!ids.length) return;
-    const takenAtISO = vnTimeTodayToISO(formatTime(new Date()));
-    const snapshot = doses;
-    setErrors((e) => ({ ...e, [slot.key]: "" }));
-    optimisticTake(ids, takenAtISO);
-    setUndoLeft((u) => ({ ...u, [slot.key]: UNDO_SECONDS }));
-    const timer = setInterval(() => {
-      setUndoLeft((u) => {
-        const left = (u[slot.key] ?? 0) - 1;
-        const rest = { ...u };
-        if (left <= 0) {
-          clearInterval(timer);
-          const p = pendingRef.current[slot.key];
-          delete pendingRef.current[slot.key];
-          delete rest[slot.key];
-          if (p) void sendConfirm(slot.key, p.ids, p.takenAtISO, p.snapshot);
-          return rest;
-        }
-        rest[slot.key] = left;
-        return rest;
-      });
-    }, 1000);
-    pendingRef.current[slot.key] = { ids, takenAtISO, snapshot, timer };
-  }
-
-  function undoSlot(slotKey: string) {
-    const p = pendingRef.current[slotKey];
-    if (!p) return;
-    clearInterval(p.timer);
-    delete pendingRef.current[slotKey];
-    setDoses(p.snapshot);
-    setUndoLeft((u) => {
-      const r = { ...u };
-      delete r[slotKey];
-      return r;
+    const hhmm = formatTime(new Date());
+    onConfirmSlot({
+      slotKey: slot.key,
+      ids,
+      takenAtISO: vnTimeTodayToISO(hhmm),
+      takenHHmm: hhmm,
+      withUndo: true,
     });
   }
 
-  // SỚM/MUỘN: đã qua một bước xác nhận có chủ ý -> ghi ngay, không cần hoàn tác.
-  function confirmExtra(slot: Slot) {
+  function handleConfirmExtra() {
+    if (!extraSheet) return;
+    const slot = extraSheet.slot;
     const ids = pendingIds(slot);
+    setExtraSheet(null);
     if (!ids.length) return;
-    const takenAtISO = vnTimeTodayToISO(formatTime(new Date()));
-    const snapshot = doses;
-    setPanelOpen((p) => ({ ...p, [slot.key]: false }));
-    setErrors((e) => ({ ...e, [slot.key]: "" }));
-    optimisticTake(ids, takenAtISO);
-    void sendConfirm(slot.key, ids, takenAtISO, snapshot);
-  }
-
-  function toggleBuoi(k: BuoiKey) {
-    setOpenSet((prev) => {
-      const n = new Set(prev);
-      if (n.has(k)) n.delete(k);
-      else n.add(k);
-      return n;
+    const hhmm = formatTime(new Date());
+    onConfirmSlot({
+      slotKey: slot.key,
+      ids,
+      takenAtISO: vnTimeTodayToISO(hhmm),
+      takenHHmm: hhmm,
+      withUndo: false,
     });
   }
 
-  // ---- các mảnh render dùng lại ----
-  // Liều ĐÃ uống: gọn + nhạt (lùi về nền). Bỏ mô tả viên + badge "Quan trọng" (những thứ
-  // đó cần LÚC uống, không cần sau khi đã uống). Chỉ còn: ✓ · tên (nhạt) · giờ uống.
-  function takenRow(d: DoseEvent) {
+  function renderTakenRow(d: DoseEvent) {
     const mine = d.confirmed_by === myId;
     const when = d.taken_at ? formatTime(d.taken_at) : "";
     const who =
-      !mine && d.confirmed_by && names[d.confirmed_by]
-        ? names[d.confirmed_by]
+      !mine && d.confirmed_by && confirmerNames[d.confirmed_by]
+        ? confirmerNames[d.confirmed_by]
         : "";
     return (
-      <div className={styles.tkRow} key={d.id}>
-        <span className={styles.ckSoft} aria-hidden="true">
-          <Icon name="check" className={styles.icoPlain} />
+      <div className={s.takenRow} key={d.id}>
+        <span className={s.takenCheck} aria-hidden="true">
+          <Icon name="check" />
         </span>
-        <span className={styles.tkName}>
+        <span className={s.takenName}>
           {d.medication.name}
-          {who ? <span className={styles.tkWho}> · {who}</span> : null}
+          {who ? <span className={s.takenWho}> · {who}</span> : null}
         </span>
-        <span className={styles.tkWhen}>{when}</span>
+        <span className={s.takenTime}>{when}</span>
       </div>
     );
   }
 
-  function plainRow(d: DoseEvent, sub?: ReactNode) {
+  function renderMedRow(d: DoseEvent, sub?: string) {
     return (
-      <div className={styles.med} key={d.id}>
-        <div className={styles.dot} aria-hidden="true" />
-        <div className={styles.medBody}>
-          <div className={styles.mn}>{d.medication.name}</div>
-          <div className={styles.md}>{medLine(d)}</div>
-          {sub ? <div className={styles.md}>{sub}</div> : null}
+      <div className={s.medRow} key={d.id}>
+        <span className={s.medDot} aria-hidden="true" />
+        <div className={s.medBody}>
+          <div className={s.medName}>
+            <span>{d.medication.name}</span>
+            {d.medication.is_critical ? <Badge tone="crit">Quan trọng</Badge> : null}
+          </div>
+          <div className={s.medDesc}>{medMetaLine(d)}</div>
+          {sub ? <div className={s.medDesc}>{sub}</div> : null}
         </div>
       </div>
     );
   }
 
-  function missedRow(d: DoseEvent, slotKey: string) {
+  function renderMissedRow(d: DoseEvent, slotKey: string) {
     const note = d.medication.missed_dose_note?.trim();
     return (
-      <div key={d.id}>
-        <div className={styles.med}>
-          <div className={styles.missDot} aria-hidden="true">
-            !
+      <div key={d.id} className={s.medRow}>
+        <span className={s.missDot} aria-hidden="true">
+          !
+        </span>
+        <div className={s.medBody}>
+          <div className={s.medName}>
+            <span>{d.medication.name}</span>
+            {d.medication.is_critical ? <Badge tone="crit">Quan trọng</Badge> : null}
           </div>
-          <div className={styles.medBody}>
-            <div className={styles.mn}>{d.medication.name}</div>
-            <div className={styles.md}>{medLine(d)}</div>
-            <div className={styles.missTag}>Bỏ lỡ · lịch {slotKey}</div>
+          <div className={s.medDesc}>{medMetaLine(d)}</div>
+          <div className={s.missTag}>Bỏ lỡ · lịch {slotKey}</div>
+          <div className={s.fgNote}>
+            <strong>Nếu quên liều:</strong> {note || "Hỏi bác sĩ hoặc dược sĩ."}
           </div>
-        </div>
-        <div className={styles.fgNoteOpen}>
-          <b>Nếu quên liều:</b> {note || "Hỏi bác sĩ hoặc dược sĩ."}
         </div>
       </div>
     );
   }
 
-  function renderSlotBody(slot: Slot) {
+  function renderSlotBody(slot: Slot, showSlotTime: boolean) {
     const st = stateOf(slot);
-    const undoing = undoLeft[slot.key] != null;
     const takenDoses = slot.doses.filter((d) => d.status === "taken");
     const pendDoses = slot.doses.filter((d) => d.status !== "taken");
+    const err = slotErrors[slot.key];
 
-    // Đang trong thời gian hoàn tác: hiện đã uống + thanh Hoàn tác.
-    if (undoing) {
+    const timeHeader = showSlotTime ? (
+      <div className={s.slotTimeTag}>Khung {slot.key}</div>
+    ) : null;
+
+    if (st === "done") {
       return (
         <>
-          {slot.doses.map((d) => takenRow(d))}
-          <div className={styles.undoBar}>
-            <span className={styles.undoText}>
-              Đã ghi uống. Hoàn tác trong {undoLeft[slot.key]}s.
-            </span>
-            <button
-              className={styles.undoBtn}
-              onClick={() => undoSlot(slot.key)}
-            >
-              <Icon name="undo" className={styles.icoPlain} /> Hoàn tác
-            </button>
-          </div>
+          {timeHeader}
+          {slot.doses.map(renderTakenRow)}
         </>
       );
     }
 
-    // ĐÃ XONG: mọi liều đã uống -> chỉ hiện dòng đã uống, không nút.
-    if (st === "done") {
-      return <>{slot.doses.map((d) => takenRow(d))}</>;
-    }
-
-    // Chỉ xem (follower): không nút.
     if (!canConfirm) {
       return (
         <>
-          {takenDoses.map((d) => takenRow(d))}
+          {timeHeader}
+          {takenDoses.map(renderTakenRow)}
           {pendDoses.map((d) =>
             st === "missed"
-              ? missedRow(d, slot.key)
-              : plainRow(d, "Chưa uống"),
+              ? renderMissedRow(d, slot.key)
+              : renderMedRow(d, "Chưa uống"),
           )}
         </>
       );
     }
 
-    // BỎ LỠ: không có nút "đã uống" (chống uống bù). Lời dặn hiện sẵn. Admin sửa ở Lịch sử.
+    // BỎ LỠ: tuyệt đối không có nút uống bù; hiển thị lời dặn nguyên văn.
     if (st === "missed") {
       return (
         <>
-          {takenDoses.map((d) => takenRow(d))}
-          {pendDoses.map((d) => missedRow(d, slot.key))}
+          {timeHeader}
+          {takenDoses.map(renderTakenRow)}
+          {pendDoses.map((d) => renderMissedRow(d, slot.key))}
         </>
       );
     }
 
-    // ĐẾN GIỜ: một chạm.
     if (st === "due") {
       return (
         <>
-          {takenDoses.map((d) => takenRow(d))}
-          {pendDoses.map((d) => plainRow(d))}
-          {errors[slot.key] ? (
-            <div className={styles.errRow} role="alert">
-              {errors[slot.key]}
+          {timeHeader}
+          {takenDoses.map(renderTakenRow)}
+          {pendDoses.map((d) => renderMedRow(d))}
+          {err ? (
+            <div className={s.errMsg} role="alert">
+              {err}
             </div>
           ) : null}
-          <button
-            className={styles.go}
-            onClick={() => confirmOneTap(slot)}
-            disabled={busy === slot.key}
-          >
-            <Icon name="check" /> Xác nhận đã uống
-          </button>
+          <div className={s.slotAction}>
+            <Button
+              variant="primary"
+              icon={<Icon name="check" />}
+              disabled={busySlot === slot.key}
+              onClick={() => handleOneTap(slot)}
+            >
+              Xác nhận đã uống
+            </Button>
+          </div>
         </>
       );
     }
 
-    // SỚM / MUỘN: nút mở bước phụ.
     const early = st === "early";
-    const panel = panelOpen[slot.key];
     return (
       <>
-        {takenDoses.map((d) => takenRow(d))}
-        {pendDoses.map((d) => plainRow(d))}
-        {errors[slot.key] ? (
-          <div className={styles.errRow} role="alert">
-            {errors[slot.key]}
+        {timeHeader}
+        {takenDoses.map(renderTakenRow)}
+        {pendDoses.map((d) => renderMedRow(d))}
+        {err ? (
+          <div className={s.errMsg} role="alert">
+            {err}
           </div>
         ) : null}
-        {panel ? (
-          <div className={styles.confirmPanel}>
-            <div className={styles.cpTitle}>
-              Ghi {early ? "UỐNG SỚM" : "UỐNG MUỘN"}?
-            </div>
-            <div className={styles.cpBody}>
-              {showName ? `${personName} · ` : ""}buổi {BUOI_LABEL[
-                buoiInfo(Number(slot.key.slice(0, 2))).key
-              ]}{" "}
-              · lịch {slot.key}.{" "}
-              {early
-                ? `Bây giờ mới ${nowHHmm} — còn sớm.`
-                : `Bây giờ ${nowHHmm} — đã muộn.`}
-              <br />
-              Giờ uống sẽ ghi: <b>{nowHHmm}</b>.
-            </div>
-            <div className={styles.cpActions}>
-              <button
-                className={styles.cpCancel}
-                onClick={() =>
-                  setPanelOpen((p) => ({ ...p, [slot.key]: false }))
-                }
-              >
-                Hủy
-              </button>
-              <button
-                className={styles.cpOk}
-                onClick={() => confirmExtra(slot)}
-                disabled={busy === slot.key}
-              >
-                <Icon name="check" /> Xác nhận
-              </button>
-            </div>
-          </div>
-        ) : (
-          <button
-            className={styles.goSoft}
-            onClick={() => setPanelOpen((p) => ({ ...p, [slot.key]: true }))}
+        <div className={s.slotAction}>
+          <Button
+            variant="secondary"
+            icon={<Icon name="clock" />}
+            disabled={busySlot === slot.key}
+            onClick={() => setExtraSheet({ slot, early })}
           >
-            <Icon name="clock" className={styles.icoPlain} /> Ghi uống{" "}
-            {early ? "sớm" : "muộn"}…
-          </button>
-        )}
+            {early ? "Ghi uống sớm…" : "Ghi uống muộn…"}
+          </Button>
+        </div>
       </>
-    );
-  }
-
-  function groupHeader(g: BuoiGroup, open: boolean) {
-    let takenN = 0;
-    let pendN = 0;
-    let missedN = 0;
-    let hasDue = false;
-    for (const s of g.slots) {
-      const st = stateOf(s);
-      if (st === "due" || st === "late") hasDue = true;
-      for (const d of s.doses) {
-        if (d.status === "taken") takenN++;
-        else if (st === "missed") missedN++;
-        else pendN++;
-      }
-    }
-    let tagLabel: string;
-    let tagCls = "";
-    let locked = false;
-    if (hasDue) {
-      tagLabel = "Đến giờ";
-      tagCls = styles.due;
-    } else if (missedN > 0) {
-      tagLabel = `Bỏ lỡ ${missedN}`;
-      tagCls = styles.late;
-    } else if (pendN > 0) {
-      tagLabel = "Sắp tới";
-      tagCls = styles.bSoon;
-      locked = true;
-    } else {
-      tagLabel = "Đã uống";
-      tagCls = styles.ok;
-    }
-    const parts: string[] = [];
-    if (takenN) parts.push(`${takenN} đã uống`);
-    if (missedN) parts.push(`${missedN} bỏ lỡ`);
-    if (pendN) parts.push(hasDue ? `còn ${pendN} loại` : `${pendN} loại chưa tới`);
-    const sub = parts.join(" · ") || "—";
-    const times = g.slots.map((s) => s.key).join(" · ");
-
-    return (
-      <button
-        className={styles.bHead}
-        onClick={() => toggleBuoi(g.key)}
-        aria-expanded={open}
-      >
-        <span className={`${styles.bIco} ${styles[g.key]}`}>
-          <Icon name={BUOI_ICON[g.key]} className={styles.icoPlain} />
-        </span>
-        <span className={styles.bMeta}>
-          <span className={styles.bName}>
-            {g.label} <span className={styles.bTime}>{times}</span>
-          </span>
-          <span className={styles.bSub}>{sub}</span>
-        </span>
-        <span className={`${styles.badge} ${tagCls}`}>{tagLabel}</span>
-        {locked ? (
-          <span className={styles.lock}>
-            <LockIcon />
-          </span>
-        ) : null}
-        <span className={styles.bChev}>
-          <ChevIcon open={open} />
-        </span>
-      </button>
     );
   }
 
   if (!total) {
     return (
-      <>
+      <div className={s.stack}>
         {isFollower ? (
-          <div className={styles.ro}>
-            Chế độ chỉ xem. Bạn được báo khi {personName} quá {alertAfterMinutes}{" "}
-            phút chưa xác nhận.
+          <div className={s.roBanner}>
+            <Icon name="eye" />
+            <span>
+              Chế độ chỉ xem. Bạn được báo khi {personName} quá{" "}
+              {formatNumber(alertAfterMinutes)} phút chưa xác nhận.
+            </span>
           </div>
         ) : null}
-        <p className={styles.note}>Hôm nay không có lịch uống thuốc.</p>
-      </>
+        <p className={s.emptyNote}>Hôm nay không có lịch uống thuốc.</p>
+      </div>
     );
   }
 
-  const pct = total ? Math.round((done / total) * 100) : 0;
+  const pct = Math.round((done / total) * 100);
   const lead =
     done === total
-      ? "Xong hết hôm nay"
-      : `Còn ${total - done} loại chưa xác nhận`;
+      ? "Đã uống đủ hôm nay"
+      : `Còn ${formatNumber(total - done)} loại chưa xác nhận`;
+  const nowHHmm = formatTime(now);
+  const todayStr = formatDate(now);
 
   return (
-    <>
+    <div className={s.stack}>
       {isFollower ? (
-        <div className={styles.ro}>
-          Chế độ chỉ xem. Bạn được báo khi {personName} quá {alertAfterMinutes}{" "}
-          phút chưa xác nhận.
+        <div className={s.roBanner}>
+          <Icon name="eye" />
+          <span>
+            Chế độ chỉ xem. Bạn được báo khi {personName} quá{" "}
+            {formatNumber(alertAfterMinutes)} phút chưa xác nhận.
+          </span>
         </div>
       ) : null}
 
-      {!embedded ? (
-        <div className={styles.sum}>
-          <div className={styles.big}>
-            {done}/{total}
-          </div>
-          <div className={styles.sumBody}>
-            <div className={styles.sumLead}>
-              {showName ? `${personName}: ${lead}` : lead}
-            </div>
-            <div className={styles.bar}>
-              <span className={styles.barFill} style={{ width: `${pct}%` }} />
-            </div>
-          </div>
+      <div className={s.sumCard}>
+        <div className={s.sumRing}>
+          {formatNumber(done)}/{formatNumber(total)}
         </div>
-      ) : null}
+        <div className={s.sumMeta}>
+          <div className={s.sumLead}>{lead}</div>
+          <ProgressBar value={pct} />
+        </div>
+      </div>
 
       {groups.map((g) => {
         const open = openSet.has(g.key);
-        // Buổi có liều đến giờ/trễ → nhấn mạnh (nền đầu buổi + dải màu), chỉ để NHÌN,
-        // không đổi gì về luồng xác nhận.
-        const hasDue = g.slots.some((s) => {
-          const st = stateOf(s);
-          return st === "due" || st === "late";
-        });
+        let takenN = 0;
+        let pendN = 0;
+        let missedN = 0;
+        let hasDue = false;
+        let hasLate = false;
+        for (const slot of g.slots) {
+          const st = stateOf(slot);
+          if (st === "due") hasDue = true;
+          if (st === "late") hasLate = true;
+          for (const d of slot.doses) {
+            if (d.status === "taken") takenN++;
+            else if (st === "missed") missedN++;
+            else pendN++;
+          }
+        }
+
+        let badgeLabel = "Đã uống";
+        let badgeTone: "ok" | "due" | "late" | "mute" = "ok";
+        if (hasDue) {
+          badgeLabel = "Đến giờ";
+          badgeTone = "due";
+        } else if (hasLate) {
+          badgeLabel = "Muộn";
+          badgeTone = "late";
+        } else if (missedN > 0) {
+          badgeLabel = `Bỏ lỡ ${formatNumber(missedN)}`;
+          badgeTone = "late";
+        } else if (pendN > 0) {
+          badgeLabel = "Sắp tới";
+          badgeTone = "mute";
+        }
+
+        const parts: string[] = [];
+        if (takenN) parts.push(`${formatNumber(takenN)} đã uống`);
+        if (missedN) parts.push(`${formatNumber(missedN)} bỏ lỡ`);
+        if (pendN)
+          parts.push(
+            hasDue || hasLate
+              ? `còn ${formatNumber(pendN)} loại`
+              : `${formatNumber(pendN)} loại`,
+          );
+        const times = g.slots.map((slot) => slot.key).join(" · ");
+
         return (
           <section
             key={g.key}
-            className={`${styles.bGroup} ${BUOI_GROUP_CLS[g.key]}${
-              hasDue ? ` ${styles.bGroupDue}` : ""
-            }`}
+            className={
+              hasDue || hasLate ? `${s.buoiCard} ${s.buoiCardDue}` : s.buoiCard
+            }
           >
-            <span className={styles.bBar} aria-hidden="true" />
-            {groupHeader(g, open)}
+            <button
+              type="button"
+              className={s.buoiHead}
+              aria-expanded={open}
+              onClick={() => toggleBuoi(g.key)}
+            >
+              <span className={`${s.buoiIco} ${BUOI_ICO_CLS[g.key]}`}>
+                <Icon name={BUOI_ICON[g.key]} />
+              </span>
+              <span className={s.buoiMeta}>
+                <span className={s.buoiName}>
+                  <span>{g.label}</span>
+                  <span className={s.buoiTime}>{times}</span>
+                </span>
+                <span className={s.buoiSub}>{parts.join(" · ") || "—"}</span>
+              </span>
+              <span className={s.buoiRight}>
+                <Badge tone={badgeTone}>{badgeLabel}</Badge>
+                <ChevRight open={open} />
+              </span>
+            </button>
+
             {open ? (
-              <div className={styles.bBody}>
+              <div className={s.buoiBody}>
                 {g.slots.map((slot) => (
-                  <div key={slot.key} className={styles.bSlot}>
-                    {renderSlotBody(slot)}
+                  <div key={slot.key} className={s.slotBlock}>
+                    {renderSlotBody(slot, g.slots.length > 1)}
                   </div>
                 ))}
               </div>
@@ -703,12 +519,44 @@ export default function TodayView({
         );
       })}
 
-      {!embedded ? (
-        <p className={styles.clinNote}>
-          App chỉ nhắc và ghi lại. App không thay lời dặn của bác sĩ hoặc dược
-          sĩ.
-        </p>
-      ) : null}
-    </>
+      <Sheet
+        open={extraSheet != null}
+        onClose={() => setExtraSheet(null)}
+        title={extraSheet?.early ? "Ghi uống sớm?" : "Ghi uống muộn?"}
+      >
+        {extraSheet ? (
+          <>
+            <p className={s.sheetDesc}>
+              <strong>{personName}</strong> · buổi{" "}
+              {
+                BUOI_LABEL[
+                  buoiInfo(Number(extraSheet.slot.key.slice(0, 2))).key
+                ]
+              }{" "}
+              · lịch <strong>{extraSheet.slot.key}</strong>.
+              <br />
+              {extraSheet.early
+                ? `Bây giờ mới ${nowHHmm} — còn sớm hơn giờ nhắc.`
+                : `Bây giờ ${nowHHmm} — đã quá giờ nhắc.`}
+            </p>
+            <div className={s.sheetTimeBox}>
+              Giờ uống sẽ ghi nhận: <strong>{nowHHmm}</strong> ({todayStr})
+            </div>
+            <div className={s.sheetActions}>
+              <Button variant="secondary" onClick={() => setExtraSheet(null)}>
+                Hủy
+              </Button>
+              <Button
+                variant="primary"
+                icon={<Icon name="check" />}
+                onClick={handleConfirmExtra}
+              >
+                Xác nhận
+              </Button>
+            </div>
+          </>
+        ) : null}
+      </Sheet>
+    </div>
   );
 }

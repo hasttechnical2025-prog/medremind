@@ -98,9 +98,6 @@ export default async function StockPage({
 
   return (
     <>
-      <Link href="/meds" prefetch className={styles.backBtn}>
-        <span className={styles.c} aria-hidden>‹</span> Người uống thuốc
-      </Link>
       <h2 className={styles.sectionTitle}>
         <Icon name="track" className={styles.icoAcc} />
         Theo dõi thuốc

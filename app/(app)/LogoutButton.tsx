@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
+import { clearCache } from "@/lib/clientCache";
 import Icon from "./Icon";
 import styles from "./ui.module.css";
 
@@ -12,6 +13,7 @@ export default function LogoutButton() {
 
   async function out() {
     setBusy(true);
+    clearCache();
     await createClient().auth.signOut();
     router.replace("/login");
     router.refresh();

@@ -1,26 +1,36 @@
-/* Design tokens - nguồn: design/ui-prototype.html. Dùng làm CSS variables toàn app. */
+/* Design tokens - nguồn chân lý màu/bo góc/bóng/chuyển động toàn app (UIDesignSpec.md). */
 :root{
   --bg:#F6F7F4; --card:#FFFFFF; --ink:#14201C; --mute:#4B5B55; --line:#E1E7E3;
+  --line-strong:rgba(20,32,28,.14);
+  --bg-glass:rgba(246,247,244,.86); --card-glass:rgba(255,255,255,.86);
+  --press:rgba(20,32,28,.055);
   --acc:#0F766E; --accbg:#D8F0EA; --onacc:#FFFFFF; --sec-bg:#EDF1EF; --sec-bd:#C2CDC8;
   --warn:#8A3F06; --warnbg:#FDECD3; --due-border:#E9B26B;
   --bad:#8E1F1F; --badbg:#F9DADA;
   --buoi-sang:#B07400; --buoi-trua:#C25A00; --buoi-chieu:#A84B1A; --buoi-toi:#3B5BA5;
   /* Nền nhạt theo buổi (dải màu đầu buổi ở tab Hôm nay). */
   --buoi-sang-bg:#FBF2DC; --buoi-trua-bg:#FBECDD; --buoi-chieu-bg:#FAE6DB; --buoi-toi-bg:#E6ECF8;
-  --radius-card:16px; --radius-btn:14px; --radius-chip:22px; --radius-sheet:20px; --radius-pill:999px; --radius-field:10px; --tap:44px;
+  --radius-card:18px; --radius-btn:14px; --radius-chip:22px; --radius-sheet:22px; --radius-pill:999px; --radius-field:11px; --tap:44px;
   --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   /* Thang đo nền dùng chung (UIDesignSpec.md): khoảng cách, đổ bóng, chuyển động. */
   --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px;
-  --shadow-card:0 1px 2px rgba(15,32,28,.04), 0 6px 16px rgba(15,76,69,.05);
+  --shadow-card:0 1px 2px rgba(15,32,28,.035), 0 4px 14px rgba(15,76,69,.045);
   --shadow-pop:0 12px 32px rgba(15,32,28,.18);
-  --dur-fast:120ms; --dur:200ms; --dur-slow:240ms; --ease:cubic-bezier(.2,.7,.2,1);
+  --shadow-float:0 10px 28px rgba(15,32,28,.22);
+  --dur-fast:120ms; --dur:220ms; --dur-slow:260ms;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --ease-ios:cubic-bezier(.32,.72,0,1);
 }
 @media (prefers-color-scheme:dark){:root{
   --bg:#0F1613; --card:#18211D; --ink:#EAF1EE; --mute:#A9B9B2; --line:#2A3731;
+  --line-strong:rgba(234,241,238,.16);
+  --bg-glass:rgba(15,22,19,.86); --card-glass:rgba(24,33,29,.88);
+  --press:rgba(234,241,238,.075);
   --acc:#4FC3B4; --accbg:#173A35; --onacc:#0F1613; --sec-bg:#222C27; --sec-bd:#3C4A44;
-  --warn:#F2B66B; --warnbg:#3B2A12; --bad:#F2A0A0; --badbg:#3F1B1B;
+  --warn:#F2B66B; --warnbg:#3B2A12; --due-border:#725429; --bad:#F2A0A0; --badbg:#3F1B1B;
   --buoi-sang:#E0A93B; --buoi-trua:#E8863E; --buoi-chieu:#D9794E; --buoi-toi:#8FA6E0;
   --buoi-sang-bg:#2E2510; --buoi-trua-bg:#2E1F10; --buoi-chieu-bg:#2C1C12; --buoi-toi-bg:#1A2236;
-  --shadow-card:0 1px 2px rgba(0,0,0,.3), 0 6px 16px rgba(0,0,0,.4);
+  --shadow-card:0 1px 2px rgba(0,0,0,.28), 0 6px 16px rgba(0,0,0,.35);
   --shadow-pop:0 14px 34px rgba(0,0,0,.6);
+  --shadow-float:0 14px 34px rgba(0,0,0,.65);
 }}
