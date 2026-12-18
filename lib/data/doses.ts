@@ -3,8 +3,8 @@ import type { DoseEvent } from "@/lib/types";
 import { vnTodayRangeUTC } from "@/lib/time";
 
 const DOSE_SELECT =
-  "id, scheduled_at, status, taken_at, confirmed_by, confirmed_at, " +
-  "medication:mr_medications(id, name, dose_text, appearance, is_critical, missed_dose_note)";
+  "id, schedule_id, scheduled_at, status, taken_at, confirmed_by, confirmed_at, override_reason, " +
+  "medication:mr_medications(id, name, dose_text, appearance, is_critical, missed_dose_note, as_needed, min_interval_minutes)";
 
 /** Các liều trong ngày hôm nay (giờ VN) của một người. */
 export async function getTodayDoses(
@@ -87,4 +87,30 @@ export async function getDosesByIds(
     .select(DOSE_SELECT)
     .in("id", ids);
   return (data as unknown as DoseEvent[] | null) ?? [];
+}
+
+/**
+ * Các lần đã uống (status = 'taken') trong 36 giờ gần đây theo medication_id,
+ * dùng cho cảnh báo khoảng cách tối thiểu C8 trên thuốc có lịch.
+ */
+export async function getRecentTakenByPeople(
+  supabase: SupabaseClient,
+  personIds: string[],
+): Promise<Record<string, string[]>> {
+  const map: Record<string, string[]> = {};
+  if (!personIds.length) return map;
+  const sinceISO = new Date(Date.now() - 36 * 3600 * 1000).toISOString();
+  const { data } = await supabase
+    .from("mr_dose_events")
+    .select("medication_id, taken_at, scheduled_at")
+    .in("person_id", personIds)
+    .eq("status", "taken")
+    .gte("scheduled_at", sinceISO)
+    .order("scheduled_at", { ascending: false });
+
+  for (const row of (data as { medication_id: string; taken_at: string | null; scheduled_at: string }[] | null) ?? []) {
+    const ts = row.taken_at ?? row.scheduled_at;
+    (map[row.medication_id] ??= []).push(ts);
+  }
+  return map;
 }

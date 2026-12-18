@@ -1,8 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Medication, Prescription } from "@/lib/types";
+import type { AsNeededMed, Medication, Prescription } from "@/lib/types";
 
 const MED_SELECT =
-  "id, person_id, prescription_id, name, dose_text, dose_qty, instructions, appearance, missed_dose_note, is_critical, notes, stock_qty, unit, low_stock_days, start_date, end_date, active, " +
+  "id, person_id, prescription_id, name, dose_text, dose_qty, instructions, appearance, missed_dose_note, is_critical, as_needed, max_per_day, min_interval_minutes, notes, stock_qty, unit, low_stock_days, start_date, end_date, active, " +
   "schedules:mr_schedules(id, time_of_day, days_of_week, active)";
 
 /** Thuốc đang dùng của một người (admin/chủ/follower xem được theo RLS), kèm lịch. */
@@ -78,4 +78,59 @@ export async function getPrescription(
     .eq("id", id)
     .maybeSingle();
   return (data as Prescription | null) ?? null;
+}
+
+/**
+ * Thuốc dùng khi cần (as_needed = true) của nhiều người kèm các lần đã uống trong 48h gần đây,
+ * dùng cho màn Hôm nay (M2: tính số lần trong ngày UTC+7 và kiểm tra khoảng cách tối thiểu).
+ */
+export async function getAsNeededByPeople(
+  supabase: SupabaseClient,
+  personIds: string[],
+): Promise<Record<string, AsNeededMed[]>> {
+  const map: Record<string, AsNeededMed[]> = {};
+  for (const id of personIds) map[id] = [];
+  if (!personIds.length) return map;
+
+  const { data: meds } = await supabase
+    .from("mr_medications")
+    .select(
+      "id, person_id, name, dose_text, appearance, is_critical, max_per_day, min_interval_minutes, unit, stock_qty",
+    )
+    .in("person_id", personIds)
+    .eq("active", true)
+    .eq("as_needed", true)
+    .order("name");
+
+  type MedRow = Omit<AsNeededMed, "recent_taken">;
+  const list = (meds as MedRow[] | null) ?? [];
+  if (!list.length) return map;
+
+  const sinceISO = new Date(Date.now() - 48 * 3600 * 1000).toISOString();
+  const { data: events } = await supabase
+    .from("mr_dose_events")
+    .select("medication_id, taken_at, scheduled_at")
+    .in(
+      "medication_id",
+      list.map((m) => m.id),
+    )
+    .eq("status", "taken")
+    .gte("scheduled_at", sinceISO)
+    .order("scheduled_at", { ascending: false });
+
+  const takenByMed = new Map<string, string[]>();
+  for (const ev of (events as { medication_id: string; taken_at: string | null; scheduled_at: string }[] | null) ?? []) {
+    const ts = ev.taken_at ?? ev.scheduled_at;
+    const arr = takenByMed.get(ev.medication_id);
+    if (arr) arr.push(ts);
+    else takenByMed.set(ev.medication_id, [ts]);
+  }
+
+  for (const m of list) {
+    (map[m.person_id] ??= []).push({
+      ...m,
+      recent_taken: takenByMed.get(m.id) ?? [],
+    });
+  }
+  return map;
 }

@@ -181,5 +181,57 @@ do $$ declare a int; b int; begin
   if a <> 1 then raise exception 'low-stock claim phải trả đúng 1 thuốc, got %', a; end if;
   if b <> 0 then raise exception 'low-stock claim lần 2 phải 0 (chống nhắc trùng), got %', b; end if;
 end $$;
+-- 13. thuốc dùng khi cần + chặn quá liều (M2) — độc lập với giờ chạy test
+do $$ declare ev uuid; st numeric; gen int; begin
+  insert into mr_medications(id,person_id,name,dose_text,dose_qty,stock_qty,as_needed,max_per_day,min_interval_minutes)
+  values ('20000000-0000-0000-0000-000000000009','10000000-0000-0000-0000-000000000002','Paracetamol 500mg','1 viên',1,10,true,5,240);
+  -- thuốc as_needed không bao giờ được sinh lịch
+  insert into mr_schedules(medication_id,time_of_day) values ('20000000-0000-0000-0000-000000000009','09:00');
+  set local role service_role;
+  gen := mr_generate_events(7);
+  reset role;
+  if exists (select 1 from mr_dose_events where medication_id='20000000-0000-0000-0000-000000000009')
+    then raise exception 'thuốc as_needed không được sinh lịch'; end if;
+
+  -- follower không được ghi
+  set local role authenticated;
+  set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c1';
+  begin perform mr_log_as_needed('20000000-0000-0000-0000-000000000009', now()); raise exception 'follower must fail';
+  exception when others then if sqlerrm <> 'forbidden' then raise; end if; end;
+
+  -- user (Bố) ghi lần 1 hợp lệ (cách đây 30 phút) -> thành công
+  set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b2';
+  ev := mr_log_as_needed('20000000-0000-0000-0000-000000000009', now() - interval '30 minutes');
+  if ev is null then raise exception 'user ghi lần 1 phải thành công'; end if;
+
+  -- user ghi lần 2 quá gần (cách 30 phút < 240 phút) -> bị chặn too_soon_interval
+  begin perform mr_log_as_needed('20000000-0000-0000-0000-000000000009', now()); raise exception 'too soon must fail';
+  exception when others then if sqlerrm <> 'too_soon_interval' then raise; end if; end;
+  reset role;
+
+  -- hạ max_per_day = 1 và bỏ min_interval để kiểm tra riêng over_max_per_day (bất kể giờ chạy)
+  update mr_medications set max_per_day = 1, min_interval_minutes = null
+   where id = '20000000-0000-0000-0000-000000000009';
+  update mr_dose_events set taken_at = now(), scheduled_at = now()
+   where id = ev;
+
+  set local role authenticated;
+  set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000b2';
+  begin perform mr_log_as_needed('20000000-0000-0000-0000-000000000009', now()); raise exception 'over max must fail';
+  exception when others then if sqlerrm <> 'over_max_per_day' then raise; end if; end;
+
+  -- admin không ghi lý do -> bị chặn override_reason_required
+  set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
+  begin perform mr_log_as_needed('20000000-0000-0000-0000-000000000009', now(), ''); raise exception 'admin without reason must fail';
+  exception when others then if sqlerrm <> 'override_reason_required' then raise; end if; end;
+
+  -- admin có lý do -> ghi đè thành công & lưu override_reason
+  ev := mr_log_as_needed('20000000-0000-0000-0000-000000000009', now(), 'Bác sĩ chỉ định thêm');
+  reset role;
+  if (select override_reason from mr_dose_events where id = ev) <> 'Bác sĩ chỉ định thêm'
+    then raise exception 'override_reason phải được lưu nguyên văn'; end if;
+  select stock_qty into st from mr_medications where id='20000000-0000-0000-0000-000000000009';
+  if st <> 8 then raise exception 'tồn kho sau 2 lần uống phải là 8, got %', st; end if;
+end $$;
 rollback;
 select 'SMOKE TEST PASSED' as result;

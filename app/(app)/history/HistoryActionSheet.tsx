@@ -139,8 +139,18 @@ export default function HistoryActionSheet({
         <>
           <p className={s.sheetMeta}>
             <strong>{personName}</strong> · Ngày{" "}
-            <strong>{formatDate(dose.scheduled_at)}</strong> · Lịch{" "}
-            <strong>{formatTime(dose.scheduled_at)}</strong>
+            <strong>{formatDate(dose.scheduled_at)}</strong>
+            {dose.medication?.as_needed ? (
+              <>
+                {" "}
+                · <strong>Dùng khi cần</strong>
+              </>
+            ) : (
+              <>
+                {" "}
+                · Lịch <strong>{formatTime(dose.scheduled_at)}</strong>
+              </>
+            )}
             {dose.taken_at ? (
               <>
                 {" "}
@@ -149,6 +159,12 @@ export default function HistoryActionSheet({
             ) : (
               " · Chưa xác nhận"
             )}
+            {dose.override_reason ? (
+              <>
+                <br />
+                Lý do ghi đè: <strong>{dose.override_reason}</strong>
+              </>
+            ) : null}
           </p>
 
           {err ? (

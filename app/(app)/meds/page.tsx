@@ -61,6 +61,14 @@ function MedInsetRow({ med }: { med: Medication }) {
     med.instructions ? INSTR_LABEL[med.instructions] : null,
   ].filter(Boolean);
 
+  const guardParts: string[] = [];
+  if (med.as_needed) {
+    if (med.max_per_day != null)
+      guardParts.push(`tối đa ${formatNumber(med.max_per_day)} lần/ngày`);
+    if (med.min_interval_minutes != null)
+      guardParts.push(`cách ${formatNumber(med.min_interval_minutes)} phút`);
+  }
+
   return (
     <InsetRow
       href={`/meds/${med.id}`}
@@ -70,13 +78,22 @@ function MedInsetRow({ med }: { med: Medication }) {
       title={
         <>
           <span>{med.name}</span>
+          {med.as_needed ? <Badge tone="mute">Khi cần</Badge> : null}
           {med.is_critical ? <Badge tone="crit">Quan trọng</Badge> : null}
         </>
       }
       subtitle={metaParts.join(" · ")}
       extra={
         <div className={s.medTimeLine}>
-          <span>{times.length ? times.join(" · ") : "Chưa có giờ nhắc"}</span>
+          <span>
+            {med.as_needed
+              ? guardParts.length
+                ? guardParts.join(" · ")
+                : "Dùng khi cần"
+              : times.length
+                ? times.join(" · ")
+                : "Chưa có giờ nhắc"}
+          </span>
           {stock.level !== "none" ? (
             <span className={isLow ? `${s.stockTag} ${s.stockTagLow}` : s.stockTag}>
               · còn {formatNumber(med.stock_qty as number)} {med.unit}

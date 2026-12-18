@@ -24,16 +24,36 @@ export interface MedInfo {
   appearance: string | null;
   is_critical: boolean;
   missed_dose_note: string | null;
+  as_needed?: boolean;
+  min_interval_minutes?: number | null;
 }
 
 export interface DoseEvent {
   id: string;
+  schedule_id?: string | null;
   scheduled_at: string;
   status: "scheduled" | "taken" | "skipped" | "missed";
   taken_at: string | null;
   confirmed_by: string | null;
   confirmed_at: string | null;
+  override_reason?: string | null;
   medication: MedInfo;
+}
+
+/** Thuốc dùng khi cần (as_needed = true) hiển thị ở tab Hôm nay kèm lịch sử uống gần đây. */
+export interface AsNeededMed {
+  id: string;
+  person_id: string;
+  name: string;
+  dose_text: string;
+  appearance: string | null;
+  is_critical: boolean;
+  max_per_day: number | null;
+  min_interval_minutes: number | null;
+  unit: string;
+  stock_qty: number | null;
+  /** Các mốc ISO đã uống trong ~48h gần nhất (đủ tính số lần hôm nay UTC+7 và khoảng cách tối thiểu). */
+  recent_taken: string[];
 }
 
 // ===== Pha 2: quản trị =====
@@ -62,6 +82,9 @@ export interface Medication {
   appearance: string | null;
   missed_dose_note: string | null;
   is_critical: boolean;
+  as_needed: boolean;
+  max_per_day: number | null;
+  min_interval_minutes: number | null;
   notes: string | null;
   stock_qty: number | null;
   unit: string; // đơn vị tồn kho: viên/ống/ml/gói… (mặc định "viên")

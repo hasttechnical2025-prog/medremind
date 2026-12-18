@@ -1,15 +1,20 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { formatDate, formatNumber, formatTime } from "@/lib/format";
+import { formatDate, formatDateTime, formatNumber, formatTime } from "@/lib/format";
 import { vnTimeTodayToISO } from "@/lib/time";
+import {
+  findScheduledIntervalWarnings,
+  type IntervalWarning,
+} from "@/lib/asNeeded";
 import {
   buoiInfo,
   slotConfirmState,
   type BuoiKey,
   type ConfirmState,
 } from "@/lib/doseStatus";
-import type { DoseEvent } from "@/lib/types";
+import type { AsNeededMed, DoseEvent } from "@/lib/types";
+import AsNeededSection from "./AsNeededSection";
 import Icon from "./Icon";
 import Sheet from "./Sheet";
 import { Badge, Button, ProgressBar } from "./ui";
@@ -132,9 +137,12 @@ export type ConfirmSlotRequest = {
 export default function TodayView({
   personName,
   canConfirm,
+  isAdmin = false,
   isFollower,
   myId,
   doses,
+  asNeeded = [],
+  recentTakenByMed = {},
   now,
   alertAfterMinutes,
   missedAfterMinutes = 120,
@@ -144,12 +152,16 @@ export default function TodayView({
   slotErrors = {},
   confirmerNames = {},
   onConfirmSlot,
+  onAsNeededLogged,
 }: {
   personName: string;
   canConfirm: boolean;
+  isAdmin?: boolean;
   isFollower: boolean;
   myId: string;
   doses: DoseEvent[];
+  asNeeded?: AsNeededMed[];
+  recentTakenByMed?: Record<string, string[]>;
   now: Date;
   alertAfterMinutes: number;
   missedAfterMinutes?: number;
@@ -161,6 +173,7 @@ export default function TodayView({
   slotErrors?: Record<string, string>;
   confirmerNames?: Record<string, string>;
   onConfirmSlot: (req: ConfirmSlotRequest) => void;
+  onAsNeededLogged?: (medId: string, takenISO: string) => void;
 }) {
   const [openSet, setOpenSet] = useState<Set<BuoiKey>>(() =>
     computeInitialOpen(doses, now, missedAfterMinutes, focusBuoi, singleMode),
@@ -169,6 +182,11 @@ export default function TodayView({
   const [extraSheet, setExtraSheet] = useState<{
     slot: Slot;
     early: boolean;
+  } | null>(null);
+  // Bottom Sheet cảnh báo C8 (thuốc có lịch có min_interval_minutes vừa uống quá gần — cảnh báo, không chặn).
+  const [intervalWarnSheet, setIntervalWarnSheet] = useState<{
+    req: ConfirmSlotRequest;
+    warnings: IntervalWarning[];
   } | null>(null);
 
   useEffect(() => {
@@ -203,11 +221,31 @@ export default function TodayView({
     return slot.doses.filter((d) => d.status !== "taken").map((d) => d.id);
   }
 
+  function dispatchWithIntervalCheck(slot: Slot, req: ConfirmSlotRequest) {
+    const pendingMeds = slot.doses
+      .filter((d) => d.status !== "taken")
+      .map((d) => ({
+        id: d.medication.id,
+        name: d.medication.name,
+        minIntervalMinutes: d.medication.min_interval_minutes,
+      }));
+    const warnings = findScheduledIntervalWarnings({
+      pendingMeds,
+      recentTakenByMed,
+      candidateISO: req.takenAtISO,
+    });
+    if (warnings.length > 0) {
+      setIntervalWarnSheet({ req, warnings });
+      return;
+    }
+    onConfirmSlot(req);
+  }
+
   function handleOneTap(slot: Slot) {
     const ids = pendingIds(slot);
     if (!ids.length) return;
     const hhmm = formatTime(new Date());
-    onConfirmSlot({
+    dispatchWithIntervalCheck(slot, {
       slotKey: slot.key,
       ids,
       takenAtISO: vnTimeTodayToISO(hhmm),
@@ -223,7 +261,7 @@ export default function TodayView({
     setExtraSheet(null);
     if (!ids.length) return;
     const hhmm = formatTime(new Date());
-    onConfirmSlot({
+    dispatchWithIntervalCheck(slot, {
       slotKey: slot.key,
       ids,
       takenAtISO: vnTimeTodayToISO(hhmm),
@@ -397,7 +435,18 @@ export default function TodayView({
             </span>
           </div>
         ) : null}
-        <p className={s.emptyNote}>Hôm nay không có lịch uống thuốc.</p>
+        {asNeeded.length > 0 ? (
+          <AsNeededSection
+            personName={personName}
+            meds={asNeeded}
+            now={now}
+            canConfirm={canConfirm}
+            isAdmin={isAdmin}
+            onLogged={(medId, takenISO) => onAsNeededLogged?.(medId, takenISO)}
+          />
+        ) : (
+          <p className={s.emptyNote}>Hôm nay không có lịch uống thuốc.</p>
+        )}
       </div>
     );
   }
@@ -518,6 +567,66 @@ export default function TodayView({
           </section>
         );
       })}
+
+      {asNeeded.length > 0 ? (
+        <AsNeededSection
+          personName={personName}
+          meds={asNeeded}
+          now={now}
+          canConfirm={canConfirm}
+          isAdmin={isAdmin}
+          onLogged={(medId, takenISO) => onAsNeededLogged?.(medId, takenISO)}
+        />
+      ) : null}
+
+      <Sheet
+        open={intervalWarnSheet != null}
+        onClose={() => setIntervalWarnSheet(null)}
+        title="Cảnh báo khoảng cách tối thiểu"
+      >
+        {intervalWarnSheet ? (
+          <>
+            <div className={s.dangerAlert} role="alert">
+              <div className={s.dangerAlertHead}>
+                <Icon name="alertTri" />
+                <span>Chưa đủ giãn cách so với lần uống trước</span>
+              </div>
+              {intervalWarnSheet.warnings.map((w) => (
+                <p key={w.medId} className={s.dangerAlertLine}>
+                  <strong>{w.medName}</strong>: vừa uống lúc{" "}
+                  <strong>{formatDateTime(w.lastTakenISO)}</strong> — mới cách{" "}
+                  <strong>{formatNumber(w.minutesSinceLast)} phút</strong> (mốc tối
+                  thiểu {formatNumber(w.minIntervalMinutes)} phút). Mốc kế tiếp:{" "}
+                  <strong>{formatDateTime(w.nextAllowedAtISO)}</strong>.
+                </p>
+              ))}
+              <p className={s.dangerAlertHint}>
+                Cảnh báo theo mốc quản trị đã nhập; liều theo lịch vẫn có thể xác nhận
+                nếu đúng hướng dẫn bác sĩ/dược sĩ.
+              </p>
+            </div>
+            <div className={s.sheetActions}>
+              <Button
+                variant="secondary"
+                onClick={() => setIntervalWarnSheet(null)}
+              >
+                Hủy
+              </Button>
+              <Button
+                variant="danger"
+                icon={<Icon name="check" />}
+                onClick={() => {
+                  const req = intervalWarnSheet.req;
+                  setIntervalWarnSheet(null);
+                  onConfirmSlot(req);
+                }}
+              >
+                Vẫn xác nhận
+              </Button>
+            </div>
+          </>
+        ) : null}
+      </Sheet>
 
       <Sheet
         open={extraSheet != null}

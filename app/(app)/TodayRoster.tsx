@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
 import { getDosesByIds } from "@/lib/data/doses";
 import { markStale } from "@/lib/clientCache";
-import type { DoseEvent } from "@/lib/types";
+import type { AsNeededMed, DoseEvent } from "@/lib/types";
 import {
   personTodayStatus,
   slotConfirmState,
@@ -27,7 +27,12 @@ import {
 } from "./ui";
 import s from "./today.module.css";
 
-export type RosterPerson = { id: string; name: string; doses: DoseEvent[] };
+export type RosterPerson = {
+  id: string;
+  name: string;
+  doses: DoseEvent[];
+  asNeeded: AsNeededMed[];
+};
 
 const TONE: Record<
   TodayLevel,
@@ -119,20 +124,26 @@ function pickNextDue(
  */
 export default function TodayRoster({
   people,
+  recentTakenByMed = {},
   canConfirm,
+  isAdmin = false,
   isFollower,
   myId,
   alertAfterMinutes,
   missedAfterMinutes,
 }: {
   people: RosterPerson[];
+  recentTakenByMed?: Record<string, string[]>;
   canConfirm: boolean;
+  isAdmin?: boolean;
   isFollower: boolean;
   myId: string;
   alertAfterMinutes: number;
   missedAfterMinutes: number;
 }) {
   const [peopleState, setPeopleState] = useState<RosterPerson[]>(people);
+  const [takenMap, setTakenMap] =
+    useState<Record<string, string[]>>(recentTakenByMed);
   const [now, setNow] = useState(() => new Date());
   const [activeSlide, setActiveSlide] = useState<{
     personId: string;
@@ -156,6 +167,9 @@ export default function TodayRoster({
   useEffect(() => {
     setPeopleState(people);
   }, [people]);
+  useEffect(() => {
+    setTakenMap(recentTakenByMed);
+  }, [recentTakenByMed]);
 
   // Làm tươi mốc thời gian mỗi 30 giây để trạng thái "Sắp tới -> Đến giờ" tự chuyển.
   useEffect(() => {
@@ -168,6 +182,30 @@ export default function TodayRoster({
       setPeopleState((list) =>
         list.map((p) => (p.id === personId ? { ...p, doses: updater(p.doses) } : p)),
       );
+    },
+    [],
+  );
+
+  const handleAsNeededLogged = useCallback(
+    (personId: string, medId: string, takenISO: string) => {
+      setPeopleState((list) =>
+        list.map((p) =>
+          p.id === personId
+            ? {
+                ...p,
+                asNeeded: p.asNeeded.map((m) =>
+                  m.id === medId
+                    ? { ...m, recent_taken: [takenISO, ...m.recent_taken] }
+                    : m,
+                ),
+              }
+            : p,
+        ),
+      );
+      setTakenMap((cur) => ({
+        ...cur,
+        [medId]: [takenISO, ...(cur[medId] ?? [])],
+      }));
     },
     [],
   );
@@ -286,6 +324,19 @@ export default function TodayRoster({
             : d,
         ),
       );
+      // Cập nhật takenMap để cảnh báo C8 nhận biết ngay các liều vừa xác nhận.
+      const confirmedMedIds = person.doses
+        .filter((d) => idSet.has(d.id))
+        .map((d) => d.medication.id);
+      if (confirmedMedIds.length) {
+        setTakenMap((cur) => {
+          const next = { ...cur };
+          for (const mid of confirmedMedIds) {
+            next[mid] = [req.takenAtISO, ...(next[mid] ?? [])];
+          }
+          return next;
+        });
+      }
 
       if (typeof navigator !== "undefined" && "vibrate" in navigator) {
         try {
@@ -352,9 +403,12 @@ export default function TodayRoster({
         <TodayView
           personName={only.name}
           canConfirm={canConfirm}
+          isAdmin={isAdmin}
           isFollower={isFollower}
           myId={myId}
           doses={only.doses}
+          asNeeded={only.asNeeded}
+          recentTakenByMed={takenMap}
           now={now}
           alertAfterMinutes={alertAfterMinutes}
           missedAfterMinutes={missedAfterMinutes}
@@ -363,6 +417,9 @@ export default function TodayRoster({
           slotErrors={errorsByPerson[only.id]}
           confirmerNames={confirmerNames}
           onConfirmSlot={(req) => handleConfirmSlot(only.id, req)}
+          onAsNeededLogged={(medId, takenISO) =>
+            handleAsNeededLogged(only.id, medId, takenISO)
+          }
         />
         <p className={s.clinNote}>
           <Icon name="info" />
@@ -443,7 +500,11 @@ export default function TodayRoster({
               title={r.name}
               subtitle={
                 <span style={{ color: hasTotal ? tone.sub : "var(--mute)" }}>
-                  {r.status.label}
+                  {hasTotal
+                    ? r.status.label
+                    : r.asNeeded.length > 0
+                      ? `Không có lịch cố định · ${formatNumber(r.asNeeded.length)} thuốc khi cần`
+                      : r.status.label}
                 </span>
               }
               extra={
@@ -495,9 +556,12 @@ export default function TodayRoster({
               key={activePerson.id}
               personName={activePerson.name}
               canConfirm={canConfirm}
+              isAdmin={isAdmin}
               isFollower={isFollower}
               myId={myId}
               doses={activePerson.doses}
+              asNeeded={activePerson.asNeeded}
+              recentTakenByMed={takenMap}
               now={now}
               alertAfterMinutes={alertAfterMinutes}
               missedAfterMinutes={missedAfterMinutes}
@@ -506,6 +570,9 @@ export default function TodayRoster({
               slotErrors={errorsByPerson[activePerson.id]}
               confirmerNames={confirmerNames}
               onConfirmSlot={(req) => handleConfirmSlot(activePerson.id, req)}
+              onAsNeededLogged={(medId, takenISO) =>
+                handleAsNeededLogged(activePerson.id, medId, takenISO)
+              }
             />
             <p className={s.clinNote}>
               <Icon name="info" />

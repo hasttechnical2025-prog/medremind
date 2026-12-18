@@ -117,8 +117,22 @@ export async function saveMed(_prev: FormState, fd: FormData): Promise<FormState
   if (!personId) return { error: "Thiếu người dùng thuốc." };
   if (!name) return { error: "Nhập tên thuốc." };
 
-  const times = [...new Set(fd.getAll("times").map((t) => String(t)).filter(Boolean))].sort();
-  if (times.length === 0) return { error: "Thêm ít nhất một giờ nhắc." };
+  const asNeeded = fd.get("as_needed") === "1";
+  const times = asNeeded
+    ? []
+    : [...new Set(fd.getAll("times").map((t) => String(t)).filter(Boolean))].sort();
+  if (!asNeeded && times.length === 0) return { error: "Thêm ít nhất một giờ nhắc." };
+
+  const maxPerDayRaw = String(fd.get("max_per_day") ?? "").trim();
+  const maxPerDayParsed = maxPerDayRaw ? parseViNumber(maxPerDayRaw) : null;
+  if (maxPerDayRaw && (maxPerDayParsed == null || !Number.isInteger(maxPerDayParsed) || maxPerDayParsed < 1)) {
+    return { error: "Số lần tối đa mỗi ngày phải là số nguyên từ 1 trở lên." };
+  }
+  const minIntervalRaw = String(fd.get("min_interval_minutes") ?? "").trim();
+  const minIntervalParsed = minIntervalRaw ? parseViNumber(minIntervalRaw) : null;
+  if (minIntervalRaw && (minIntervalParsed == null || !Number.isInteger(minIntervalParsed) || minIntervalParsed < 1)) {
+    return { error: "Khoảng cách tối thiểu (phút) phải là số nguyên từ 1 trở lên." };
+  }
 
   const daysRaw = fd.getAll("days").map((d) => Number(d)).filter((n) => n >= 1 && n <= 7);
   const days = daysRaw.length ? [...new Set(daysRaw)].sort((a, b) => a - b) : [1, 2, 3, 4, 5, 6, 7];
@@ -145,6 +159,9 @@ export async function saveMed(_prev: FormState, fd: FormData): Promise<FormState
     appearance: String(fd.get("appearance") ?? "").trim() || null,
     missed_dose_note: String(fd.get("missed_dose_note") ?? "").trim() || null,
     is_critical: fd.get("is_critical") != null,
+    as_needed: asNeeded,
+    max_per_day: asNeeded ? maxPerDayParsed : null,
+    min_interval_minutes: minIntervalParsed,
     notes: String(fd.get("notes") ?? "").trim() || null,
     stock_qty: stockQty,
     unit,

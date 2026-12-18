@@ -156,31 +156,55 @@ function PersonHistoryBody({
 
             <InsetGroup>
               {g.rows.map((d) => {
+                const isPrn = Boolean(d.medication?.as_needed);
+                const hasOverride = Boolean(d.override_reason?.trim());
                 const badge = adherenceBadge(d.status, d.scheduled_at, d.taken_at);
-                const icoName =
-                  badge.kind === "ok"
-                    ? "check"
-                    : badge.kind === "bad"
-                      ? "alert"
-                      : "clock";
+                const badgeLabel = hasOverride
+                  ? "Ghi đè"
+                  : isPrn
+                    ? "Khi cần"
+                    : badge.label;
+                const badgeTone: BadgeTone = hasOverride
+                  ? "late"
+                  : isPrn
+                    ? "mute"
+                    : mapBadgeTone(badge.kind);
+                const icoName = hasOverride
+                  ? "alert"
+                  : isPrn
+                    ? "pill"
+                    : badge.kind === "ok"
+                      ? "check"
+                      : badge.kind === "bad"
+                        ? "alert"
+                        : "clock";
+                const iconTone: IconBoxTone = hasOverride
+                  ? "warn"
+                  : isPrn
+                    ? "acc"
+                    : mapIconTone(badge.kind);
                 const canAdmin =
                   isAdmin && (d.status === "taken" || d.status === "missed");
-                const sub = d.taken_at
-                  ? `Uống lúc ${formatTime(d.taken_at)} · lịch ${formatTime(d.scheduled_at)}`
-                  : `Lịch ${formatTime(d.scheduled_at)}`;
+                const sub = isPrn
+                  ? `Uống lúc ${formatTime(d.taken_at ?? d.scheduled_at)}${
+                      hasOverride
+                        ? ` · Lý do: ${d.override_reason}`
+                        : " · Dùng khi cần"
+                    }`
+                  : d.taken_at
+                    ? `Uống lúc ${formatTime(d.taken_at)} · lịch ${formatTime(d.scheduled_at)}`
+                    : `Lịch ${formatTime(d.scheduled_at)}`;
 
                 return (
                   <InsetRow
                     key={d.id}
                     icon={<Icon name={icoName} />}
-                    iconTone={mapIconTone(badge.kind)}
+                    iconTone={iconTone}
                     title={d.medication.name}
                     subtitle={sub}
                     trailing={
                       <>
-                        <Badge tone={mapBadgeTone(badge.kind)}>
-                          {badge.label}
-                        </Badge>
+                        <Badge tone={badgeTone}>{badgeLabel}</Badge>
                         {canAdmin ? (
                           <span className={s.moreIcon} aria-hidden="true">
                             <Icon name="more" />
@@ -191,7 +215,7 @@ function PersonHistoryBody({
                     onClick={canAdmin ? () => onSelectDose(d) : undefined}
                     aria-label={
                       canAdmin
-                        ? `Thao tác với ${d.medication.name}, ${badge.label}`
+                        ? `Thao tác với ${d.medication.name}, ${badgeLabel}`
                         : undefined
                     }
                   />

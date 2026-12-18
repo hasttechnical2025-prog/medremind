@@ -1,7 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { getMyProfile } from "@/lib/data/profile";
 import { getViewablePeople } from "@/lib/data/people";
-import { getTodayDosesByPeople } from "@/lib/data/doses";
+import { getTodayDosesByPeople, getRecentTakenByPeople } from "@/lib/data/doses";
+import { getAsNeededByPeople } from "@/lib/data/meds";
 import { getSettings } from "@/lib/data/settings";
 import TodayRoster, { type RosterPerson } from "./TodayRoster";
 import styles from "./ui.module.css";
@@ -22,17 +23,21 @@ export default async function TodayPage() {
     );
   }
 
-  const [dosesByPerson, settings] = await Promise.all([
-    getTodayDosesByPeople(
-      supabase,
-      people.map((p) => p.id),
-    ),
-    getSettings(supabase),
-  ]);
+  const personIds = people.map((p) => p.id);
+  const [dosesByPerson, asNeededByPerson, recentTakenByMed, settings] =
+    await Promise.all([
+      getTodayDosesByPeople(supabase, personIds),
+      getAsNeededByPeople(supabase, personIds),
+      getRecentTakenByPeople(supabase, personIds),
+      getSettings(supabase),
+    ]);
+
   const rosterPeople: RosterPerson[] = people.map((p) => ({
     id: p.id,
     name: p.display_name,
-    doses: dosesByPerson[p.id] ?? [],
+    // Liều có lịch nằm ở các buổi Sáng/Trưa/Chiều/Tối; liều dùng khi cần nằm ở khối riêng (M2).
+    doses: (dosesByPerson[p.id] ?? []).filter((d) => !d.medication?.as_needed),
+    asNeeded: asNeededByPerson[p.id] ?? [],
   }));
 
   const canConfirm = profile.role === "user" || profile.role === "admin";
@@ -40,7 +45,9 @@ export default async function TodayPage() {
   return (
     <TodayRoster
       people={rosterPeople}
+      recentTakenByMed={recentTakenByMed}
       canConfirm={canConfirm}
+      isAdmin={profile.role === "admin"}
       isFollower={profile.role === "follower"}
       myId={profile.id}
       alertAfterMinutes={settings?.alert_after_minutes ?? 30}

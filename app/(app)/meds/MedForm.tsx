@@ -140,6 +140,13 @@ export default function MedForm({
   const initDays = med?.schedules?.[0]?.days_of_week ?? [1, 2, 3, 4, 5, 6, 7];
   const [everyDay, setEveryDay] = useState(initDays.length >= 7);
   const [days, setDays] = useState<number[]>(initDays);
+  const [asNeeded, setAsNeeded] = useState(med?.as_needed ?? false);
+  const [maxPerDay, setMaxPerDay] = useState(
+    med?.max_per_day != null ? String(med.max_per_day) : "",
+  );
+  const [minInterval, setMinInterval] = useState(
+    med?.min_interval_minutes != null ? String(med.min_interval_minutes) : "",
+  );
   const [critical, setCritical] = useState(med?.is_critical ?? false);
   const [rxId, setRxId] = useState<string>(
     med?.prescription_id ?? defaultRxId ?? "",
@@ -218,6 +225,9 @@ export default function MedForm({
         <input type="hidden" name="start_date" value={startDate} />
         <input type="hidden" name="instructions" value={instr} />
         <input type="hidden" name="prescription_id" value={rxId} />
+        <input type="hidden" name="as_needed" value={asNeeded ? "1" : "0"} />
+        <input type="hidden" name="max_per_day" value={asNeeded ? maxPerDay : ""} />
+        <input type="hidden" name="min_interval_minutes" value={minInterval} />
         {critical ? <input type="hidden" name="is_critical" value="on" /> : null}
         <input type="hidden" name="dur_kind" value={dur.kind} />
         {dur.kind === "days" ? (
@@ -234,6 +244,30 @@ export default function MedForm({
         ))}
 
         <div className={s.formCard}>
+          <div className={s.field}>
+            <span className={s.fieldLabel}>Kiểu dùng thuốc</span>
+            <div className={s.modeSeg} role="tablist" aria-label="Kiểu dùng thuốc">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!asNeeded}
+                className={!asNeeded ? `${s.modeBtn} ${s.modeBtnOn}` : s.modeBtn}
+                onClick={() => setAsNeeded(false)}
+              >
+                Theo lịch cố định
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={asNeeded}
+                className={asNeeded ? `${s.modeBtn} ${s.modeBtnOn}` : s.modeBtn}
+                onClick={() => setAsNeeded(true)}
+              >
+                Dùng khi cần
+              </button>
+            </div>
+          </div>
+
           <label className={s.field}>
             <span className={s.fieldLabel}>Tên thuốc</span>
             <input
@@ -267,59 +301,92 @@ export default function MedForm({
             </div>
           </div>
 
-          <div className={s.field}>
-            <span className={s.fieldLabel}>
-              Giờ uống trong ngày (chọn nhiều khung giờ)
-            </span>
-            <div className={s.timeChips}>
-              {times.map((t) => (
-                <span key={t} className={s.timeChip}>
-                  {t}
+          {asNeeded ? (
+            <>
+              <div className={s.field2}>
+                <label className={s.field}>
+                  <span className={s.fieldLabel}>Tối đa lần/ngày</span>
+                  <input
+                    className={s.inp}
+                    inputMode="numeric"
+                    placeholder="Không giới hạn"
+                    value={maxPerDay}
+                    onChange={(e) => setMaxPerDay(e.target.value)}
+                  />
+                </label>
+                <label className={s.field}>
+                  <span className={s.fieldLabel}>Cách ít nhất (phút)</span>
+                  <input
+                    className={s.inp}
+                    inputMode="numeric"
+                    placeholder="vd: 240 (4 giờ)"
+                    value={minInterval}
+                    onChange={(e) => setMinInterval(e.target.value)}
+                  />
+                </label>
+              </div>
+              <p className={s.fieldHint}>
+                Thuốc dùng khi cần không sinh giờ nhắc cố định. Mốc trên do quản trị nhập theo
+                lời dặn bác sĩ/dược sĩ để app chặn ghi quá liều — app không tự tính liều.
+              </p>
+            </>
+          ) : (
+            <>
+              <div className={s.field}>
+                <span className={s.fieldLabel}>
+                  Giờ uống trong ngày (chọn nhiều khung giờ)
+                </span>
+                <div className={s.timeChips}>
+                  {times.map((t) => (
+                    <span key={t} className={s.timeChip}>
+                      {t}
+                      <button
+                        type="button"
+                        className={s.timeChipX}
+                        aria-label={`Bỏ giờ ${t}`}
+                        onClick={() => setTimes(times.filter((x) => x !== t))}
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ))}
                   <button
                     type="button"
-                    className={s.timeChipX}
-                    aria-label={`Bỏ giờ ${t}`}
-                    onClick={() => setTimes(times.filter((x) => x !== t))}
+                    className={s.timeAddBtn}
+                    onClick={() => setTimeOpen(true)}
                   >
-                    ×
+                    <Icon name="plus" />
+                    {times.length ? "Thêm / sửa giờ" : "Chọn giờ uống"}
                   </button>
-                </span>
-              ))}
-              <button
-                type="button"
-                className={s.timeAddBtn}
-                onClick={() => setTimeOpen(true)}
-              >
-                <Icon name="plus" />
-                {times.length ? "Thêm / sửa giờ" : "Chọn giờ uống"}
-              </button>
-            </div>
-          </div>
+                </div>
+              </div>
 
-          <div className={s.field2}>
-            <div className={s.field}>
-              <span className={s.fieldLabel}>Lặp lại</span>
-              <button
-                type="button"
-                className={s.pickerBtn}
-                onClick={() => setRepOpen(true)}
-              >
-                <span className={s.pickerVal}>{repSummary}</span>
-                <PickerChev />
-              </button>
-            </div>
-            <div className={s.field}>
-              <span className={s.fieldLabel}>Thời gian dùng</span>
-              <button
-                type="button"
-                className={s.pickerBtn}
-                onClick={() => setDurOpen(true)}
-              >
-                <span className={s.pickerVal}>{durSummary}</span>
-                <PickerChev />
-              </button>
-            </div>
-          </div>
+              <div className={s.field2}>
+                <div className={s.field}>
+                  <span className={s.fieldLabel}>Lặp lại</span>
+                  <button
+                    type="button"
+                    className={s.pickerBtn}
+                    onClick={() => setRepOpen(true)}
+                  >
+                    <span className={s.pickerVal}>{repSummary}</span>
+                    <PickerChev />
+                  </button>
+                </div>
+                <div className={s.field}>
+                  <span className={s.fieldLabel}>Thời gian dùng</span>
+                  <button
+                    type="button"
+                    className={s.pickerBtn}
+                    onClick={() => setDurOpen(true)}
+                  >
+                    <span className={s.pickerVal}>{durSummary}</span>
+                    <PickerChev />
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
 
           <div className={s.field}>
             <span className={s.fieldLabel}>Ngày bắt đầu</span>
@@ -330,7 +397,7 @@ export default function MedForm({
             />
           </div>
 
-          {times.length > 0 ? (
+          {!asNeeded && times.length > 0 ? (
             <div className={s.previewBox}>
               {preview.endDate === null ? (
                 <p>
@@ -452,6 +519,24 @@ export default function MedForm({
               </div>
             ) : null}
 
+            {!asNeeded ? (
+              <label className={s.field}>
+                <span className={s.fieldLabel}>
+                  Khoảng cách tối thiểu giữa 2 lần (phút — tùy chọn)
+                </span>
+                <input
+                  className={s.inp}
+                  inputMode="numeric"
+                  placeholder="Để trống nếu không cảnh báo (vd: 240)"
+                  value={minInterval}
+                  onChange={(e) => setMinInterval(e.target.value)}
+                />
+                <span className={s.fieldHint}>
+                  Cảnh báo khi xác nhận liều quá gần liều vừa uống trước đó.
+                </span>
+              </label>
+            ) : null}
+
             <label className={s.field}>
               <span className={s.fieldLabel}>Mô tả viên thuốc</span>
               <input
@@ -528,10 +613,10 @@ export default function MedForm({
           type="submit"
           form="med-form"
           variant="primary"
-          icon={<Icon name="bell" />}
+          icon={<Icon name={asNeeded ? "check" : "bell"} />}
           disabled={pending}
         >
-          {pending ? "Đang lưu…" : "Lưu và bật nhắc"}
+          {pending ? "Đang lưu…" : asNeeded ? "Lưu thuốc" : "Lưu và bật nhắc"}
         </Button>
       </StickyFooter>
 

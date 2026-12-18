@@ -492,3 +492,106 @@
   flex: none;
   margin-top: 2px;
 }
+
+/* ===== M2: Thuốc dùng khi cần + Cảnh báo quá liều / C8 ===== */
+.prnBtn {
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 0;
+  background: var(--acc);
+  color: var(--onacc);
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex: none;
+  transition: transform var(--dur-fast);
+}
+
+.prnBtn:active {
+  transform: scale(0.95);
+}
+
+.prnBtnWarn {
+  background: var(--badbg);
+  color: var(--bad);
+  border: 1px solid var(--bad);
+}
+
+.dangerAlert {
+  background: var(--badbg);
+  color: var(--bad);
+  border: 1px solid var(--bad);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dangerAlertHead {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.9rem;
+  font-weight: 750;
+}
+
+.dangerAlertHead svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.dangerAlertLine {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.dangerAlertHint {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--mute);
+  line-height: 1.4;
+}
+
+.overrideField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.overrideLabel {
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: var(--mute);
+}
+
+.overrideInput {
+  width: 100%;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-field);
+  background: var(--bg);
+  color: var(--ink);
+  padding: 10px 12px;
+  font-size: 0.92rem;
+  font-family: inherit;
+  outline: none;
+  resize: vertical;
+}
+
+.overrideInput:focus {
+  border-color: var(--bad);
+  background: var(--card);
+}
+
+.blockNote {
+  margin: 0 0 14px;
+  font-size: 0.85rem;
+  color: var(--mute);
+  line-height: 1.45;
+}
