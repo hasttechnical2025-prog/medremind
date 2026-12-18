@@ -104,7 +104,7 @@ function resolveSubNav(pathname: string, personParam: string | null): SubNavConf
     return { backLabel: "Tài khoản", backHref: "/account", title: "Quản trị gia đình" };
   }
   if (pathname === "/meds" && personParam) {
-    return { backLabel: "Người uống", backHref: "/meds", title: "Chi tiết người uống" };
+    return { backLabel: "Người uống", backHref: "/meds", title: "Hồ sơ thuốc" };
   }
   if (pathname === "/meds/stock") {
     return { backLabel: "Người uống", backHref: "/meds", title: "Theo dõi thuốc" };

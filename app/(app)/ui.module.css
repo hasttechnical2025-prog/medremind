@@ -793,13 +793,16 @@
   border-radius: 14px;
   background: var(--acc);
   color: var(--onacc);
-  font-size: 1.0625rem;
-  font-weight: 600;
+  font-size: 0.96rem;
+  font-weight: 700;
   width: 100%;
-  display: flex;
+  padding: 0 0.875rem;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.45rem;
   text-decoration: none;
+  white-space: nowrap;
 }
 .go[disabled] {
   opacity: 0.45;
@@ -1379,15 +1382,21 @@
 }
 
 .sec {
-  min-height: 48px;
+  min-height: 3rem;
   border: 1.5px solid var(--sec-bd);
   border-radius: var(--radius-btn);
   background: var(--sec-bg);
   color: var(--ink);
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 0.96rem;
+  font-weight: 650;
+  width: 100%;
   padding: 0 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
   text-decoration: none;
+  white-space: nowrap;
   touch-action: manipulation;
 }
 .secDng {
