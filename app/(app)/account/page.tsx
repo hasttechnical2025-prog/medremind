@@ -1,6 +1,7 @@
 import { getMyProfile, getMyNotifyPrefs } from "@/lib/data/profile";
 import LargeTextToggle from "./LargeTextToggle";
 import Notifications from "./Notifications";
+import AdminCriticalToggle from "./AdminCriticalToggle";
 import LogoutButton from "../LogoutButton";
 import ClinicalNote from "../ClinicalNote";
 import Icon from "../Icon";
@@ -45,7 +46,7 @@ export default async function AccountPage() {
       {notifyPrefs ? (
         <>
           <div className={s.secTitle}>Thông báo</div>
-          <Notifications initial={notifyPrefs} isAdmin={isAdmin} />
+          <Notifications initial={notifyPrefs} />
         </>
       ) : null}
 
@@ -53,6 +54,9 @@ export default async function AccountPage() {
         <>
           <div className={s.secTitle}>Quản trị gia đình</div>
           <InsetGroup>
+            {notifyPrefs ? (
+              <AdminCriticalToggle initial={notifyPrefs.notify_critical_admin} />
+            ) : null}
             <InsetRow
               href="/account/admin"
               prefetch

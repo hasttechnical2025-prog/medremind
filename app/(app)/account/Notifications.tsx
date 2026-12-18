@@ -22,13 +22,7 @@ function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
   return out;
 }
 
-export default function Notifications({
-  initial,
-  isAdmin = false,
-}: {
-  initial: NotifyPrefs;
-  isAdmin?: boolean;
-}) {
+export default function Notifications({ initial }: { initial: NotifyPrefs }) {
   const [standalone, setStandalone] = useState(true);
   const [perm, setPerm] = useState<PermState>("default");
   const [subscribed, setSubscribed] = useState(false);
@@ -36,7 +30,6 @@ export default function Notifications({
 
   const [push, setPush] = useState(initial.notify_push);
   const [telegram, setTelegram] = useState(initial.notify_telegram);
-  const [critAdmin, setCritAdmin] = useState(initial.notify_critical_admin);
   const [tgConnected] = useState(initial.telegram_connected);
   const [linkCode, setLinkCode] = useState<{
     code: string;
@@ -145,17 +138,13 @@ export default function Notifications({
     setBusy(false);
   }
 
-  async function setPref(next: {
-    push?: boolean;
-    telegram?: boolean;
-    criticalAdmin?: boolean;
-  }) {
+  async function setPref(next: { push?: boolean; telegram?: boolean }) {
     try {
       await createClient().rpc("mr_set_my_prefs", {
         p_large_text: null,
         p_notify_push: next.push ?? null,
         p_notify_telegram: next.telegram ?? null,
-        p_notify_critical_admin: next.criticalAdmin ?? null,
+        p_notify_critical_admin: null,
       });
     } catch {
       // Lần tải lại sau sẽ đồng bộ với server.
@@ -221,6 +210,8 @@ export default function Notifications({
 
       {deviceOn ? (
         <InsetRow
+          icon={<Icon name="send" />}
+          iconTone="mute"
           title="Kiểm tra thông báo"
           subtitle="Gửi một thông báo thử tới máy này"
           trailing={
@@ -238,6 +229,8 @@ export default function Notifications({
 
       {/* Bật/tắt 2 kênh nhận nhắc */}
       <InsetRow
+        icon={<Icon name="phone" />}
+        iconTone={push ? "acc" : "mute"}
         title="Kênh: Thông báo đẩy"
         subtitle="Kênh nhắc chính trên điện thoại"
         trailing={
@@ -252,6 +245,8 @@ export default function Notifications({
         }
       />
       <InsetRow
+        icon={<Icon name="chat" />}
+        iconTone={telegram ? "acc" : "mute"}
         title="Kênh: Telegram"
         subtitle="Kênh nhắc phụ khi cần dự phòng"
         trailing={
@@ -266,34 +261,11 @@ export default function Notifications({
         }
       />
 
-      {/* Cảnh báo thuốc quan trọng cho Admin (M3) */}
-      {isAdmin ? (
-        <InsetRow
-          icon={<Icon name="alertTri" />}
-          iconTone={critAdmin ? "bad" : "mute"}
-          title="Cảnh báo thuốc quan trọng"
-          subtitle="Báo ngay khi có thuốc quan trọng quá giờ chưa xác nhận"
-          trailing={
-            <Switch
-              checked={critAdmin}
-              onChange={(next) => {
-                setCritAdmin(next);
-                void setPref({ criticalAdmin: next });
-                showToast(
-                  next
-                    ? "Đã bật cảnh báo thuốc quan trọng."
-                    : "Đã tắt cảnh báo thuốc quan trọng.",
-                );
-              }}
-              aria-label="Cảnh báo thuốc quan trọng"
-            />
-          }
-        />
-      ) : null}
-
       {/* Kết nối Telegram */}
       {tgConnected ? (
         <InsetRow
+          icon={<Icon name="link" />}
+          iconTone="acc"
           title="Kết nối Telegram"
           subtitle="Đã liên kết tài khoản nhận tin"
           trailing={<Badge tone="ok">Đã kết nối</Badge>}
@@ -312,6 +284,8 @@ export default function Notifications({
         </div>
       ) : (
         <InsetRow
+          icon={<Icon name="link" />}
+          iconTone="mute"
           title="Kết nối Telegram"
           subtitle="Chưa kết nối"
           trailing={
