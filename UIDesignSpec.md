@@ -132,6 +132,6 @@ Không viết cứng tên người / màu riêng / tên bot trong UI; khác bi�
 - **Bước 0:** ✅ Cập nhật `UIDesignSpec.md` khớp bản chốt final.
 - **Bước 1:** ✅ Dựng nền PWA (`tokens.css`, `globals.css`, `app/layout.tsx`, `Sheet.tsx`), `AppShell` mới (Large Title + `SubNavBar` 1 tầng + `BottomNav` kính mờ tự ẩn ở form), bộ component chung `app/(app)/ui/` (`InsetGroup`, `InsetRow`, `Switch`, `FloatingToast`, `SubNavBar`, `SlideView`, `MultiTimeSheet`), tối ưu chuyển tab (`vercel.json` `hnd1` + `TabPrefetcher` + `lib/clientCache.ts`).
 - **Bước 2:** ✅ Dời tab **Hôm nay** (bấm người trượt ngang 0ms qua `SlideView`, 1 người vào thẳng, Floating Undo Toast 5s, Sheet uống sớm/muộn).
-- **Bước 3:** ◻ Dời tab **Lịch sử** (danh sách người dạng thẻ → trượt ngang sang chi tiết lịch sử với sticky date header + Inset List + Bottom Sheet sửa/hủy xác nhận).
-- **Bước 4:** ◻ Dời tab **Người uống**, **Theo dõi thuốc** & các màn **Form** (Thêm/sửa thuốc dùng `MultiTimeSheet` nhiều khung giờ, Tạo đơn — thanh Hủy/Lưu cố định đáy).
+- **Bước 3:** ✅ Dời tab **Lịch sử** (danh sách người dạng thẻ → trượt ngang sang chi tiết lịch sử với sticky date header + Inset List + Bottom Sheet sửa/hủy xác nhận).
+- **Bước 4:** ✅ Dời tab **Người uống**, **Theo dõi thuốc** & các màn **Form** (Thêm/sửa thuốc dùng `MultiTimeSheet` nhiều khung giờ, Tạo đơn — thanh Hủy/Lưu cố định đáy).
 - **Bước 5:** ◻ Dời tab **Tài khoản**, **Quản trị gia đình**, rà soát **Đăng nhập** & dọn gọn các class thừa trong `ui.module.css`.

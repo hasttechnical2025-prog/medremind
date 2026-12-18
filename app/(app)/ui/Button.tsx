@@ -22,6 +22,7 @@ type Props = {
   href?: string;
   prefetch?: boolean;
   type?: "button" | "submit" | "reset";
+  form?: string;
   disabled?: boolean;
   onClick?: () => void;
   "aria-label"?: string;
@@ -35,6 +36,7 @@ export default function Button({
   href,
   prefetch,
   type = "button",
+  form,
   disabled,
   onClick,
   ...aria
@@ -49,7 +51,14 @@ export default function Button({
     );
   }
   return (
-    <button className={cn} type={type} disabled={disabled} onClick={onClick} {...aria}>
+    <button
+      className={cn}
+      type={type}
+      form={form}
+      disabled={disabled}
+      onClick={onClick}
+      {...aria}
+    >
       {icon}
       {children}
     </button>

@@ -3,39 +3,64 @@
 import { useActionState, useState } from "react";
 import { addPerson, type FormState } from "./actions";
 import Icon from "../Icon";
-import styles from "../ui.module.css";
+import Sheet from "../Sheet";
+import { Button } from "../ui";
+import s from "./meds.module.css";
 
 const INIT: FormState = { error: null };
 
-/** Nút "+ Thêm người uống thuốc" ở màn hub: bấm -> nhập tên -> tạo rồi mở trang người đó. */
+/** Nút "Thêm người uống thuốc" ở màn hub: bấm -> mở Bottom Sheet nhập tên -> tạo và mở trang người đó. */
 export default function AddPerson() {
   const [open, setOpen] = useState(false);
   const [state, formAction, pending] = useActionState(addPerson, INIT);
 
-  if (!open) {
-    return (
-      <button type="button" className={styles.go} onClick={() => setOpen(true)}>
-        <Icon name="personPlus" />
-        Thêm người uống thuốc
-      </button>
-    );
-  }
-
   return (
-    <form action={formAction} className={styles.subPanel}>
-      <label className={styles.field}>
-        <span className={styles.flabel}>Tên người uống thuốc</span>
-        <input className={styles.inp} name="name" placeholder="vd: Mẹ, Bố, Bé Na" autoFocus />
-      </label>
-      {state.error ? <p className={styles.errRow}>{state.error}</p> : null}
-      <div className={styles.btnRow}>
-        <button type="button" className={styles.sec} onClick={() => setOpen(false)}>
-          Hủy
-        </button>
-        <button type="submit" className={styles.go} disabled={pending}>
-          {pending ? "Đang thêm…" : "Thêm và mở"}
-        </button>
-      </div>
-    </form>
+    <>
+      <Button
+        variant="primary"
+        icon={<Icon name="personPlus" />}
+        onClick={() => setOpen(true)}
+      >
+        Thêm người uống thuốc
+      </Button>
+
+      <Sheet
+        open={open}
+        onClose={() => {
+          if (!pending) setOpen(false);
+        }}
+        title="Thêm người uống thuốc"
+      >
+        <form action={formAction} className={s.stack}>
+          <label className={s.field}>
+            <span className={s.fieldLabel}>Tên hiển thị</span>
+            <input
+              className={s.inp}
+              name="name"
+              placeholder="Ví dụ: Mẹ, Bố, Bé Na"
+              required
+              autoFocus
+            />
+          </label>
+          {state.error ? (
+            <p className={s.errBox} role="alert">
+              {state.error}
+            </p>
+          ) : null}
+          <div className={s.inlineBtnRow}>
+            <Button
+              variant="secondary"
+              disabled={pending}
+              onClick={() => setOpen(false)}
+            >
+              Hủy
+            </Button>
+            <Button type="submit" variant="primary" disabled={pending}>
+              {pending ? "Đang thêm…" : "Thêm và mở"}
+            </Button>
+          </div>
+        </form>
+      </Sheet>
+    </>
   );
 }

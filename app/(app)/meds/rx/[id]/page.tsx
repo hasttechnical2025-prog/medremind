@@ -1,16 +1,16 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getMyProfile } from "@/lib/data/profile";
 import { getPrescription, getMedsForPerson } from "@/lib/data/meds";
 import Icon from "../../../Icon";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatNumber } from "@/lib/format";
 import { timeToHHmm } from "@/lib/schedule";
 import { vnToday } from "@/lib/time";
+import { Button, InsetGroup, InsetRow } from "../../../ui";
 import RxForm from "../../RxForm";
 import DangerAction from "../../DangerAction";
 import { deletePrescription } from "../../actions";
-import styles from "../../../ui.module.css";
+import s from "../../meds.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -33,76 +33,88 @@ export default async function EditRxPage({
   const today = vnToday().iso;
 
   return (
-    <>
-      <h2 className={styles.sectionTitle}>
-        <Icon name="rx" className={styles.icoAcc} />
-        {rx.title}
-      </h2>
-
-      <div className={styles.group}>
-        <div className={styles.groupHead}>
-          <span>
-            <Icon name="pill" className={styles.icoAcc} />
-            Thuốc trong đơn
-          </span>
+    <div className={s.stack}>
+      <div className={s.personHero}>
+        <span className={s.hiIco}>
+          <Icon name="rx" />
+        </span>
+        <div className={s.personHeroMeta}>
+          <h2 className={s.personHeroName}>{rx.title}</h2>
+          <div className={s.personHeroSub}>
+            Cấp ngày {formatDate(rx.issued_on)}
+            {rx.issuer ? ` · ${rx.issuer}` : ""} · {formatNumber(meds.length)} thuốc
+          </div>
         </div>
-        {meds.length === 0 ? (
-          <p className={styles.note}>Chưa có thuốc trong đơn này.</p>
-        ) : (
-          meds.map((m) => {
-            const times = (m.schedules ?? [])
-              .filter((s) => s.active)
-              .map((s) => timeToHHmm(s.time_of_day))
-              .sort();
-            return (
-              <Link key={m.id} href={`/meds/${m.id}`} prefetch className={styles.medCard}>
-                <div className={styles.medCardMain}>
-                  <div className={styles.mn}>{m.name}</div>
-                  <div className={styles.md}>
-                    {m.dose_text}
-                    {m.end_date ? ` · đến ${formatDate(m.end_date)}` : " · dùng lâu dài"}
-                  </div>
-                  <div className={styles.medTimes}>
-                    {times.length ? times.join(" · ") : "Chưa có giờ nhắc"}
-                  </div>
-                </div>
-                <span className={styles.chev} aria-hidden>›</span>
-              </Link>
-            );
-          })
-        )}
-        <Link
-          href={`/meds/new?p=${rx.person_id}&rx=${rx.id}`}
-          prefetch
-          className={`${styles.go} ${styles.block}`}
-        >
-          <Icon name="pill" />
-          Thêm thuốc vào đơn
-        </Link>
       </div>
 
-      <details className={styles.safety}>
-        <summary>
-          <span>
-            <Icon name="rx" className={styles.icoAcc} />
-            Chi tiết đơn (tiêu đề, ngày cấp, nơi cấp, ghi chú)
+      <div className={s.secTitle}>Thuốc trong đơn</div>
+
+      {meds.length === 0 ? (
+        <p className={s.emptyNote}>Chưa có thuốc trong đơn này.</p>
+      ) : (
+        <InsetGroup>
+          {meds.map((m) => {
+            const times = (m.schedules ?? [])
+              .filter((sc) => sc.active)
+              .map((sc) => timeToHHmm(sc.time_of_day))
+              .sort();
+            return (
+              <InsetRow
+                key={m.id}
+                href={`/meds/${m.id}`}
+                prefetch
+                icon={<Icon name="pill" />}
+                title={m.name}
+                subtitle={`${m.dose_text}${
+                  m.end_date ? ` · đến ${formatDate(m.end_date)}` : " · dùng lâu dài"
+                }`}
+                extra={
+                  <div className={s.medTimeLine}>
+                    {times.length ? times.join(" · ") : "Chưa có giờ nhắc"}
+                  </div>
+                }
+                chevron
+              />
+            );
+          })}
+        </InsetGroup>
+      )}
+
+      <Button
+        variant="primary"
+        href={`/meds/new?p=${rx.person_id}&rx=${rx.id}`}
+        prefetch
+        icon={<Icon name="plus" />}
+      >
+        Thêm thuốc vào đơn
+      </Button>
+
+      <details className={s.safetyDetails}>
+        <summary className={s.safetySummary}>
+          <span className={s.safetySummaryLeft}>
+            <Icon name="rx" />
+            <span>Sửa thông tin đơn (tiêu đề, ngày cấp, ghi chú)</span>
           </span>
+          <span aria-hidden="true">›</span>
         </summary>
-        <RxForm
-          personId={rx.person_id}
-          rx={rx}
-          defaultTitle={`Đơn ngày ${formatDate(today)}`}
-          defaultIssued={today}
-        />
+        <div className={s.safetyBody}>
+          <RxForm
+            personId={rx.person_id}
+            rx={rx}
+            defaultTitle={`Đơn ngày ${formatDate(today)}`}
+            defaultIssued={today}
+          />
+        </div>
       </details>
 
-      <div className={styles.adminWrap}>
-        <div className={styles.sectionTitle}>
-          <Icon name="trash" className={styles.icoBad} />
-          Xóa đơn thuốc
+      <div className={s.dangerCard}>
+        <div className={s.dangerTitle}>
+          <Icon name="trash" />
+          <span>Xóa đơn thuốc</span>
         </div>
-        <p className={styles.hint}>
-          Xóa đơn này. {meds.length > 0 ? "Thuốc trong đơn không bị mất" : "Đơn đang trống"} — chúng
+        <p className={s.dangerDesc}>
+          Xóa đơn này.{" "}
+          {meds.length > 0 ? "Thuốc trong đơn không bị mất" : "Đơn đang trống"} — chúng
           chuyển sang nhóm “Không thuộc đơn”.
         </p>
         <DangerAction
@@ -113,6 +125,6 @@ export default async function EditRxPage({
           confirmLabel="Xóa đơn"
         />
       </div>
-    </>
+    </div>
   );
 }

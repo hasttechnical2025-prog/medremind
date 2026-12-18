@@ -1,0 +1,258 @@
+/* Giao diện Tab Lịch sử chuẩn App Native (UIDesignSpec.md §4, §5).
+   Mọi màu/bo góc/bóng/chuyển động lấy từ design/tokens.css; hỗ trợ Dark Mode & Chữ lớn. */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.secTitle {
+  font-size: 0.74rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mute);
+  margin: 4px 4px -4px;
+}
+
+.totalLabel {
+  font-size: 0.85rem;
+  font-weight: 650;
+  color: var(--mute);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== Thẻ tóm tắt 30 ngày trong chi tiết 1 người (chỉ đếm, không phán xét y khoa) ===== */
+.sumCard {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 13px 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sumLeft {
+  min-width: 0;
+}
+
+.sumTitle {
+  font-size: 0.76rem;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--mute);
+}
+
+.sumSub {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-top: 3px;
+}
+
+.sumCount {
+  font-size: 0.88rem;
+  font-weight: 750;
+  color: var(--acc);
+  background: var(--accbg);
+  padding: 5px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== Sticky Date Header (nhóm ngày phẳng, không đóng hộp accordion) ===== */
+.dateSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dateSticky {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  margin: 0 -16px;
+  padding: 8px 20px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+
+/* Khi hiển thị trực tiếp ở tab gốc (chế độ 1 người), dính ngay dưới rootStickyBar. */
+.dateStickyRoot {
+  top: calc(44px + env(safe-area-inset-top));
+}
+
+.dateLbl {
+  font-size: 0.82rem;
+  font-weight: 750;
+  color: var(--ink);
+}
+
+.dateMini {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--mute);
+  white-space: nowrap;
+}
+
+.moreIcon {
+  display: inline-flex;
+  color: var(--mute);
+  opacity: 0.65;
+  margin-left: 2px;
+}
+
+.moreIcon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.emptyNote {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 20px 16px;
+  text-align: center;
+  color: var(--mute);
+  font-size: 0.92rem;
+  margin: 0;
+}
+
+/* ===== Bottom Sheet thao tác Admin (sửa giờ / gỡ xác nhận / gửi lại nhắc) ===== */
+.sheetMeta {
+  margin: 0 0 14px;
+  font-size: 0.86rem;
+  color: var(--mute);
+  line-height: 1.45;
+}
+
+.sheetMeta strong {
+  color: var(--ink);
+}
+
+.sheetWarn {
+  background: var(--badbg);
+  color: var(--bad);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 0.88rem;
+  line-height: 1.48;
+  margin-bottom: 14px;
+}
+
+.timePickerBox {
+  background: var(--sec-bg);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.timeRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  padding: 4px 6px;
+}
+
+.stepper button {
+  width: 38px;
+  height: 40px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--sec-bg);
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-weight: 800;
+  transition: transform var(--dur-fast);
+}
+
+.stepper button:active {
+  transform: scale(0.93);
+}
+
+.stepper span {
+  min-width: 34px;
+  text-align: center;
+  font-size: 1.18rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.timeColon {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--mute);
+}
+
+.minQuick {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.minChip {
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  color: var(--mute);
+  font-size: 0.8rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.minChipOn {
+  background: var(--acc);
+  color: var(--onacc);
+  border-color: var(--acc);
+}
+
+.sheetErr {
+  margin: 0 0 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--badbg);
+  color: var(--bad);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.sheetActions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.sheetActions > * {
+  flex: 1;
+}

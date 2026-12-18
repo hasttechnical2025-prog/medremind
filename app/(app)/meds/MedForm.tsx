@@ -1,8 +1,7 @@
 "use client";
 
 import { useActionState, useMemo, useState } from "react";
-import Link from "next/link";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatNumber } from "@/lib/format";
 import {
   schedulePreview,
   daysText,
@@ -16,9 +15,16 @@ import { saveMed, stopMed, deleteMed, type FormState } from "./actions";
 import DangerAction from "./DangerAction";
 import Sheet from "../Sheet";
 import DatePicker from "../DatePicker";
-import TimePicker from "../TimePicker";
 import Icon from "../Icon";
-import styles from "../ui.module.css";
+import {
+  Button,
+  InsetGroup,
+  InsetRow,
+  MultiTimeSheet,
+  StickyFooter,
+  Switch,
+} from "../ui";
+import s from "./meds.module.css";
 
 const DOW = [
   { d: 1, label: "T2" },
@@ -51,12 +57,18 @@ const DUR_OPTS: [DurKey, string][] = [
   ["until", "Đến ngày cụ thể"],
 ];
 
-function durKeyFromMed(med: Medication | null): { key: DurKey; n: string; end: string } {
+function durKeyFromMed(med: Medication | null): {
+  key: DurKey;
+  n: string;
+  end: string;
+} {
   if (!med || med.end_date === null) return { key: "long", n: "", end: "" };
   const start = new Date(`${med.start_date}T12:00:00Z`).getTime();
   const end = new Date(`${med.end_date}T12:00:00Z`).getTime();
   const n = Math.round((end - start) / 86400000) + 1;
-  const key = (["3", "5", "7", "10", "14"] as const).find((k) => Number(k) === n);
+  const key = (["3", "5", "7", "10", "14"] as const).find(
+    (k) => Number(k) === n,
+  );
   if (key) return { key, n: "", end: med.end_date };
   return { key: "custom", n: String(n), end: med.end_date };
 }
@@ -66,6 +78,31 @@ function toDuration(key: DurKey, n: string, end: string): Duration {
   if (key === "until") return { kind: "until", endDate: end };
   if (key === "custom") return { kind: "days", n: Number(n) || 1 };
   return { kind: "days", n: Number(key) };
+}
+
+function PickerChev() {
+  return (
+    <svg
+      className={s.pickerArw}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M9 6l6 6-6 6" />
+    </svg>
+  );
+}
+
+function CheckMark() {
+  return (
+    <span style={{ color: "var(--acc)", display: "inline-flex" }} aria-hidden="true">
+      <Icon name="check" />
+    </span>
+  );
 }
 
 export default function MedForm({
@@ -83,9 +120,10 @@ export default function MedForm({
   defaultRxId?: string;
   canHardDelete?: boolean;
 }) {
-  const [state, formAction, pending] = useActionState<FormState, FormData>(saveMed, {
-    error: null,
-  });
+  const [state, formAction, pending] = useActionState<FormState, FormData>(
+    saveMed,
+    { error: null },
+  );
 
   const initDur = durKeyFromMed(med);
   const [durKey, setDurKey] = useState<DurKey>(initDur.key);
@@ -93,19 +131,26 @@ export default function MedForm({
   const [durEnd, setDurEnd] = useState(initDur.end);
   const [startDate, setStartDate] = useState(med?.start_date ?? vnToday().iso);
   const [times, setTimes] = useState<string[]>(
-    med?.schedules?.filter((s) => s.active).map((s) => timeToHHmm(s.time_of_day)).sort() ?? [],
+    med?.schedules
+      ?.filter((sc) => sc.active)
+      .map((sc) => timeToHHmm(sc.time_of_day))
+      .sort() ?? [],
   );
-  const [newTime, setNewTime] = useState("08:00");
+  const [instr, setInstr] = useState<string>(med?.instructions ?? "");
   const initDays = med?.schedules?.[0]?.days_of_week ?? [1, 2, 3, 4, 5, 6, 7];
   const [everyDay, setEveryDay] = useState(initDays.length >= 7);
   const [days, setDays] = useState<number[]>(initDays);
   const [critical, setCritical] = useState(med?.is_critical ?? false);
-  const [rxId, setRxId] = useState<string>(med?.prescription_id ?? defaultRxId ?? "");
+  const [rxId, setRxId] = useState<string>(
+    med?.prescription_id ?? defaultRxId ?? "",
+  );
 
-  // trạng thái mở các bảng chọn
+  // Các Bottom Sheet chọn giá trị (không dùng <select> thô).
   const [timeOpen, setTimeOpen] = useState(false);
+  const [instrOpen, setInstrOpen] = useState(false);
   const [repOpen, setRepOpen] = useState(false);
   const [durOpen, setDurOpen] = useState(false);
+  const [rxOpen, setRxOpen] = useState(false);
 
   const effectiveDays = everyDay ? [1, 2, 3, 4, 5, 6, 7] : days;
   const dur = toDuration(durKey, durN, durEnd);
@@ -124,18 +169,20 @@ export default function MedForm({
 
   const isToday = startDate === vnToday().iso;
   const partialToday =
-    isToday && preview.remainingToday != null && preview.remainingToday < times.length;
+    isToday &&
+    preview.remainingToday != null &&
+    preview.remainingToday < times.length;
 
-  function addTime() {
-    if (newTime && !times.includes(newTime)) setTimes([...times, newTime].sort());
-  }
   function toggleDay(d: number) {
-    setDays((cur) => (cur.includes(d) ? cur.filter((x) => x !== d) : [...cur, d].sort((a, b) => a - b)));
+    setDays((cur) =>
+      cur.includes(d)
+        ? cur.filter((x) => x !== d)
+        : [...cur, d].sort((a, b) => a - b),
+    );
   }
 
-  // tóm tắt một dòng cho các ô mở popup
-  const timeSummary =
-    times.length === 0 ? "Chưa có giờ" : times.length <= 2 ? times.join(", ") : `${times.length} giờ/ngày`;
+  const instrLabel =
+    INSTR_OPTS.find((o) => o.v === instr)?.label ?? "Không ghi";
   const repSummary = everyDay
     ? "Mỗi ngày"
     : days.length === 0
@@ -145,25 +192,40 @@ export default function MedForm({
     durKey === "long"
       ? "Dùng lâu dài"
       : durKey === "custom"
-        ? durN ? `${durN} ngày` : "Số ngày…"
+        ? durN
+          ? `${formatNumber(Number(durN))} ngày`
+          : "Số ngày…"
         : durKey === "until"
-          ? durEnd ? `Đến ${formatDate(durEnd)}` : "Chọn ngày…"
+          ? durEnd
+            ? `Đến ${formatDate(durEnd)}`
+            : "Chọn ngày…"
           : `${durKey} ngày`;
+  const rxLabel =
+    prescriptions.find((r) => r.id === rxId)?.title ?? "Không thuộc đơn";
+  const cancelHref = rxId ? `/meds/rx/${rxId}` : `/meds?p=${personId}`;
 
   return (
-    <>
+    <div className={s.stack}>
       {personName ? (
-        <p className={styles.forPerson}>
+        <p className={s.forPerson}>
           {med ? "Sửa thuốc cho" : "Thêm thuốc cho"} <strong>{personName}</strong>
         </p>
       ) : null}
-      <form action={formAction} className={styles.form}>
+
+      <form id="med-form" action={formAction} className={s.stack}>
         {med ? <input type="hidden" name="id" value={med.id} /> : null}
         <input type="hidden" name="person_id" value={personId} />
         <input type="hidden" name="start_date" value={startDate} />
+        <input type="hidden" name="instructions" value={instr} />
+        <input type="hidden" name="prescription_id" value={rxId} />
+        {critical ? <input type="hidden" name="is_critical" value="on" /> : null}
         <input type="hidden" name="dur_kind" value={dur.kind} />
-        {dur.kind === "days" ? <input type="hidden" name="dur_n" value={dur.n} /> : null}
-        {dur.kind === "until" ? <input type="hidden" name="dur_end" value={dur.endDate} /> : null}
+        {dur.kind === "days" ? (
+          <input type="hidden" name="dur_n" value={dur.n} />
+        ) : null}
+        {dur.kind === "until" ? (
+          <input type="hidden" name="dur_end" value={dur.endDate} />
+        ) : null}
         {times.map((t) => (
           <input key={t} type="hidden" name="times" value={t} />
         ))}
@@ -171,336 +233,398 @@ export default function MedForm({
           <input key={d} type="hidden" name="days" value={d} />
         ))}
 
-        <label className={styles.field}>
-          <span className={styles.flabel}>Tên thuốc</span>
-          <input className={styles.inp} name="name" defaultValue={med?.name ?? ""} required />
-        </label>
-
-        <div className={styles.field2}>
-          <label className={styles.field}>
-            <span className={styles.flabel}>Liều mỗi lần</span>
-            <input className={styles.inp} name="dose_text" defaultValue={med?.dose_text ?? "1 viên"} />
+        <div className={s.formCard}>
+          <label className={s.field}>
+            <span className={s.fieldLabel}>Tên thuốc</span>
+            <input
+              className={s.inp}
+              name="name"
+              placeholder="Ví dụ: Amlodipine 5mg"
+              defaultValue={med?.name ?? ""}
+              required
+            />
           </label>
-          <label className={styles.field}>
-            <span className={styles.flabel}>Cách dùng</span>
-            <select className={styles.inp} name="instructions" defaultValue={med?.instructions ?? ""}>
-              {INSTR_OPTS.map((o) => (
-                <option key={o.v} value={o.v}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
 
-        <div className={styles.field2}>
-          <div className={styles.field}>
-            <span className={styles.flabel}>Giờ nhắc</span>
-            <button type="button" className={styles.picker} onClick={() => setTimeOpen(true)}>
-              <span className={styles.pickerVal}>{timeSummary}</span>
-              <span className={styles.pickerArw} aria-hidden>›</span>
-            </button>
+          <div className={s.field2}>
+            <label className={s.field}>
+              <span className={s.fieldLabel}>Liều mỗi lần</span>
+              <input
+                className={s.inp}
+                name="dose_text"
+                defaultValue={med?.dose_text ?? "1 viên"}
+              />
+            </label>
+            <div className={s.field}>
+              <span className={s.fieldLabel}>Cách dùng</span>
+              <button
+                type="button"
+                className={s.pickerBtn}
+                onClick={() => setInstrOpen(true)}
+              >
+                <span className={s.pickerVal}>{instrLabel}</span>
+                <PickerChev />
+              </button>
+            </div>
           </div>
-          <div className={styles.field}>
-            <span className={styles.flabel}>Lặp lại</span>
-            <button type="button" className={styles.picker} onClick={() => setRepOpen(true)}>
-              <span className={styles.pickerVal}>{repSummary}</span>
-              <span className={styles.pickerArw} aria-hidden>›</span>
-            </button>
-          </div>
-        </div>
 
-        <div className={styles.field2}>
-          <div className={styles.field}>
-            <span className={styles.flabel}>Bắt đầu</span>
-            <DatePicker value={startDate} onChange={setStartDate} title="Chọn ngày bắt đầu" />
-          </div>
-          <div className={styles.field}>
-            <span className={styles.flabel}>Thời gian dùng</span>
-            <button type="button" className={styles.picker} onClick={() => setDurOpen(true)}>
-              <span className={styles.pickerVal}>{durSummary}</span>
-              <span className={styles.pickerArw} aria-hidden>›</span>
-            </button>
-          </div>
-        </div>
-
-        {times.length > 0 ? (
-          <div className={styles.preview}>
-            {preview.endDate === null ? (
-              <p>
-                Uống {preview.kPerDay} lần mỗi ngày
-                {everyDay ? "" : ` ${daysText(effectiveDays)}`}, dùng lâu dài từ{" "}
-                {formatDate(startDate)}.
-              </p>
-            ) : (
-              <p>
-                Uống {preview.kPerDay} lần mỗi ngày
-                {everyDay ? "" : ` ${daysText(effectiveDays)}`}, từ {formatDate(startDate)} đến{" "}
-                {formatDate(preview.endDate)}, tổng {preview.count} lần.
-              </p>
-            )}
-            {partialToday ? (
-              <p className={styles.previewWarn}>
-                Hôm nay chỉ còn {preview.remainingToday} lần (các giờ đã qua không tính).
-                <button
-                  type="button"
-                  className={styles.linkBtn}
-                  onClick={() => setStartDate(addDaysISO(vnToday().iso, 1))}
-                >
-                  Bắt đầu từ ngày mai
-                </button>
-              </p>
-            ) : null}
-          </div>
-        ) : null}
-
-        <details className={styles.safety}>
-          <summary>
-            <span>
-              <Icon name="shield" className={styles.icoAcc} />
-              Thông tin an toàn &amp; nâng cao
+          <div className={s.field}>
+            <span className={s.fieldLabel}>
+              Giờ uống trong ngày (chọn nhiều khung giờ)
             </span>
+            <div className={s.timeChips}>
+              {times.map((t) => (
+                <span key={t} className={s.timeChip}>
+                  {t}
+                  <button
+                    type="button"
+                    className={s.timeChipX}
+                    aria-label={`Bỏ giờ ${t}`}
+                    onClick={() => setTimes(times.filter((x) => x !== t))}
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+              <button
+                type="button"
+                className={s.timeAddBtn}
+                onClick={() => setTimeOpen(true)}
+              >
+                <Icon name="plus" />
+                {times.length ? "Thêm / sửa giờ" : "Chọn giờ uống"}
+              </button>
+            </div>
+          </div>
+
+          <div className={s.field2}>
+            <div className={s.field}>
+              <span className={s.fieldLabel}>Lặp lại</span>
+              <button
+                type="button"
+                className={s.pickerBtn}
+                onClick={() => setRepOpen(true)}
+              >
+                <span className={s.pickerVal}>{repSummary}</span>
+                <PickerChev />
+              </button>
+            </div>
+            <div className={s.field}>
+              <span className={s.fieldLabel}>Thời gian dùng</span>
+              <button
+                type="button"
+                className={s.pickerBtn}
+                onClick={() => setDurOpen(true)}
+              >
+                <span className={s.pickerVal}>{durSummary}</span>
+                <PickerChev />
+              </button>
+            </div>
+          </div>
+
+          <div className={s.field}>
+            <span className={s.fieldLabel}>Ngày bắt đầu</span>
+            <DatePicker
+              value={startDate}
+              onChange={setStartDate}
+              title="Chọn ngày bắt đầu"
+            />
+          </div>
+
+          {times.length > 0 ? (
+            <div className={s.previewBox}>
+              {preview.endDate === null ? (
+                <p>
+                  Uống <strong>{formatNumber(preview.kPerDay)} lần/ngày</strong> (
+                  {times.join(", ")})
+                  {everyDay ? "" : ` ${daysText(effectiveDays)}`}, dùng lâu dài từ{" "}
+                  {formatDate(startDate)}.
+                </p>
+              ) : (
+                <p>
+                  Uống <strong>{formatNumber(preview.kPerDay)} lần/ngày</strong> (
+                  {times.join(", ")})
+                  {everyDay ? "" : ` ${daysText(effectiveDays)}`}, từ{" "}
+                  {formatDate(startDate)} đến {formatDate(preview.endDate)}, tổng{" "}
+                  <strong>{formatNumber(preview.count ?? 0)} lần</strong>.
+                </p>
+              )}
+              {partialToday ? (
+                <p className={s.previewWarn}>
+                  Hôm nay chỉ còn {formatNumber(preview.remainingToday ?? 0)} lần
+                  (các giờ đã qua không tính).
+                  <button
+                    type="button"
+                    className={s.linkBtn}
+                    onClick={() => setStartDate(addDaysISO(vnToday().iso, 1))}
+                  >
+                    Bắt đầu từ ngày mai
+                  </button>
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+
+        <details className={s.safetyDetails}>
+          <summary className={s.safetySummary}>
+            <span className={s.safetySummaryLeft}>
+              <Icon name="shield" />
+              <span>Thông tin an toàn &amp; tồn kho</span>
+            </span>
+            <PickerChev />
           </summary>
 
-          <label className={styles.toggleRow}>
-            <input
-              type="checkbox"
-              name="is_critical"
-              checked={critical}
-              onChange={(e) => setCritical(e.target.checked)}
-            />
-            <span>
-              <strong>Thuốc quan trọng</strong>
-              <br />
-              <span className={styles.md}>
-                Quên liều này có thể nguy hiểm. Người theo dõi sẽ được báo sớm hơn.
-              </span>
-            </span>
-          </label>
+          <div className={s.safetyBody}>
+            <div className={s.switchRow}>
+              <div className={s.switchText}>
+                <span className={s.switchTitle}>Thuốc quan trọng</span>
+                <span className={s.switchSub}>
+                  Quên liều này có thể nguy hiểm. Người theo dõi sẽ được báo sớm hơn.
+                </span>
+              </div>
+              <Switch
+                checked={critical}
+                onChange={setCritical}
+                aria-label="Đánh dấu thuốc quan trọng"
+              />
+            </div>
 
-          <div className={styles.field3}>
-            <label className={styles.field}>
-              <span className={styles.flabel}>Trừ mỗi lần</span>
+            <div>
+              <div className={s.field3}>
+                <label className={s.field}>
+                  <span className={s.fieldLabel}>Trừ mỗi lần</span>
+                  <input
+                    className={s.inp}
+                    name="dose_qty"
+                    inputMode="decimal"
+                    defaultValue={med ? String(med.dose_qty) : "1"}
+                  />
+                </label>
+                <label className={s.field}>
+                  <span className={s.fieldLabel}>Đơn vị</span>
+                  <input
+                    className={s.inp}
+                    name="unit"
+                    placeholder="viên"
+                    defaultValue={med?.unit ?? "viên"}
+                  />
+                </label>
+                <label className={s.field}>
+                  <span className={s.fieldLabel}>Số còn</span>
+                  <input
+                    className={s.inp}
+                    name="stock_qty"
+                    inputMode="decimal"
+                    placeholder="trống"
+                    defaultValue={
+                      med?.stock_qty != null ? String(med.stock_qty) : ""
+                    }
+                  />
+                </label>
+              </div>
+              <p className={s.fieldHint} style={{ marginTop: "6px" }}>
+                Để trống “Số còn” nếu không theo dõi tồn kho.
+              </p>
+            </div>
+
+            {prescriptions.length > 0 ? (
+              <div className={s.field}>
+                <span className={s.fieldLabel}>Thuộc đơn nào</span>
+                <button
+                  type="button"
+                  className={s.pickerBtn}
+                  onClick={() => setRxOpen(true)}
+                >
+                  <span className={s.pickerVal}>{rxLabel}</span>
+                  <PickerChev />
+                </button>
+              </div>
+            ) : null}
+
+            <label className={s.field}>
+              <span className={s.fieldLabel}>Mô tả viên thuốc</span>
               <input
-                className={styles.inp}
-                name="dose_qty"
-                inputMode="decimal"
-                defaultValue={med ? String(med.dose_qty) : "1"}
+                className={s.inp}
+                name="appearance"
+                placeholder="viên tròn trắng, vỉ xanh"
+                defaultValue={med?.appearance ?? ""}
               />
             </label>
-            <label className={styles.field}>
-              <span className={styles.flabel}>Đơn vị</span>
-              <input
-                className={styles.inp}
-                name="unit"
-                placeholder="viên"
-                defaultValue={med?.unit ?? "viên"}
+
+            <label className={s.field}>
+              <span className={s.fieldLabel}>Nếu quên liều</span>
+              <textarea
+                className={s.inp}
+                name="missed_dose_note"
+                rows={2}
+                placeholder="Chép nguyên văn lời dặn của bác sĩ hoặc dược sĩ"
+                defaultValue={med?.missed_dose_note ?? ""}
               />
             </label>
-            <label className={styles.field}>
-              <span className={styles.flabel}>Số còn</span>
-              <input
-                className={styles.inp}
-                name="stock_qty"
-                inputMode="decimal"
-                placeholder="trống"
-                defaultValue={med?.stock_qty != null ? String(med.stock_qty) : ""}
+
+            <label className={s.field}>
+              <span className={s.fieldLabel}>Ghi chú</span>
+              <textarea
+                className={s.inp}
+                name="notes"
+                rows={2}
+                placeholder="Không ghi tên bệnh"
+                defaultValue={med?.notes ?? ""}
               />
             </label>
           </div>
-          <p className={styles.fieldHint}>
-            Để trống “Số còn” nếu không theo dõi tồn kho.
-          </p>
-
-          {prescriptions.length > 0 ? (
-            <label className={styles.field}>
-              <span className={styles.flabel}>Thuộc đơn nào</span>
-              <select
-                className={styles.inp}
-                name="prescription_id"
-                value={rxId}
-                onChange={(e) => setRxId(e.target.value)}
-              >
-                <option value="">Không thuộc đơn</option>
-                {prescriptions.map((rx) => (
-                  <option key={rx.id} value={rx.id}>
-                    {rx.title}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : (
-            <input type="hidden" name="prescription_id" value={rxId} />
-          )}
-
-          <label className={styles.field}>
-            <span className={styles.flabel}>Mô tả viên thuốc</span>
-            <input
-              className={styles.inp}
-              name="appearance"
-              placeholder="viên tròn trắng, vỉ xanh"
-              defaultValue={med?.appearance ?? ""}
-            />
-          </label>
-
-          <label className={styles.field}>
-            <span className={styles.flabel}>Nếu quên liều</span>
-            <textarea
-              className={styles.inp}
-              name="missed_dose_note"
-              rows={2}
-              placeholder="Chép theo lời dặn của bác sĩ hoặc dược sĩ"
-              defaultValue={med?.missed_dose_note ?? ""}
-            />
-          </label>
-
-          <label className={styles.field}>
-            <span className={styles.flabel}>Ghi chú</span>
-            <textarea
-              className={styles.inp}
-              name="notes"
-              rows={2}
-              placeholder="Không ghi tên bệnh"
-              defaultValue={med?.notes ?? ""}
-            />
-          </label>
         </details>
 
-        {state.error ? <p className={styles.errRow}>{state.error}</p> : null}
-
-        <div className={styles.btnRow}>
-          <Link
-            href={rxId ? `/meds/rx/${rxId}` : `/meds?p=${personId}`}
-            prefetch
-            className={styles.sec}
-          >
-            Hủy
-          </Link>
-          <button type="submit" className={styles.go} disabled={pending}>
-            <Icon name="bell" />
-            {pending ? "Đang lưu…" : "Lưu và bật nhắc"}
-          </button>
-        </div>
+        {state.error ? (
+          <p className={s.errBox} role="alert">
+            {state.error}
+          </p>
+        ) : null}
       </form>
 
       {med ? (
-        <form action={stopMed} className={styles.stopForm}>
-          <input type="hidden" name="id" value={med.id} />
-          <input type="hidden" name="person_id" value={personId} />
-          <button type="submit" className={`${styles.sec} ${styles.secDng} ${styles.block}`}>
-            Ngừng thuốc này
-          </button>
-        </form>
+        <div className={s.dangerCard}>
+          <div className={s.dangerTitle}>
+            <Icon name="trash" />
+            <span>Ngừng hoặc xóa thuốc</span>
+          </div>
+          <form action={stopMed}>
+            <input type="hidden" name="id" value={med.id} />
+            <input type="hidden" name="person_id" value={personId} />
+            <Button type="submit" variant="danger">
+              Ngừng thuốc này
+            </Button>
+          </form>
+          {canHardDelete ? (
+            <DangerAction
+              action={deleteMed}
+              fields={{ id: med.id, person_id: personId }}
+              trigger="Xóa hẳn thuốc này"
+              message="Thuốc này chưa có lần uống nào. Xóa hẳn sẽ gỡ bỏ thuốc và lịch nhắc khỏi hệ thống. Không thể hoàn tác. Nếu muốn giữ lịch sử, hãy chọn “Ngừng thuốc”."
+              confirmLabel="Xóa hẳn"
+            />
+          ) : null}
+        </div>
       ) : null}
 
-      {med && canHardDelete ? (
-        <DangerAction
-          action={deleteMed}
-          fields={{ id: med.id, person_id: personId }}
-          trigger="Xóa hẳn thuốc này"
-          message="Thuốc này chưa có lần uống nào. Xóa hẳn sẽ gỡ bỏ thuốc và lịch nhắc khỏi hệ thống. Không thể hoàn tác. Nếu muốn giữ lịch sử, hãy chọn “Ngừng thuốc”."
-          confirmLabel="Xóa hẳn"
-        />
-      ) : null}
+      <div className={s.formSpacer} />
 
-      {/* ===== các bảng chọn (popup) ===== */}
-      <Sheet open={timeOpen} onClose={() => setTimeOpen(false)} title="Giờ nhắc">
-        <div className={styles.chips}>
-          {times.length ? (
-            times.map((t) => (
-              <span key={t} className={`${styles.pill} ${styles.pillOn}`}>
-                {t}
-                <button
-                  type="button"
-                  className={styles.pillX}
-                  aria-label={`Bỏ giờ ${t}`}
-                  onClick={() => setTimes(times.filter((x) => x !== t))}
-                >
-                  ×
-                </button>
-              </span>
-            ))
-          ) : (
-            <span className={styles.hint}>Chưa có giờ nào.</span>
-          )}
-        </div>
-        <div className={styles.addRow}>
-          <TimePicker value={newTime} onChange={setNewTime} />
-          <button type="button" className={styles.addBtn} onClick={addTime} aria-label="Thêm giờ">
-            +
-          </button>
-        </div>
-        <button type="button" className={styles.doneBtn} onClick={() => setTimeOpen(false)}>
-          Xong
-        </button>
+      <StickyFooter>
+        <Button variant="secondary" href={cancelHref} prefetch>
+          Hủy
+        </Button>
+        <Button
+          type="submit"
+          form="med-form"
+          variant="primary"
+          icon={<Icon name="bell" />}
+          disabled={pending}
+        >
+          {pending ? "Đang lưu…" : "Lưu và bật nhắc"}
+        </Button>
+      </StickyFooter>
+
+      {/* ===== Các Bottom Sheet chọn giá trị ===== */}
+      <MultiTimeSheet
+        open={timeOpen}
+        onClose={() => setTimeOpen(false)}
+        times={times}
+        onChange={setTimes}
+      />
+
+      <Sheet
+        open={instrOpen}
+        onClose={() => setInstrOpen(false)}
+        title="Cách dùng theo bữa ăn"
+      >
+        <InsetGroup>
+          {INSTR_OPTS.map((o) => (
+            <InsetRow
+              key={o.v || "none"}
+              title={o.label}
+              trailing={instr === o.v ? <CheckMark /> : null}
+              onClick={() => {
+                setInstr(o.v);
+                setInstrOpen(false);
+              }}
+            />
+          ))}
+        </InsetGroup>
       </Sheet>
 
       <Sheet open={repOpen} onClose={() => setRepOpen(false)} title="Lặp lại">
-        <button
-          type="button"
-          className={everyDay ? `${styles.opt} ${styles.optOn}` : styles.opt}
-          onClick={() => {
-            setEveryDay(true);
-            setDays([1, 2, 3, 4, 5, 6, 7]);
-          }}
-        >
-          <span>Mỗi ngày</span>
-          {everyDay ? <span aria-hidden>✓</span> : null}
-        </button>
-        <button
-          type="button"
-          className={!everyDay ? `${styles.opt} ${styles.optOn}` : styles.opt}
-          onClick={() => setEveryDay(false)}
-        >
-          <span>Ngày cụ thể trong tuần</span>
-          {!everyDay ? <span aria-hidden>✓</span> : null}
-        </button>
+        <InsetGroup>
+          <InsetRow
+            title="Mỗi ngày"
+            trailing={everyDay ? <CheckMark /> : null}
+            onClick={() => {
+              setEveryDay(true);
+              setDays([1, 2, 3, 4, 5, 6, 7]);
+            }}
+          />
+          <InsetRow
+            title="Ngày cụ thể trong tuần"
+            trailing={!everyDay ? <CheckMark /> : null}
+            onClick={() => setEveryDay(false)}
+          />
+        </InsetGroup>
         {!everyDay ? (
-          <div className={styles.sheetDays}>
-            {DOW.map((x) => (
-              <button
-                type="button"
-                key={x.d}
-                className={days.includes(x.d) ? `${styles.sheetDay} ${styles.sheetDayOn}` : styles.sheetDay}
-                onClick={() => toggleDay(x.d)}
-              >
-                {x.label}
-              </button>
-            ))}
+          <div className={s.dayGrid}>
+            {DOW.map((x) => {
+              const on = days.includes(x.d);
+              return (
+                <button
+                  type="button"
+                  key={x.d}
+                  aria-pressed={on}
+                  className={on ? `${s.dayBtn} ${s.dayBtnOn}` : s.dayBtn}
+                  onClick={() => toggleDay(x.d)}
+                >
+                  {x.label}
+                </button>
+              );
+            })}
           </div>
         ) : null}
-        <button type="button" className={styles.doneBtn} onClick={() => setRepOpen(false)}>
-          Xong
-        </button>
+        <div className={s.sheetDone}>
+          <Button variant="primary" onClick={() => setRepOpen(false)}>
+            Xong
+          </Button>
+        </div>
       </Sheet>
 
-      <Sheet open={durOpen} onClose={() => setDurOpen(false)} title="Thời gian dùng">
-        {DUR_OPTS.map(([k, label]) => (
-          <button
-            key={k}
-            type="button"
-            className={durKey === k ? `${styles.opt} ${styles.optOn}` : styles.opt}
-            onClick={() => {
-              setDurKey(k);
-              if (k === "until" && !durEnd) setDurEnd(addDaysISO(startDate, 7));
-            }}
-          >
-            <span>{label}</span>
-            {durKey === k ? <span aria-hidden>✓</span> : null}
-          </button>
-        ))}
+      <Sheet
+        open={durOpen}
+        onClose={() => setDurOpen(false)}
+        title="Thời gian dùng"
+      >
+        <InsetGroup>
+          {DUR_OPTS.map(([k, label]) => (
+            <InsetRow
+              key={k}
+              title={label}
+              trailing={durKey === k ? <CheckMark /> : null}
+              onClick={() => {
+                setDurKey(k);
+                if (k === "until" && !durEnd) setDurEnd(addDaysISO(startDate, 7));
+              }}
+            />
+          ))}
+        </InsetGroup>
         {durKey === "custom" ? (
-          <input
-            className={`${styles.inp} ${styles.extraRow}`}
-            type="number"
-            min={1}
-            placeholder="Số ngày"
-            value={durN}
-            onChange={(e) => setDurN(e.target.value)}
-          />
+          <div style={{ marginTop: "10px" }}>
+            <input
+              className={s.inp}
+              type="number"
+              min={1}
+              placeholder="Nhập số ngày"
+              value={durN}
+              onChange={(e) => setDurN(e.target.value)}
+            />
+          </div>
         ) : null}
         {durKey === "until" ? (
-          <div className={styles.extraRow}>
+          <div style={{ marginTop: "10px" }}>
             <DatePicker
               value={durEnd}
               onChange={setDurEnd}
@@ -509,10 +633,42 @@ export default function MedForm({
             />
           </div>
         ) : null}
-        <button type="button" className={styles.doneBtn} onClick={() => setDurOpen(false)}>
-          Xong
-        </button>
+        <div className={s.sheetDone}>
+          <Button variant="primary" onClick={() => setDurOpen(false)}>
+            Xong
+          </Button>
+        </div>
       </Sheet>
-    </>
+
+      {prescriptions.length > 0 ? (
+        <Sheet
+          open={rxOpen}
+          onClose={() => setRxOpen(false)}
+          title="Thuộc đơn thuốc"
+        >
+          <InsetGroup>
+            <InsetRow
+              title="Không thuộc đơn"
+              trailing={rxId === "" ? <CheckMark /> : null}
+              onClick={() => {
+                setRxId("");
+                setRxOpen(false);
+              }}
+            />
+            {prescriptions.map((rx) => (
+              <InsetRow
+                key={rx.id}
+                title={rx.title}
+                trailing={rxId === rx.id ? <CheckMark /> : null}
+                onClick={() => {
+                  setRxId(rx.id);
+                  setRxOpen(false);
+                }}
+              />
+            ))}
+          </InsetGroup>
+        </Sheet>
+      ) : null}
+    </div>
   );
 }

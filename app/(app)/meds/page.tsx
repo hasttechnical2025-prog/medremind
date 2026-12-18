@@ -19,11 +19,12 @@ import { timeToHHmm } from "@/lib/schedule";
 import { vnToday } from "@/lib/time";
 import type { Medication, PersonOverview } from "@/lib/types";
 import Icon from "../Icon";
+import { Avatar, Badge, Button, InsetGroup, InsetRow } from "../ui";
 import DangerAction from "./DangerAction";
 import CareSection from "./CareSection";
 import AddPerson from "./AddPerson";
 import { deletePerson } from "./actions";
-import styles from "../ui.module.css";
+import s from "./meds.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -47,43 +48,45 @@ function groupDurationText(meds: Medication[]): string {
   return `còn ${formatNumber(d)} ngày`;
 }
 
-function MedCard({ med }: { med: Medication }) {
+function MedInsetRow({ med }: { med: Medication }) {
   const times = (med.schedules ?? [])
-    .filter((s) => s.active)
-    .map((s) => timeToHHmm(s.time_of_day))
+    .filter((sc) => sc.active)
+    .map((sc) => timeToHHmm(sc.time_of_day))
     .sort();
   const stock = stockStatus(med, vnToday().iso);
+  const isLow = stock.level === "low";
+  const metaParts = [
+    med.dose_text,
+    med.appearance,
+    med.instructions ? INSTR_LABEL[med.instructions] : null,
+  ].filter(Boolean);
+
   return (
-    <Link href={`/meds/${med.id}`} prefetch className={styles.medCard}>
-      <div className={styles.medCardMain}>
-        <div className={styles.mn}>
-          <Icon name="pill" className={styles.icoAcc} />
-          {med.name}
-          {med.is_critical ? <span className={styles.critBadge}>Quan trọng</span> : null}
-        </div>
-        <div className={styles.md}>
-          {med.dose_text}
-          {med.appearance ? ` · ${med.appearance}` : ""}
-          {med.instructions ? ` · ${INSTR_LABEL[med.instructions]}` : ""}
-        </div>
-        <div className={styles.medTimes}>
-          {times.length ? times.join(" · ") : "Chưa có giờ nhắc"}
+    <InsetRow
+      href={`/meds/${med.id}`}
+      prefetch
+      icon={<Icon name="pill" />}
+      iconTone={isLow ? "warn" : "acc"}
+      title={
+        <>
+          <span>{med.name}</span>
+          {med.is_critical ? <Badge tone="crit">Quan trọng</Badge> : null}
+        </>
+      }
+      subtitle={metaParts.join(" · ")}
+      extra={
+        <div className={s.medTimeLine}>
+          <span>{times.length ? times.join(" · ") : "Chưa có giờ nhắc"}</span>
           {stock.level !== "none" ? (
-            <span
-              className={
-                stock.level === "low"
-                  ? `${styles.medStock} ${styles.medStockLow}`
-                  : styles.medStock
-              }
-            >
-              <Icon name="box" />
-              còn {formatNumber(med.stock_qty as number)} {med.unit}
+            <span className={isLow ? `${s.stockTag} ${s.stockTagLow}` : s.stockTag}>
+              · còn {formatNumber(med.stock_qty as number)} {med.unit}
+              {isLow ? " (Sắp hết)" : ""}
             </span>
           ) : null}
         </div>
-      </div>
-      <span className={styles.chev} aria-hidden>›</span>
-    </Link>
+      }
+      chevron
+    />
   );
 }
 
@@ -102,56 +105,80 @@ function careText(p: PersonOverview): string {
   return parts.join(" · ");
 }
 
-/** Màn hub: danh sách người uống thuốc. */
-async function HubView({ supabase }: { supabase: Awaited<ReturnType<typeof createClient>> }) {
+/** Màn hub: danh sách người uống thuốc (Grouped Inset List chuẩn native). */
+async function HubView({
+  supabase,
+}: {
+  supabase: Awaited<ReturnType<typeof createClient>>;
+}) {
   const [people, stockMeds] = await Promise.all([
     getPeopleOverview(supabase),
     getStockOverview(supabase),
   ]);
   const today = vnToday().iso;
   const lowCount = stockMeds.filter((m) => stockStatus(m, today).level === "low").length;
+
   return (
-    <>
+    <div className={s.stack}>
       {stockMeds.length > 0 ? (
-        <Link href="/meds/stock" prefetch className={styles.navRow}>
-          <Icon name="track" className={styles.navRowIco} />
-          <span className={styles.navRowMid}>
-            <span className={styles.navRowT}>Theo dõi thuốc</span>
-            <span className={styles.navRowS}>
+        <Link href="/meds/stock" prefetch className={s.highlightRow}>
+          <span className={s.hiIco}>
+            <Icon name="track" />
+          </span>
+          <span className={s.hiMid}>
+            <span className={s.hiTitle}>Theo dõi thuốc</span>
+            <span className={s.hiSub}>
               Xem số còn lại của mọi thuốc
               {lowCount > 0 ? ` · ${formatNumber(lowCount)} sắp hết` : ""}
             </span>
           </span>
-          <span className={styles.chev} aria-hidden>›</span>
+          <svg
+            className={s.hiChev}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2.2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M9 6l6 6-6 6" />
+          </svg>
         </Link>
       ) : null}
+
+      <div className={s.secTitle}>Danh sách gia đình</div>
+
       {people.length === 0 ? (
-        <p className={styles.note}>
-          Chưa có người uống thuốc. Bấm “+ Thêm người uống thuốc” để bắt đầu.
+        <p className={s.emptyNote}>
+          Chưa có người uống thuốc. Bấm “Thêm người uống thuốc” để bắt đầu.
         </p>
       ) : (
-        people.map((p) => (
-          <Link key={p.id} href={`/meds?p=${p.id}`} prefetch className={styles.medCard}>
-            <div className={styles.medCardMain}>
-              <div className={styles.mn}>
-              <Icon name="person" className={styles.icoAcc} />
-              {p.display_name}
-            </div>
-              <div className={styles.md}>{careText(p)}</div>
-            </div>
-            <span className={styles.chev} aria-hidden>›</span>
-          </Link>
-        ))
+        <InsetGroup>
+          {people.map((p) => (
+            <InsetRow
+              key={p.id}
+              href={`/meds?p=${p.id}`}
+              prefetch
+              leading={<Avatar name={p.display_name} muted={p.med_count === 0} />}
+              title={p.display_name}
+              subtitle={careText(p)}
+              chevron
+            />
+          ))}
+        </InsetGroup>
       )}
+
       <AddPerson />
-      <p className={styles.footNote}>
+
+      <p className={s.footNote}>
         Mỗi người uống thuốc có trang riêng: thêm thuốc, giờ nhắc và chọn ai lo thuốc cho họ.
       </p>
-    </>
+    </div>
   );
 }
 
-/** Màn chi tiết một người: thuốc + ai lo thuốc. */
+/** Màn chi tiết một người: thuốc theo đơn + ai lo thuốc + xóa người. */
 async function PersonView({
   supabase,
   personId,
@@ -168,7 +195,6 @@ async function PersonView({
     getCareCandidates(supabase),
   ]);
 
-  // Nhóm theo đơn, giữ thứ tự đơn (mới nhất trước), đơn rỗng vẫn hiện.
   const byRx = new Map<string | null, Medication[]>();
   for (const rx of prescriptions) byRx.set(rx.id, []);
   const loose: Medication[] = [];
@@ -181,54 +207,81 @@ async function PersonView({
   }
 
   return (
-    <>
-      <h2 className={styles.sectionTitle}>
-        <Icon name="person" className={styles.icoAcc} />
-        {personName}
-      </h2>
-
-      <div className={styles.listHead}>
-        <Link href={`/meds/rx/new?p=${personId}`} prefetch className={styles.sec}>
-          <Icon name="rx" />
-          Tạo đơn
-        </Link>
-        <Link href={`/meds/new?p=${personId}`} prefetch className={styles.go}>
-          <Icon name="pill" />
-          Thêm thuốc
-        </Link>
+    <div className={s.stack}>
+      <div className={s.personHero}>
+        <Avatar name={personName} />
+        <div className={s.personHeroMeta}>
+          <h2 className={s.personHeroName}>{personName}</h2>
+          <div className={s.personHeroSub}>
+            {formatNumber(meds.length)} thuốc đang dùng
+            {prescriptions.length > 0
+              ? ` · ${formatNumber(prescriptions.length)} đơn`
+              : ""}
+          </div>
+        </div>
       </div>
 
-      {meds.length === 0 ? (
-        <p className={styles.note}>Chưa có thuốc. Bấm “+ Thêm thuốc” để bắt đầu.</p>
+      <div className={s.actionPair}>
+        <Button
+          variant="secondary"
+          href={`/meds/rx/new?p=${personId}`}
+          prefetch
+          icon={<Icon name="rx" />}
+        >
+          Tạo đơn
+        </Button>
+        <Button
+          variant="primary"
+          href={`/meds/new?p=${personId}`}
+          prefetch
+          icon={<Icon name="plus" />}
+        >
+          Thêm thuốc
+        </Button>
+      </div>
+
+      {meds.length === 0 && prescriptions.length === 0 ? (
+        <p className={s.emptyNote}>
+          Chưa có thuốc. Bấm “Thêm thuốc” để tạo lịch nhắc đầu tiên.
+        </p>
       ) : null}
 
       {prescriptions.map((rx) => {
         const group = byRx.get(rx.id) ?? [];
         return (
-          <section key={rx.id} className={styles.group}>
-            <Link href={`/meds/rx/${rx.id}`} prefetch className={styles.groupHead}>
-              <span>
-                <Icon name="rx" className={styles.icoAcc} />
+          <section key={rx.id} className={s.stack} style={{ gap: "8px" }}>
+            <Link href={`/meds/rx/${rx.id}`} prefetch className={s.secLink}>
+              <span className={s.secLinkLeft}>
+                <Icon name="rx" />
                 {rx.title}
-                {group.length ? ` · ${groupDurationText(group)}` : " · chưa có thuốc"}
               </span>
-              <span className={styles.chev} aria-hidden>›</span>
+              <span className={s.secLinkMeta}>
+                {group.length ? groupDurationText(group) : "Chưa có thuốc"} ›
+              </span>
             </Link>
-            {group.map((m) => (
-              <MedCard key={m.id} med={m} />
-            ))}
+            {group.length ? (
+              <InsetGroup>
+                {group.map((m) => (
+                  <MedInsetRow key={m.id} med={m} />
+                ))}
+              </InsetGroup>
+            ) : (
+              <p className={s.emptyNote}>
+                Đơn chưa có thuốc. Bấm vào tiêu đề đơn để thêm thuốc.
+              </p>
+            )}
           </section>
         );
       })}
 
       {loose.length ? (
-        <section className={styles.group}>
-          <div className={styles.groupHead}>
-            <span>Không thuộc đơn</span>
-          </div>
-          {loose.map((m) => (
-            <MedCard key={m.id} med={m} />
-          ))}
+        <section className={s.stack} style={{ gap: "8px" }}>
+          <div className={s.secTitle}>Không thuộc đơn</div>
+          <InsetGroup>
+            {loose.map((m) => (
+              <MedInsetRow key={m.id} med={m} />
+            ))}
+          </InsetGroup>
         </section>
       ) : null}
 
@@ -239,29 +292,25 @@ async function PersonView({
         candidates={candidates}
       />
 
-      <div className={styles.adminWrap}>
-        <div className={styles.careGrp}>
-          <div className={styles.sectionTitle}>
-            <Icon name="trash" className={styles.icoBad} />
-            Xóa người uống thuốc
-          </div>
-          <p className={styles.careNote}>
-            Xóa “{personName}” sẽ xóa luôn toàn bộ thuốc và lịch sử uống của người này. Không khôi
-            phục được. Thường chỉ dùng để dọn dữ liệu thử.
-          </p>
-          <div className={styles.careBody}>
-            <DangerAction
-              action={deletePerson}
-              fields={{ id: personId }}
-              trigger={`Xóa người “${personName}”`}
-              message={`Xóa hẳn “${personName}” cùng mọi thuốc và lịch sử uống? Không thể hoàn tác. Gõ đúng tên bên dưới để xác nhận.`}
-              confirmLabel="Xóa hẳn người này"
-              requireType={personName}
-            />
-          </div>
+      <div className={s.dangerCard}>
+        <div className={s.dangerTitle}>
+          <Icon name="trash" />
+          <span>Xóa người uống thuốc</span>
         </div>
+        <p className={s.dangerDesc}>
+          Xóa “{personName}” sẽ xóa luôn toàn bộ thuốc và lịch sử uống của người này.
+          Không khôi phục được. Thường chỉ dùng để dọn dữ liệu thử.
+        </p>
+        <DangerAction
+          action={deletePerson}
+          fields={{ id: personId }}
+          trigger={`Xóa người “${personName}”`}
+          message={`Xóa hẳn “${personName}” cùng mọi thuốc và lịch sử uống? Không thể hoàn tác. Gõ đúng tên bên dưới để xác nhận.`}
+          confirmLabel="Xóa hẳn người này"
+          requireType={personName}
+        />
       </div>
-    </>
+    </div>
   );
 }
 
@@ -283,6 +332,10 @@ export default async function MedsPage({
   if (!person) redirect("/meds");
 
   return (
-    <PersonView supabase={supabase} personId={person.id} personName={person.display_name} />
+    <PersonView
+      supabase={supabase}
+      personId={person.id}
+      personName={person.display_name}
+    />
   );
 }

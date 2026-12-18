@@ -5,35 +5,71 @@ import type { DoseEvent } from "@/lib/types";
 import {
   adherenceBadge,
   adherenceSummary,
+  type BadgeKind,
   type HistoryLevel,
+  type HistorySummary,
 } from "@/lib/doseStatus";
-import { formatDate, formatLongDate } from "@/lib/format";
+import {
+  formatDate,
+  formatLongDate,
+  formatNumber,
+  formatTime,
+} from "@/lib/format";
 import Icon from "../Icon";
-import HistoryDoseRow from "./HistoryDoseRow";
-import styles from "../ui.module.css";
+import {
+  Avatar,
+  Badge,
+  Button,
+  InsetGroup,
+  InsetRow,
+  SlideView,
+  type AvatarTone,
+  type BadgeTone,
+  type IconBoxTone,
+} from "../ui";
+import HistoryActionSheet from "./HistoryActionSheet";
+import s from "./history.module.css";
 
 export type HistoryPerson = { id: string; name: string; doses: DoseEvent[] };
 
 const WINDOW_DAYS = 30;
 
-// Màu + icon đầu thẻ theo mức tuân thủ (đỏ=bỏ lỡ, vàng=trễ/sớm, teal=đúng giờ, xám=chưa có).
-const TONE: Record<HistoryLevel, { color: string; sub: string; icon: string }> = {
-  bad: { color: "var(--bad)", sub: "var(--bad)", icon: "alert" },
-  warn: { color: "var(--warn)", sub: "var(--warn)", icon: "clock" },
-  ok: { color: "var(--acc)", sub: "var(--mute)", icon: "check" },
-  none: { color: "var(--mute)", sub: "var(--mute)", icon: "clock" },
+const TONE: Record<
+  HistoryLevel,
+  { color: string; sub: string; ava: AvatarTone }
+> = {
+  bad: { color: "var(--bad)", sub: "var(--bad)", ava: "bad" },
+  warn: { color: "var(--warn)", sub: "var(--warn)", ava: "warn" },
+  ok: { color: "var(--acc)", sub: "var(--mute)", ava: "acc" },
+  none: { color: "var(--sec-bd)", sub: "var(--mute)", ava: "mute" },
 };
 const RANK: Record<HistoryLevel, number> = { bad: 0, warn: 1, ok: 2, none: 3 };
 
-type Group = { key: string; header: string; rows: DoseEvent[] };
+function mapBadgeTone(kind: BadgeKind): BadgeTone {
+  if (kind === "ok") return "ok";
+  if (kind === "bad") return "late";
+  if (kind === "late" || kind === "due") return "due";
+  return "mute";
+}
 
-function groupByDate(doses: DoseEvent[]): Group[] {
-  const groups: Group[] = [];
+function mapIconTone(kind: BadgeKind): IconBoxTone {
+  if (kind === "ok") return "acc";
+  if (kind === "bad") return "bad";
+  if (kind === "late" || kind === "due") return "warn";
+  return "mute";
+}
+
+type DateGroup = { key: string; header: string; rows: DoseEvent[] };
+
+function groupByDate(doses: DoseEvent[], todayKey: string): DateGroup[] {
+  const groups: DateGroup[] = [];
   for (const r of doses) {
     const key = formatDate(r.scheduled_at);
     let g = groups.find((x) => x.key === key);
     if (!g) {
-      g = { key, header: formatLongDate(r.scheduled_at), rows: [] };
+      const header =
+        key === todayKey ? `Hôm nay · ${key}` : formatLongDate(r.scheduled_at);
+      g = { key, header, rows: [] };
       groups.push(g);
     }
     g.rows.push(r);
@@ -41,8 +77,7 @@ function groupByDate(doses: DoseEvent[]): Group[] {
   return groups;
 }
 
-// Tóm tắt một ngày cho đầu mục gập: chỉ ĐẾM (không phán xét y khoa). Ví dụ:
-// "3 liều · Trễ 2 · Sớm 1" hoặc "2 liều · Đúng giờ".
+// Tóm tắt một ngày cho thanh tiêu đề dính đỉnh: chỉ ĐẾM (không phán xét y khoa).
 function dayMini(rows: DoseEvent[]): string {
   let ok = 0;
   let late = 0;
@@ -57,13 +92,134 @@ function dayMini(rows: DoseEvent[]): string {
   }
   const total = ok + late + early + missed;
   const parts: string[] = [];
-  if (missed > 0) parts.push(`Bỏ lỡ ${missed}`);
-  if (late > 0) parts.push(`Trễ ${late}`);
-  if (early > 0) parts.push(`Sớm ${early}`);
-  return `${total} liều · ${parts.length ? parts.join(" · ") : "Đúng giờ"}`;
+  if (missed > 0) parts.push(`Bỏ lỡ ${formatNumber(missed)}`);
+  if (late > 0) parts.push(`Trễ ${formatNumber(late)}`);
+  if (early > 0) parts.push(`Sớm ${formatNumber(early)}`);
+  return `${formatNumber(total)} liều · ${parts.length ? parts.join(" · ") : "Đúng giờ"}`;
 }
 
-/** Tab Lịch sử: danh sách người, bấm xổ ra lịch sử theo ngày (một thẻ mở tại một lúc). */
+function PersonHistoryBody({
+  doses,
+  recent,
+  hasOlder,
+  summary,
+  todayKey,
+  isAdmin,
+  showAll,
+  inRootTab,
+  onToggleAll,
+  onSelectDose,
+}: {
+  doses: DoseEvent[];
+  recent: DoseEvent[];
+  hasOlder: boolean;
+  summary: HistorySummary;
+  todayKey: string;
+  isAdmin: boolean;
+  showAll: boolean;
+  inRootTab: boolean;
+  onToggleAll: () => void;
+  onSelectDose: (dose: DoseEvent) => void;
+}) {
+  const shown = showAll ? doses : recent;
+  const groups = useMemo(() => groupByDate(shown, todayKey), [shown, todayKey]);
+
+  return (
+    <div className={s.stack}>
+      <div className={s.sumCard}>
+        <div className={s.sumLeft}>
+          <div className={s.sumTitle}>
+            {formatNumber(WINDOW_DAYS)} ngày gần nhất
+          </div>
+          <div className={s.sumSub}>{summary.label}</div>
+        </div>
+        <span className={s.sumCount}>{formatNumber(summary.total)} lần</span>
+      </div>
+
+      {groups.length === 0 ? (
+        <p className={s.emptyNote}>
+          {hasOlder
+            ? `Không có lần nào trong ${formatNumber(WINDOW_DAYS)} ngày gần đây.`
+            : "Chưa có lần uống nào được ghi nhận."}
+        </p>
+      ) : (
+        groups.map((g) => (
+          <section key={g.key} className={s.dateSection}>
+            <div
+              className={
+                inRootTab ? `${s.dateSticky} ${s.dateStickyRoot}` : s.dateSticky
+              }
+            >
+              <span className={s.dateLbl}>{g.header}</span>
+              <span className={s.dateMini}>{dayMini(g.rows)}</span>
+            </div>
+
+            <InsetGroup>
+              {g.rows.map((d) => {
+                const badge = adherenceBadge(d.status, d.scheduled_at, d.taken_at);
+                const icoName =
+                  badge.kind === "ok"
+                    ? "check"
+                    : badge.kind === "bad"
+                      ? "alert"
+                      : "clock";
+                const canAdmin =
+                  isAdmin && (d.status === "taken" || d.status === "missed");
+                const sub = d.taken_at
+                  ? `Uống lúc ${formatTime(d.taken_at)} · lịch ${formatTime(d.scheduled_at)}`
+                  : `Lịch ${formatTime(d.scheduled_at)}`;
+
+                return (
+                  <InsetRow
+                    key={d.id}
+                    icon={<Icon name={icoName} />}
+                    iconTone={mapIconTone(badge.kind)}
+                    title={d.medication.name}
+                    subtitle={sub}
+                    trailing={
+                      <>
+                        <Badge tone={mapBadgeTone(badge.kind)}>
+                          {badge.label}
+                        </Badge>
+                        {canAdmin ? (
+                          <span className={s.moreIcon} aria-hidden="true">
+                            <Icon name="more" />
+                          </span>
+                        ) : null}
+                      </>
+                    }
+                    onClick={canAdmin ? () => onSelectDose(d) : undefined}
+                    aria-label={
+                      canAdmin
+                        ? `Thao tác với ${d.medication.name}, ${badge.label}`
+                        : undefined
+                    }
+                  />
+                );
+              })}
+            </InsetGroup>
+          </section>
+        ))
+      )}
+
+      {hasOlder ? (
+        <Button variant="secondary" onClick={onToggleAll}>
+          {showAll
+            ? `Thu gọn (${formatNumber(WINDOW_DAYS)} ngày gần đây)`
+            : `Xem toàn bộ (${formatNumber(doses.length)} lần)`}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * Tab Lịch sử chuẩn App Native (UIDesignSpec §4, §5):
+ * - 1 người: vào thẳng chi tiết lịch sử theo ngày (sticky date header + InsetGroup).
+ * - Nhiều người: danh sách người dạng thẻ phẳng (InsetGroup, không chip tràn ngang)
+ *   -> bấm người trượt ngang 0ms qua SlideView.
+ * - Admin bấm dòng liều -> mở Bottom Sheet sửa giờ / gỡ xác nhận / gửi lại nhắc.
+ */
 export default function HistoryRoster({
   people,
   isAdmin,
@@ -72,6 +228,7 @@ export default function HistoryRoster({
   isAdmin: boolean;
 }) {
   const now = useMemo(() => new Date(), []);
+  const todayKey = useMemo(() => formatDate(now), [now]);
 
   const rows = useMemo(() => {
     const startMs = now.getTime() - WINDOW_DAYS * 86400000;
@@ -90,163 +247,113 @@ export default function HistoryRoster({
       .sort((a, b) => RANK[a.summary.level] - RANK[b.summary.level]);
   }, [people, now]);
 
-  // Mặc định mở: 1 người thì mở luôn; nhiều người thì mở người có bỏ lỡ/trễ đầu tiên.
-  const defaultOpen =
-    people.length === 1
-      ? (rows[0]?.id ?? null)
-      : (rows.find(
-          (r) => r.summary.level === "bad" || r.summary.level === "warn",
-        )?.id ?? null);
-
-  const [openId, setOpenId] = useState<string | null>(defaultOpen);
+  const [activePersonId, setActivePersonId] = useState<string | null>(null);
   const [allIds, setAllIds] = useState<Set<string>>(() => new Set());
-  // Chỉ MỘT liều mở "⋯" tại một lúc trong toàn danh sách.
-  const [openRowId, setOpenRowId] = useState<string | null>(null);
-  // Gập theo ngày: mặc định ngày mới nhất (index 0) mở, ngày cũ thu lại; người dùng tự gập/mở.
-  const [dayOverride, setDayOverride] = useState<Record<string, boolean>>({});
-  const isDayOpen = (key: string, index: number) =>
-    key in dayOverride ? dayOverride[key] : index === 0;
-  const toggleDay = (key: string, index: number) => {
-    setOpenRowId(null);
-    setDayOverride((o) => ({ ...o, [key]: !(key in o ? o[key] : index === 0) }));
-  };
+  const [selectedDose, setSelectedDose] = useState<{
+    dose: DoseEvent;
+    personName: string;
+  } | null>(null);
+
+  function toggleAll(personId: string) {
+    setAllIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(personId)) next.delete(personId);
+      else next.add(personId);
+      return next;
+    });
+  }
+
+  // Chế độ 1 người: vào thẳng chi tiết lịch sử, đồng bộ với tab Hôm nay.
+  if (rows.length === 1) {
+    const only = rows[0];
+    return (
+      <>
+        <PersonHistoryBody
+          doses={only.doses}
+          recent={only.recent}
+          hasOlder={only.hasOlder}
+          summary={only.summary}
+          todayKey={todayKey}
+          isAdmin={isAdmin}
+          showAll={allIds.has(only.id)}
+          inRootTab
+          onToggleAll={() => toggleAll(only.id)}
+          onSelectDose={(dose) =>
+            setSelectedDose({ dose, personName: only.name })
+          }
+        />
+        <HistoryActionSheet
+          dose={selectedDose?.dose ?? null}
+          personName={selectedDose?.personName ?? ""}
+          onClose={() => setSelectedDose(null)}
+        />
+      </>
+    );
+  }
+
+  const activeRow = activePersonId
+    ? rows.find((r) => r.id === activePersonId) ?? null
+    : null;
 
   return (
-    <div className={styles.roster}>
-      {rows.map((r) => {
-        const open = r.id === openId;
-        const showAll = allIds.has(r.id);
-        const tone = TONE[r.summary.level];
-        const groups = groupByDate(showAll ? r.doses : r.recent);
-        return (
-          <div
-            key={r.id}
-            className={open ? `${styles.pCard} ${styles.pOpen}` : styles.pCard}
-          >
-            <span
-              className={styles.pBar}
-              style={{ background: tone.color }}
-              aria-hidden
+    <div className={s.stack}>
+      <div className={s.secTitle}>Theo từng người</div>
+
+      <InsetGroup>
+        {rows.map((r) => {
+          const tone = TONE[r.summary.level];
+          return (
+            <InsetRow
+              key={r.id}
+              statusColor={tone.color}
+              leading={<Avatar name={r.name} tone={tone.ava} />}
+              title={r.name}
+              subtitle={
+                <span style={{ color: tone.sub }}>{r.summary.label}</span>
+              }
+              trailing={
+                r.doses.length > 0 ? (
+                  <span className={s.totalLabel}>
+                    {formatNumber(r.doses.length)} lần
+                  </span>
+                ) : null
+              }
+              chevron
+              onClick={() => setActivePersonId(r.id)}
             />
-            <button
-              type="button"
-              className={styles.pHead}
-              aria-expanded={open}
-              onClick={() => {
-                setOpenRowId(null);
-                setOpenId(open ? null : r.id);
-              }}
-            >
-              <span className={styles.pIcon} style={{ background: tone.color }}>
-                <Icon name={tone.icon} className={styles.icoPlain} />
-              </span>
-              <span className={styles.pMid}>
-                <span className={styles.pName}>{r.name}</span>
-                <span className={styles.pSub} style={{ color: tone.sub }}>
-                  {r.summary.label}
-                </span>
-              </span>
-              <span className={styles.pRight}>
-                {r.doses.length > 0 ? (
-                  <span className={styles.pTotal}>{r.doses.length} lần</span>
-                ) : null}
-                <svg
-                  className={styles.pChev}
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden
-                >
-                  <path d="M9 6l6 6-6 6" />
-                </svg>
-              </span>
-            </button>
+          );
+        })}
+      </InsetGroup>
 
-            {open ? (
-              <div className={styles.pBody}>
-                {groups.length === 0 ? (
-                  <p className={styles.note}>
-                    {r.hasOlder
-                      ? `Không có lần nào trong ${WINDOW_DAYS} ngày gần đây.`
-                      : "Chưa có lần uống nào."}
-                  </p>
-                ) : (
-                  groups.map((g, gi) => {
-                    const dayKey = `${r.id}|${g.key}`;
-                    const dOpen = isDayOpen(dayKey, gi);
-                    return (
-                    <section
-                      key={g.key}
-                      className={dOpen ? `${styles.dGroup} ${styles.dOpen}` : styles.dGroup}
-                    >
-                      <button
-                        type="button"
-                        className={styles.dBtn}
-                        aria-expanded={dOpen}
-                        onClick={() => toggleDay(dayKey, gi)}
-                      >
-                        <svg
-                          className={styles.dChev}
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth={2.2}
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden
-                        >
-                          <path d="M9 6l6 6-6 6" />
-                        </svg>
-                        <span className={styles.dLbl}>{g.header}</span>
-                        <span className={styles.dMini}>{dayMini(g.rows)}</span>
-                      </button>
-                      {dOpen
-                        ? g.rows.map((d) => (
-                            <HistoryDoseRow
-                              key={d.id}
-                              dose={d}
-                              isAdmin={isAdmin}
-                              open={openRowId === d.id}
-                              onToggle={() =>
-                                setOpenRowId((cur) =>
-                                  cur === d.id ? null : d.id,
-                                )
-                              }
-                              onClose={() => setOpenRowId(null)}
-                            />
-                          ))
-                        : null}
-                    </section>
-                    );
-                  })
-                )}
+      <SlideView
+        open={activeRow != null}
+        onClose={() => setActivePersonId(null)}
+        backLabel="Lịch sử"
+        title={activeRow?.name ?? ""}
+      >
+        {activeRow ? (
+          <PersonHistoryBody
+            doses={activeRow.doses}
+            recent={activeRow.recent}
+            hasOlder={activeRow.hasOlder}
+            summary={activeRow.summary}
+            todayKey={todayKey}
+            isAdmin={isAdmin}
+            showAll={allIds.has(activeRow.id)}
+            inRootTab={false}
+            onToggleAll={() => toggleAll(activeRow.id)}
+            onSelectDose={(dose) =>
+              setSelectedDose({ dose, personName: activeRow.name })
+            }
+          />
+        ) : null}
+      </SlideView>
 
-                {r.hasOlder ? (
-                  <button
-                    type="button"
-                    className={styles.moreBtn}
-                    onClick={() =>
-                      setAllIds((prev) => {
-                        const next = new Set(prev);
-                        if (next.has(r.id)) next.delete(r.id);
-                        else next.add(r.id);
-                        return next;
-                      })
-                    }
-                  >
-                    {showAll
-                      ? `Thu gọn (${WINDOW_DAYS} ngày gần đây)`
-                      : `Xem toàn bộ (${r.doses.length} lần)`}
-                  </button>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
-        );
-      })}
+      <HistoryActionSheet
+        dose={selectedDose?.dose ?? null}
+        personName={selectedDose?.personName ?? ""}
+        onClose={() => setSelectedDose(null)}
+      />
     </div>
   );
 }

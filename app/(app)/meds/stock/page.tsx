@@ -7,56 +7,67 @@ import { stockStatus, type StockLevel } from "@/lib/stock";
 import { formatNumber, formatDate } from "@/lib/format";
 import { vnToday } from "@/lib/time";
 import Icon from "../../Icon";
-import styles from "../../ui.module.css";
+import { Badge, InsetGroup, InsetRow, type BadgeTone, type IconBoxTone } from "../../ui";
+import s from "../meds.module.css";
 
 export const dynamic = "force-dynamic";
 
-const BADGE: Record<StockLevel, string> = {
+const BADGE_LABEL: Record<StockLevel, string> = {
   ok: "Đủ dùng",
   low: "Sắp hết",
   none: "Chưa theo dõi",
 };
 
-function StockRow({ med, today }: { med: StockMed; today: string }) {
-  const s = stockStatus(med, today);
-  const sub = [med.appearance, med.dose_text].filter(Boolean).join(" · ");
-  const barCls =
-    s.level === "low" ? styles.stkMedLow : s.level === "none" ? styles.stkMedNone : "";
-  const qtyCls =
-    s.level === "low" ? styles.stkQtyLow : s.level === "none" ? styles.stkQtyNa : "";
-  const bdgCls =
-    s.level === "low" ? styles.stkBdgLow : s.level === "none" ? styles.stkBdgNa : styles.stkBdgOk;
+const BADGE_TONE: Record<StockLevel, BadgeTone> = {
+  ok: "ok",
+  low: "due",
+  none: "mute",
+};
+
+const ICON_TONE: Record<StockLevel, IconBoxTone> = {
+  ok: "acc",
+  low: "warn",
+  none: "mute",
+};
+
+const EDGE_COLOR: Record<StockLevel, string> = {
+  ok: "var(--acc)",
+  low: "var(--warn)",
+  none: "var(--sec-bd)",
+};
+
+function StockInsetRow({ med, today }: { med: StockMed; today: string }) {
+  const st = stockStatus(med, today);
+  const qtyText =
+    st.level === "none"
+      ? "Chưa nhập số còn lại"
+      : `Còn ${formatNumber(med.stock_qty as number)} ${med.unit}`;
+  let etaText = "";
+  if (st.level !== "none") {
+    if (st.untilISO) {
+      etaText = `đủ dùng đến ~${formatDate(st.untilISO)}${
+        st.level === "low" && st.daysLeft != null
+          ? ` (${formatNumber(st.daysLeft)} ngày)`
+          : ""
+      }`;
+    } else if (st.level === "low") {
+      etaText = "kiểm tra để mua kịp";
+    }
+  }
+  const subParts = [qtyText, etaText].filter(Boolean);
 
   return (
-    <div className={`${styles.stkMed} ${barCls}`}>
-      <span className={styles.stkBar} aria-hidden />
-      <div className={styles.stkTop}>
-        <div className={styles.stkName}>{med.name}</div>
-        <div className={`${styles.stkQty} ${qtyCls}`}>
-          {s.level === "none"
-            ? "chưa nhập"
-            : `còn ${formatNumber(med.stock_qty as number)} ${med.unit}`}
-        </div>
-      </div>
-      {sub ? <div className={styles.stkSub}>{sub}</div> : null}
-      <div className={styles.stkFoot}>
-        <span className={`${styles.stkBdg} ${bdgCls}`}>{BADGE[s.level]}</span>
-        {s.level === "none" ? (
-          <Link href={`/meds/${med.id}`} prefetch className={styles.stkAddLink}>
-            Nhập số còn lại ›
-          </Link>
-        ) : s.untilISO ? (
-          <span className={styles.stkEta}>
-            đủ dùng đến ~{formatDate(s.untilISO)}
-            {s.level === "low" && s.daysLeft != null
-              ? ` (${formatNumber(s.daysLeft)} ngày)`
-              : ""}
-          </span>
-        ) : s.level === "low" ? (
-          <span className={styles.stkEta}>kiểm tra để mua kịp</span>
-        ) : null}
-      </div>
-    </div>
+    <InsetRow
+      href={`/meds/${med.id}`}
+      prefetch
+      statusColor={EDGE_COLOR[st.level]}
+      icon={<Icon name="box" />}
+      iconTone={ICON_TONE[st.level]}
+      title={med.name}
+      subtitle={subParts.join(" · ")}
+      trailing={<Badge tone={BADGE_TONE[st.level]}>{BADGE_LABEL[st.level]}</Badge>}
+      chevron
+    />
   );
 }
 
@@ -74,7 +85,6 @@ export default async function StockPage({
   const today = vnToday().iso;
   const meds = await getStockOverview(supabase);
 
-  // Danh sách người (để lọc), theo thứ tự xuất hiện.
   const people: { id: string; name: string }[] = [];
   const seen = new Set<string>();
   for (const m of meds) {
@@ -88,7 +98,6 @@ export default async function StockPage({
   const shown = activeP ? meds.filter((m) => m.person_id === activeP) : meds;
   const lowCount = shown.filter((m) => stockStatus(m, today).level === "low").length;
 
-  // Nhóm thuốc theo người, giữ thứ tự người.
   const byPerson = new Map<string, StockMed[]>();
   for (const m of shown) {
     const arr = byPerson.get(m.person_id);
@@ -97,18 +106,13 @@ export default async function StockPage({
   }
 
   return (
-    <>
-      <h2 className={styles.sectionTitle}>
-        <Icon name="track" className={styles.icoAcc} />
-        Theo dõi thuốc
-      </h2>
-
+    <div className={s.stack}>
       {people.length > 1 ? (
-        <div className={styles.stkFilters}>
+        <div className={s.filterRow}>
           <Link
             href="/meds/stock"
             prefetch
-            className={activeP ? styles.stkChip : `${styles.stkChip} ${styles.stkChipOn}`}
+            className={activeP ? s.filterChip : `${s.filterChip} ${s.filterChipOn}`}
           >
             Tất cả
           </Link>
@@ -118,7 +122,9 @@ export default async function StockPage({
               href={`/meds/stock?p=${pp.id}`}
               prefetch
               className={
-                activeP === pp.id ? `${styles.stkChip} ${styles.stkChipOn}` : styles.stkChip
+                activeP === pp.id
+                  ? `${s.filterChip} ${s.filterChipOn}`
+                  : s.filterChip
               }
             >
               {pp.name}
@@ -128,36 +134,36 @@ export default async function StockPage({
       ) : null}
 
       {lowCount > 0 ? (
-        <div className={styles.stkAlert}>
+        <div className={s.warnBanner}>
           <Icon name="alertTri" />
-          <div>
-            <b>
-              {formatNumber(lowCount)} thuốc sắp hết.
-            </b>{" "}
-            Nên mua thêm.
-          </div>
+          <span>
+            <strong>{formatNumber(lowCount)} thuốc sắp hết.</strong> Nên chuẩn bị mua
+            thêm.
+          </span>
         </div>
       ) : null}
 
       {meds.length === 0 ? (
-        <p className={styles.note}>Chưa có thuốc nào. Thêm thuốc ở trang từng người uống.</p>
+        <p className={s.emptyNote}>
+          Chưa có thuốc nào. Thêm thuốc ở trang từng người uống.
+        </p>
       ) : null}
 
       {[...byPerson.entries()].map(([pid, list]) => (
-        <section key={pid} className={styles.stkGroup}>
-          {!activeP ? (
-            <div className={styles.stkPhead}>{list[0].person_name}</div>
-          ) : null}
-          {list.map((m) => (
-            <StockRow key={m.id} med={m} today={today} />
-          ))}
+        <section key={pid} className={s.stack} style={{ gap: "8px" }}>
+          {!activeP ? <div className={s.secTitle}>{list[0].person_name}</div> : null}
+          <InsetGroup>
+            {list.map((m) => (
+              <StockInsetRow key={m.id} med={m} today={today} />
+            ))}
+          </InsetGroup>
         </section>
       ))}
 
-      <p className={styles.footNote}>
-        Màn này chỉ để xem. Sửa số còn lại ở trang từng thuốc. App không gợi ý liều — chỉ hiện con
-        số và nhắc mua.
+      <p className={s.footNote}>
+        Chạm vào một thuốc để cập nhật số còn lại. App không gợi ý liều — chỉ hiển thị
+        con số và nhắc mua.
       </p>
-    </>
+    </div>
   );
 }
