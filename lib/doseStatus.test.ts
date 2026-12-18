@@ -6,6 +6,7 @@ import {
   buoiLabel,
   personTodayStatus,
   slotConfirmState,
+  todayHeroSummary,
 } from "./doseStatus";
 
 describe("slotConfirmState", () => {
@@ -236,5 +237,75 @@ describe("adherenceSummary", () => {
     );
     expect(s.level).toBe("none");
     expect(s.total).toBe(0);
+  });
+});
+
+describe("todayHeroSummary", () => {
+  const d = (
+    scheduled_at: string,
+    status: "scheduled" | "taken" | "missed" | "skipped",
+    taken_at: string | null = null,
+  ) => ({ scheduled_at, status, taken_at });
+
+  // 18:13 giờ VN = 11:13 UTC
+  const now = new Date("2026-12-18T11:13:00Z");
+
+  it("chỉ còn cữ sắp tới -> hiện giờ cữ tiếp theo, không báo chưa xác nhận", () => {
+    const r = todayHeroSummary(
+      [
+        d("2026-12-17T23:40:00Z", "taken", "2026-12-17T23:43:00Z"), // 06:40 VN
+        d("2026-12-17T23:50:00Z", "taken", "2026-12-18T00:01:00Z"), // 06:50 VN
+        d("2026-12-18T12:30:00Z", "scheduled"), // 19:30 VN (sắp tới)
+      ],
+      now,
+    );
+    expect(r).toEqual({
+      tone: "ok",
+      lead: "Cữ tiếp theo lúc 19:30",
+      sub: "Còn 1 loại hôm nay",
+    });
+  });
+
+  it("đang đến giờ uống -> báo Đến giờ uống", () => {
+    const r = todayHeroSummary(
+      [
+        d("2026-12-18T11:00:00Z", "scheduled"), // 18:00 VN (trễ 13' -> đang đến giờ)
+        d("2026-12-18T12:30:00Z", "scheduled"), // 19:30 VN
+      ],
+      now,
+    );
+    expect(r.tone).toBe("due");
+    expect(r.lead).toBe("Đến giờ uống · 18:00");
+    expect(r.sub).toBe("1 loại cần xác nhận · Cữ tới 19:30");
+  });
+
+  it("quá giờ >30 phút -> báo Trễ cữ chưa xác nhận", () => {
+    const r = todayHeroSummary(
+      [d("2026-12-18T10:30:00Z", "scheduled")], // 17:30 VN (trễ 43')
+      now,
+    );
+    expect(r.tone).toBe("bad");
+    expect(r.lead).toBe("Trễ cữ 17:30 chưa xác nhận");
+  });
+
+  it("có bỏ lỡ và còn cữ sắp tới -> phân tách rõ", () => {
+    const r = todayHeroSummary(
+      [
+        d("2026-12-17T23:40:00Z", "taken", "2026-12-17T23:43:00Z"),
+        d("2026-12-17T23:50:00Z", "missed"),
+        d("2026-12-18T12:30:00Z", "scheduled"), // 19:30 VN
+      ],
+      now,
+    );
+    expect(r.tone).toBe("bad");
+    expect(r.lead).toBe("1 loại bỏ lỡ · Cữ tới 19:30");
+  });
+
+  it("đã uống đủ -> Đã uống đủ hôm nay", () => {
+    const r = todayHeroSummary(
+      [d("2026-12-17T23:40:00Z", "taken", "2026-12-17T23:43:00Z")],
+      now,
+    );
+    expect(r).toEqual({ tone: "ok", lead: "Đã uống đủ hôm nay", sub: null });
   });
 });

@@ -10,6 +10,7 @@ import {
 import {
   buoiInfo,
   slotConfirmState,
+  todayHeroSummary,
   type BuoiKey,
   type ConfirmState,
 } from "@/lib/doseStatus";
@@ -452,10 +453,13 @@ export default function TodayView({
   }
 
   const pct = Math.round((done / total) * 100);
-  const lead =
-    done === total
-      ? "Đã uống đủ hôm nay"
-      : `Còn ${formatNumber(total - done)} loại chưa xác nhận`;
+  const hero = todayHeroSummary(doses, now, missedAfterMinutes);
+  const leadClass =
+    hero.tone === "bad"
+      ? `${s.sumLead} ${s.sumLeadBad}`
+      : hero.tone === "due"
+        ? `${s.sumLead} ${s.sumLeadDue}`
+        : s.sumLead;
   const nowHHmm = formatTime(now);
   const todayStr = formatDate(now);
 
@@ -476,8 +480,11 @@ export default function TodayView({
           {formatNumber(done)}/{formatNumber(total)}
         </div>
         <div className={s.sumMeta}>
-          <div className={s.sumLead}>{lead}</div>
-          <ProgressBar value={pct} />
+          <div className={leadClass}>{hero.lead}</div>
+          {hero.sub ? <div className={s.sumSub}>{hero.sub}</div> : null}
+          <div className={hero.sub ? undefined : s.sumBarWrap}>
+            <ProgressBar value={pct} />
+          </div>
         </div>
       </div>
 

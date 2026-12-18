@@ -1,5 +1,5 @@
 import { diffMinutes } from "./time";
-import { formatTime } from "./format";
+import { formatNumber, formatTime } from "./format";
 import type { DoseEvent } from "./types";
 
 export type BadgeKind = "ok" | "late" | "due" | "bad" | "mute";
@@ -196,4 +196,104 @@ export function personTodayStatus(
   else label = `Sắp tới — ${t}${more}`;
 
   return { level, total, done, remaining, label };
+}
+
+/** Tóm tắt ngữ cảnh cho thẻ đầu màn chi tiết Hôm nay (tránh hiểu lầm cữ sắp tới là quên uống). */
+export interface TodayHeroSummary {
+  tone: "ok" | "due" | "bad";
+  lead: string;
+  sub: string | null;
+}
+
+function earliestISO(list: MinimalDose[]): string {
+  let min = list[0].scheduled_at;
+  for (let i = 1; i < list.length; i++) {
+    if (list[i].scheduled_at < min) min = list[i].scheduled_at;
+  }
+  return min;
+}
+
+export function todayHeroSummary(
+  doses: MinimalDose[],
+  now: Date = new Date(),
+  missedAfterMin = 120,
+): TodayHeroSummary {
+  const active = doses.filter(
+    (d) =>
+      d.status === "taken" ||
+      d.status === "scheduled" ||
+      d.status === "missed",
+  );
+  const total = active.length;
+  const done = active.filter((d) => d.status === "taken").length;
+
+  if (total === 0) {
+    return { tone: "ok", lead: "Hôm nay không có lịch uống thuốc", sub: null };
+  }
+  if (done === total) {
+    return { tone: "ok", lead: "Đã uống đủ hôm nay", sub: null };
+  }
+
+  const nowMs = now.getTime();
+  const late: MinimalDose[] = [];
+  const due: MinimalDose[] = [];
+  const missed: MinimalDose[] = [];
+  const upcoming: MinimalDose[] = [];
+
+  for (const d of active) {
+    if (d.status === "taken") continue;
+    const diff = (nowMs - new Date(d.scheduled_at).getTime()) / 60000;
+    if (d.status === "missed" || diff > missedAfterMin) missed.push(d);
+    else if (diff > LATE_AFTER_MIN) late.push(d);
+    else if (diff >= 0) due.push(d);
+    else upcoming.push(d);
+  }
+
+  if (late.length > 0) {
+    const t = formatTime(earliestISO(late));
+    const parts: string[] = [];
+    if (late.length > 1) parts.push(`${formatNumber(late.length)} loại quá giờ`);
+    if (missed.length > 0) parts.push(`${formatNumber(missed.length)} loại bỏ lỡ`);
+    if (upcoming.length > 0) parts.push(`Cữ tới ${formatTime(earliestISO(upcoming))}`);
+    return {
+      tone: "bad",
+      lead: `Trễ cữ ${t} chưa xác nhận`,
+      sub: parts.length ? parts.join(" · ") : `Còn ${formatNumber(total - done)} loại hôm nay`,
+    };
+  }
+
+  if (due.length > 0) {
+    const t = formatTime(earliestISO(due));
+    const subParts = [`${formatNumber(due.length)} loại cần xác nhận`];
+    if (upcoming.length > 0) subParts.push(`Cữ tới ${formatTime(earliestISO(upcoming))}`);
+    return {
+      tone: "due",
+      lead: `Đến giờ uống · ${t}`,
+      sub: subParts.join(" · "),
+    };
+  }
+
+  if (missed.length > 0) {
+    if (upcoming.length > 0) {
+      const t = formatTime(earliestISO(upcoming));
+      return {
+        tone: "bad",
+        lead: `${formatNumber(missed.length)} loại bỏ lỡ · Cữ tới ${t}`,
+        sub: `Còn ${formatNumber(upcoming.length)} loại sắp tới hôm nay`,
+      };
+    }
+    return {
+      tone: "bad",
+      lead: `Đã uống ${formatNumber(done)}/${formatNumber(total)} · ${formatNumber(missed.length)} loại bỏ lỡ`,
+      sub: "Hết cữ thuốc hôm nay",
+    };
+  }
+
+  // Mọi cữ tới giờ đều đã uống xong, chỉ còn cữ chưa đến giờ.
+  const t = formatTime(earliestISO(upcoming));
+  return {
+    tone: "ok",
+    lead: `Cữ tiếp theo lúc ${t}`,
+    sub: `Còn ${formatNumber(upcoming.length)} loại hôm nay`,
+  };
 }
