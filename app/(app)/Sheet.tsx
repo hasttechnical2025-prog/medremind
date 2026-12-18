@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { lockBodyScroll, unlockBodyScroll } from "@/lib/scrollLock";
+import { bindOverlayBack } from "@/lib/overlayHistory";
 import styles from "./ui.module.css";
 
 // Kéo xuống quá ngưỡng này (px) thì coi như muốn đóng.
@@ -27,6 +28,8 @@ export default function Sheet({
   const [dragY, setDragY] = useState(0);
   const dragging = useRef(false);
   const startY = useRef(0);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (open) {
@@ -47,7 +50,11 @@ export default function Sheet({
   useEffect(() => {
     if (!open) return;
     lockBodyScroll();
-    return () => unlockBodyScroll();
+    const unbindBack = bindOverlayBack(() => onCloseRef.current());
+    return () => {
+      unbindBack();
+      unlockBodyScroll();
+    };
   }, [open]);
 
   useEffect(() => {

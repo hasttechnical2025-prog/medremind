@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { lockBodyScroll, unlockBodyScroll } from "@/lib/scrollLock";
+import { bindOverlayBack } from "@/lib/overlayHistory";
 import SubNavBar from "./SubNavBar";
 import kit from "./ui-kit.module.css";
 
@@ -31,6 +32,8 @@ export default function SlideView({
   const [dragX, setDragX] = useState(0);
   const dragging = useRef(false);
   const startX = useRef(0);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (open) {
@@ -49,7 +52,11 @@ export default function SlideView({
   useEffect(() => {
     if (!open) return;
     lockBodyScroll();
-    return () => unlockBodyScroll();
+    const unbindBack = bindOverlayBack(() => onCloseRef.current());
+    return () => {
+      unbindBack();
+      unlockBodyScroll();
+    };
   }, [open]);
 
   useEffect(() => {
