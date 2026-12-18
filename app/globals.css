@@ -70,12 +70,12 @@ textarea,
   -webkit-user-select: text;
 }
 
-/* Cổng chặn PC (app chỉ dùng trên điện thoại). Ẩn mặc định (điện thoại); hiện trên máy
-   có con trỏ chính xác + hover (PC/laptop). Che toàn màn, không cho dùng app trên PC. */
+/* Cổng chặn PC (app chỉ dùng trên điện thoại). Ẩn mặc định (điện thoại và khung test <=560px);
+   hiện trên màn hình rộng có con trỏ chuột (PC/laptop >=560px). */
 .pcBlock {
   display: none;
 }
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (pointer: fine) and (min-width: 560px) {
   .pcBlock {
     display: flex;
     position: fixed;
