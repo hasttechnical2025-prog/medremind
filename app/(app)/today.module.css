@@ -150,6 +150,42 @@
   min-width: 0;
 }
 
+.sumPerson {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8rem;
+  font-weight: 760;
+  color: var(--acc);
+  margin-bottom: 3px;
+}
+
+.sumPerson svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.sumPersonCard {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 11px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.94rem;
+  font-weight: 760;
+  color: var(--ink);
+}
+
+.sumPersonCard svg {
+  width: 17px;
+  height: 17px;
+  color: var(--acc);
+  flex: none;
+}
+
 .sumLead {
   font-size: 0.96rem;
   font-weight: 720;

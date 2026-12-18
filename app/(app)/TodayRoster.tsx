@@ -15,6 +15,7 @@ import {
 } from "@/lib/doseStatus";
 import { formatNumber, formatTime } from "@/lib/format";
 import TodayView, { type ConfirmSlotRequest } from "./TodayView";
+import ClinicalNote from "./ClinicalNote";
 import Icon from "./Icon";
 import {
   Avatar,
@@ -421,12 +422,7 @@ export default function TodayRoster({
             handleAsNeededLogged(only.id, medId, takenISO)
           }
         />
-        <p className={s.clinNote}>
-          <Icon name="info" />
-          <span>
-            App chỉ nhắc và ghi lại. App không thay lời dặn của bác{"\u00A0"}sĩ hoặc dược{"\u00A0"}sĩ.
-          </span>
-        </p>
+        <ClinicalNote />
       </div>
     );
   }
@@ -537,12 +533,7 @@ export default function TodayRoster({
         })}
       </InsetGroup>
 
-      <p className={s.clinNote}>
-        <Icon name="info" />
-        <span>
-          App chỉ nhắc và ghi lại. App không thay lời dặn của bác sĩ hoặc dược sĩ.
-        </span>
-      </p>
+      <ClinicalNote />
 
       <SlideView
         open={activePerson != null}
@@ -574,12 +565,7 @@ export default function TodayRoster({
                 handleAsNeededLogged(activePerson.id, medId, takenISO)
               }
             />
-            <p className={s.clinNote}>
-              <Icon name="info" />
-              <span>
-                App chỉ nhắc và ghi lại. App không thay lời dặn của bác{"\u00A0"}sĩ hoặc dược{"\u00A0"}sĩ.
-              </span>
-            </p>
+            <ClinicalNote />
           </div>
         ) : null}
       </SlideView>

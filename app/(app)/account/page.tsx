@@ -2,6 +2,7 @@ import { getMyProfile, getMyNotifyPrefs } from "@/lib/data/profile";
 import LargeTextToggle from "./LargeTextToggle";
 import Notifications from "./Notifications";
 import LogoutButton from "../LogoutButton";
+import ClinicalNote from "../ClinicalNote";
 import Icon from "../Icon";
 import { Avatar, Badge, InsetGroup, InsetRow } from "../ui";
 import s from "./account.module.css";
@@ -68,12 +69,7 @@ export default async function AccountPage() {
         <LogoutButton />
       </div>
 
-      <p className={s.clinNote}>
-        <Icon name="info" />
-        <span>
-          App chỉ nhắc và ghi lại. App không thay lời dặn của bác{"\u00A0"}sĩ hoặc dược{"\u00A0"}sĩ.
-        </span>
-      </p>
+      <ClinicalNote />
     </div>
   );
 }

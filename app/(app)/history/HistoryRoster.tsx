@@ -100,6 +100,7 @@ function dayMini(rows: DoseEvent[]): string {
 
 function PersonHistoryBody({
   personId,
+  personName,
   doses,
   recent,
   hasOlder,
@@ -112,6 +113,7 @@ function PersonHistoryBody({
   onSelectDose,
 }: {
   personId: string;
+  personName: string;
   doses: DoseEvent[];
   recent: DoseEvent[];
   hasOlder: boolean;
@@ -131,6 +133,7 @@ function PersonHistoryBody({
       <div className={s.sumCard}>
         <div className={s.sumLeft}>
           <div className={s.sumTitle}>
+            {inRootTab ? `${personName} · ` : ""}
             {formatNumber(WINDOW_DAYS)} ngày gần nhất
           </div>
           <div className={s.sumSub}>{summary.label}</div>
@@ -308,6 +311,7 @@ export default function HistoryRoster({
       <>
         <PersonHistoryBody
           personId={only.id}
+          personName={only.name}
           doses={only.doses}
           recent={only.recent}
           hasOlder={only.hasOlder}
@@ -385,6 +389,7 @@ export default function HistoryRoster({
         {activeRow ? (
           <PersonHistoryBody
             personId={activeRow.id}
+            personName={activeRow.name}
             doses={activeRow.doses}
             recent={activeRow.recent}
             hasOlder={activeRow.hasOlder}

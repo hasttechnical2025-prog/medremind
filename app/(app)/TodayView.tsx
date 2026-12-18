@@ -427,6 +427,12 @@ export default function TodayView({
   if (!total) {
     return (
       <div className={s.stack}>
+        {singleMode ? (
+          <div className={s.sumPersonCard}>
+            <Icon name="person" />
+            <span>{personName}</span>
+          </div>
+        ) : null}
         {isFollower ? (
           <div className={s.roBanner}>
             <Icon name="eye" />
@@ -480,6 +486,12 @@ export default function TodayView({
           {formatNumber(done)}/{formatNumber(total)}
         </div>
         <div className={s.sumMeta}>
+          {singleMode ? (
+            <div className={s.sumPerson}>
+              <Icon name="person" />
+              <span>{personName}</span>
+            </div>
+          ) : null}
           <div className={leadClass}>{hero.lead}</div>
           {hero.sub ? <div className={s.sumSub}>{hero.sub}</div> : null}
           <div className={hero.sub ? undefined : s.sumBarWrap}>
