@@ -333,32 +333,32 @@ export default function MedForm({
           ) : (
             <>
               <div className={s.field}>
-                <span className={s.fieldLabel}>
-                  Giờ uống trong ngày (chọn nhiều khung giờ)
-                </span>
-                <div className={s.timeChips}>
-                  {times.map((t) => (
-                    <span key={t} className={s.timeChip}>
-                      {t}
-                      <button
-                        type="button"
-                        className={s.timeChipX}
-                        aria-label={`Bỏ giờ ${t}`}
-                        onClick={() => setTimes(times.filter((x) => x !== t))}
-                      >
-                        ×
-                      </button>
-                    </span>
-                  ))}
-                  <button
-                    type="button"
-                    className={s.timeAddBtn}
-                    onClick={() => setTimeOpen(true)}
-                  >
-                    <Icon name="plus" />
-                    {times.length ? "Thêm / sửa giờ" : "Chọn giờ uống"}
-                  </button>
-                </div>
+                <span className={s.fieldLabel}>Giờ uống trong ngày</span>
+                <button
+                  type="button"
+                  className={s.timeField}
+                  onClick={() => setTimeOpen(true)}
+                  aria-label={
+                    times.length
+                      ? `Sửa giờ uống trong ngày: ${times.join(", ")}`
+                      : "Chọn giờ uống trong ngày"
+                  }
+                >
+                  <span className={s.timeFieldVal}>
+                    {times.length ? (
+                      times.map((t) => (
+                        <span key={t} className={s.timePill}>
+                          {t}
+                        </span>
+                      ))
+                    ) : (
+                      <span className={s.timePlaceholder}>
+                        Chọn một hoặc nhiều khung giờ
+                      </span>
+                    )}
+                  </span>
+                  <PickerChev />
+                </button>
               </div>
 
               <div className={s.field2}>
