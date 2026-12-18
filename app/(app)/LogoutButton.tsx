@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
 import { clearCache } from "@/lib/clientCache";
 import Icon from "./Icon";
-import styles from "./ui.module.css";
+import { Button } from "./ui";
 
 export default function LogoutButton() {
   const [busy, setBusy] = useState(false);
@@ -20,9 +20,13 @@ export default function LogoutButton() {
   }
 
   return (
-    <button className={styles.logoutBtn} onClick={out} disabled={busy}>
-      <Icon name="logout" />
+    <Button
+      variant="danger"
+      icon={<Icon name="logout" />}
+      onClick={out}
+      disabled={busy}
+    >
       {busy ? "Đang đăng xuất…" : "Đăng xuất"}
-    </button>
+    </Button>
   );
 }

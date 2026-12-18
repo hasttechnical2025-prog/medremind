@@ -156,7 +156,9 @@ function AppShellInner({
     pathname === "/history" ||
     pathname === "/account" ||
     (pathname === "/meds" && !personParam);
-  const hideNav = isFormPath(pathname);
+  // Phương án B (chốt 18/12/2026): ẩn BottomNav ở MỌI màn con, chỉ hiện ở đúng 4 tab gốc.
+  const hideNav = !isRootTab;
+  const hasStickyFooter = isFormPath(pathname);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 28);
@@ -231,7 +233,15 @@ function AppShellInner({
           />
         ) : null}
 
-        <main className={hideNav ? `${styles.main} ${styles.mainNoNav}` : styles.main}>
+        <main
+          className={
+            !hideNav
+              ? styles.main
+              : hasStickyFooter
+                ? `${styles.main} ${styles.mainNoNav}`
+                : `${styles.main} ${styles.mainSub}`
+          }
+        >
           <div key={pathname} className={styles.pageTrans}>
             {children}
           </div>

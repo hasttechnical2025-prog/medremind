@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/browser";
-import styles from "../ui.module.css";
+import Icon from "../Icon";
+import { InsetGroup, InsetRow, Switch } from "../ui";
 
 // Công tắc "Chữ lớn" (A8): lưu theo tài khoản qua RPC mr_set_my_prefs, áp dụng ngay trên máy này.
 export default function LargeTextToggle({ initial }: { initial: boolean }) {
@@ -27,23 +28,20 @@ export default function LargeTextToggle({ initial }: { initial: boolean }) {
   }
 
   return (
-    <div className={styles.cardGroup}>
-      <label className={`${styles.setRow} ${styles.setRowTight}`}>
-        <span className={styles.setLead}>
-          <span className={styles.setT}>Chữ lớn</span>
-          <span className={styles.setS}>Phóng to toàn bộ chữ cho dễ đọc</span>
-        </span>
-        <input
-          type="checkbox"
-          checked={on}
-          disabled={busy}
-          onChange={(e) => toggle(e.target.checked)}
-        />
-        <span
-          className={on ? `${styles.switch} ${styles.switchOn}` : styles.switch}
-          aria-hidden="true"
-        />
-      </label>
-    </div>
+    <InsetGroup>
+      <InsetRow
+        icon={<Icon name="eye" />}
+        title="Chữ lớn"
+        subtitle="Phóng to toàn bộ chữ cho dễ đọc"
+        trailing={
+          <Switch
+            checked={on}
+            disabled={busy}
+            onChange={toggle}
+            aria-label="Bật chữ lớn"
+          />
+        }
+      />
+    </InsetGroup>
   );
 }

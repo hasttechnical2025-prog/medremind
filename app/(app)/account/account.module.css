@@ -1,0 +1,161 @@
+/* Giao diện Tab Tài khoản & Quản trị gia đình chuẩn App Native (UIDesignSpec §5, §6).
+   Mọi màu/bo góc/bóng lấy từ design/tokens.css; hỗ trợ Dark Mode & Chữ lớn. */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.secTitle {
+  font-size: 0.74rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mute);
+  margin: 4px 4px -4px;
+}
+
+.pillAction {
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid var(--acc);
+  background: var(--accbg);
+  color: var(--acc);
+  font-size: 0.84rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex: none;
+  transition: transform var(--dur-fast);
+}
+
+.pillAction:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.pillAction:disabled {
+  opacity: 0.5;
+}
+
+.tgCodeBox {
+  padding: 13px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--accbg);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tgCodeHead {
+  font-size: 0.94rem;
+  font-weight: 750;
+  color: var(--acc);
+}
+
+.tgCodeText {
+  font-size: 0.84rem;
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.tgCodeHint {
+  font-size: 0.78rem;
+  color: var(--mute);
+}
+
+/* Bộ tăng/giảm số cài đặt nhắc chuẩn native */
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--sec-bg);
+  border-radius: 11px;
+  padding: 2px;
+  flex: none;
+}
+
+.stepper button {
+  width: 34px;
+  height: 36px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 800;
+  transition: transform var(--dur-fast);
+}
+
+.stepper button:active {
+  transform: scale(0.92);
+}
+
+.stepper span {
+  min-width: 34px;
+  text-align: center;
+  font-size: 0.94rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.saveBar {
+  padding: 12px 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.errText {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--bad);
+}
+
+.warnBanner {
+  background: var(--warnbg);
+  color: var(--warn);
+  border: 1px solid var(--due-border);
+  border-radius: 14px;
+  padding: 11px 14px;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.warnBanner svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-top: 2px;
+}
+
+.clinNote {
+  margin: 4px 0 0;
+  padding: 6px 8px;
+  font-size: 0.78rem;
+  color: var(--mute);
+  text-align: center;
+  line-height: 1.45;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+}
+
+.clinNote svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  margin-top: 2px;
+}
+
+.verNote {
+  margin: 2px 0 0;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--mute);
+}

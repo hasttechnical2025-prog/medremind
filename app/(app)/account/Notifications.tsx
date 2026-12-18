@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/browser";
 import type { NotifyPrefs } from "@/lib/types";
-import styles from "../ui.module.css";
+import Icon from "../Icon";
+import { Badge, InsetGroup, InsetRow, Switch, useToast } from "../ui";
+import s from "./account.module.css";
 
 // Thẻ "Thông báo" trong tab Tài khoản (Pha 3): bật/tắt thông báo đẩy trên máy này,
 // gửi thử, bật/tắt từng kênh, và kết nối Telegram. Xin quyền BẮT BUỘC bấm tay (yêu cầu của iOS).
@@ -20,33 +22,28 @@ function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
   return out;
 }
 
-function Switch({ on }: { on: boolean }) {
-  return (
-    <span
-      className={on ? `${styles.switch} ${styles.switchOn}` : styles.switch}
-      aria-hidden="true"
-    />
-  );
-}
-
 export default function Notifications({ initial }: { initial: NotifyPrefs }) {
   const [standalone, setStandalone] = useState(true);
   const [perm, setPerm] = useState<PermState>("default");
   const [subscribed, setSubscribed] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
 
   const [push, setPush] = useState(initial.notify_push);
   const [telegram, setTelegram] = useState(initial.notify_telegram);
   const [tgConnected] = useState(initial.telegram_connected);
-  const [linkCode, setLinkCode] = useState<{ code: string; bot: string | null } | null>(null);
+  const [linkCode, setLinkCode] = useState<{
+    code: string;
+    bot: string | null;
+  } | null>(null);
 
+  const { showToast } = useToast();
   const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 
   useEffect(() => {
     const isStandalone =
       window.matchMedia?.("(display-mode: standalone)").matches ||
-      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+      (window.navigator as unknown as { standalone?: boolean }).standalone ===
+        true;
     setStandalone(Boolean(isStandalone));
 
     if (
@@ -67,7 +64,6 @@ export default function Notifications({ initial }: { initial: NotifyPrefs }) {
 
   async function enable() {
     setBusy(true);
-    setMsg(null);
     try {
       const result = await Notification.requestPermission();
       setPerm(result as PermState);
@@ -78,7 +74,7 @@ export default function Notifications({ initial }: { initial: NotifyPrefs }) {
       const reg = await navigator.serviceWorker.register("/sw.js");
       await navigator.serviceWorker.ready;
       if (!vapidKey) {
-        setMsg("Thiếu cấu hình khóa thông báo. Báo quản trị viên.");
+        showToast("Thiếu cấu hình khóa thông báo. Báo quản trị viên.");
         setBusy(false);
         return;
       }
@@ -86,7 +82,10 @@ export default function Notifications({ initial }: { initial: NotifyPrefs }) {
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(vapidKey),
       });
-      const json = sub.toJSON() as { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
+      const json = sub.toJSON() as {
+        endpoint?: string;
+        keys?: { p256dh?: string; auth?: string };
+      };
       const res = await fetch("/api/push/subscribe", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -98,16 +97,15 @@ export default function Notifications({ initial }: { initial: NotifyPrefs }) {
       });
       if (!res.ok) throw new Error("save_failed");
       setSubscribed(true);
-      setMsg("Đã bật thông báo trên máy này.");
+      showToast("Đã bật thông báo trên máy này.");
     } catch {
-      setMsg("Chưa bật được. Thử lại hoặc kiểm tra quyền thông báo của máy.");
+      showToast("Chưa bật được. Thử lại hoặc kiểm tra quyền thông báo của máy.");
     }
     setBusy(false);
   }
 
   async function disable() {
     setBusy(true);
-    setMsg(null);
     try {
       const reg = await navigator.serviceWorker.ready;
       const sub = await reg.pushManager.getSubscription();
@@ -120,23 +118,22 @@ export default function Notifications({ initial }: { initial: NotifyPrefs }) {
         await sub.unsubscribe();
       }
       setSubscribed(false);
-      setMsg("Đã tắt thông báo trên máy này.");
+      showToast("Đã tắt thông báo trên máy này.");
     } catch {
-      setMsg("Chưa tắt được. Thử lại.");
+      showToast("Chưa tắt được. Thử lại.");
     }
     setBusy(false);
   }
 
   async function sendTest() {
     setBusy(true);
-    setMsg(null);
     try {
       const res = await fetch("/api/push/test", { method: "POST" });
       const data = (await res.json()) as { sent?: number };
-      if (res.ok && (data.sent ?? 0) > 0) setMsg("Đã gửi thông báo thử.");
-      else setMsg("Chưa có thiết bị nào. Bật thông báo trên máy này trước.");
+      if (res.ok && (data.sent ?? 0) > 0) showToast("Đã gửi thông báo thử.");
+      else showToast("Chưa có thiết bị nào. Bật thông báo trên máy này trước.");
     } catch {
-      setMsg("Gửi thử thất bại. Kiểm tra mạng và thử lại.");
+      showToast("Gửi thử thất bại. Kiểm tra mạng và thử lại.");
     }
     setBusy(false);
   }
@@ -155,14 +152,13 @@ export default function Notifications({ initial }: { initial: NotifyPrefs }) {
 
   async function createLinkCode() {
     setBusy(true);
-    setMsg(null);
     try {
       const res = await fetch("/api/telegram/link-code", { method: "POST" });
       if (!res.ok) throw new Error();
       const data = (await res.json()) as { code: string; bot: string | null };
       setLinkCode(data);
     } catch {
-      setMsg("Chưa tạo được mã. Thử lại.");
+      showToast("Chưa tạo được mã. Thử lại.");
     }
     setBusy(false);
   }
@@ -170,127 +166,129 @@ export default function Notifications({ initial }: { initial: NotifyPrefs }) {
   const deviceOn = perm === "granted" && subscribed;
 
   return (
-    <>
-      <div className={styles.cardGroup}>
-        {/* Thông báo đẩy trên máy này */}
-        {perm === "unsupported" ? (
-          <div className={`${styles.setRow} ${styles.setRowTight}`}>
-            <span className={styles.setLead}>
-              <span className={styles.setT}>Thông báo trên máy này</span>
-              <span className={styles.setS}>Máy hoặc trình duyệt này không hỗ trợ thông báo đẩy.</span>
-            </span>
-          </div>
-        ) : !standalone ? (
-          <div className={`${styles.setRow} ${styles.setRowTight}`}>
-            <span className={styles.setLead}>
-              <span className={styles.setT}>Thông báo trên máy này</span>
-              <span className={styles.setS}>
-                Hãy thêm app vào màn hình chính, mở app từ biểu tượng rồi mới bật được. (iPhone: Chia
-                sẻ › Thêm vào MH chính. Android: menu › Thêm vào MH chính.)
-              </span>
-            </span>
-          </div>
-        ) : perm === "denied" ? (
-          <div className={`${styles.setRow} ${styles.setRowTight}`}>
-            <span className={styles.setLead}>
-              <span className={styles.setT}>Thông báo trên máy này</span>
-              <span className={styles.setS}>
-                Đang bị chặn. Mở phần Cài đặt của máy cho app này và cho phép Thông báo, rồi quay lại.
-              </span>
-            </span>
-          </div>
-        ) : (
-          <label className={`${styles.setRow} ${styles.setRowTight}`}>
-            <span className={styles.setLead}>
-              <span className={styles.setT}>Thông báo trên máy này</span>
-              <span className={styles.setS}>Bật để máy này nhận nhắc</span>
-            </span>
-            <input
-              type="checkbox"
+    <InsetGroup>
+      {/* Thông báo đẩy trên máy này */}
+      {perm === "unsupported" ? (
+        <InsetRow
+          icon={<Icon name="bell" />}
+          iconTone="mute"
+          title="Thông báo trên máy này"
+          subtitle="Máy hoặc trình duyệt này không hỗ trợ thông báo đẩy."
+        />
+      ) : !standalone ? (
+        <InsetRow
+          icon={<Icon name="bell" />}
+          iconTone="warn"
+          title="Thông báo trên máy này"
+          subtitle="Hãy thêm app vào màn hình chính, mở từ biểu tượng rồi mới bật được. (iPhone: Chia sẻ › Thêm vào MH chính.)"
+        />
+      ) : perm === "denied" ? (
+        <InsetRow
+          icon={<Icon name="bell" />}
+          iconTone="bad"
+          title="Thông báo trên máy này"
+          subtitle="Đang bị chặn. Mở Cài đặt của máy cho app này và cho phép Thông báo."
+          trailing={<Badge tone="late">Bị chặn</Badge>}
+        />
+      ) : (
+        <InsetRow
+          icon={<Icon name="bell" />}
+          iconTone={deviceOn ? "acc" : "mute"}
+          title="Thông báo trên máy này"
+          subtitle={deviceOn ? "Đang bật nhận nhắc" : "Bật để máy này nhận nhắc"}
+          trailing={
+            <Switch
               checked={deviceOn}
               disabled={busy}
-              onChange={(e) => (e.target.checked ? enable() : disable())}
+              onChange={(next) => (next ? enable() : disable())}
+              aria-label="Thông báo trên máy này"
             />
-            <Switch on={deviceOn} />
-          </label>
-        )}
+          }
+        />
+      )}
 
-        {deviceOn ? (
-          <div className={`${styles.setRow} ${styles.setRowTight}`}>
-            <span className={styles.setLead}>
-              <span className={styles.setS}>Kiểm tra máy có nhận được không</span>
-            </span>
-            <button type="button" className={styles.pillBtn} onClick={sendTest} disabled={busy}>
+      {deviceOn ? (
+        <InsetRow
+          title="Kiểm tra thông báo"
+          subtitle="Gửi một thông báo thử tới máy này"
+          trailing={
+            <button
+              type="button"
+              className={s.pillAction}
+              onClick={sendTest}
+              disabled={busy}
+            >
               Gửi thử
             </button>
-          </div>
-        ) : null}
+          }
+        />
+      ) : null}
 
-        {/* Hai kênh */}
-        <label className={`${styles.setRow} ${styles.setRowTight}`}>
-          <span className={styles.setLead}>
-            <span className={styles.setT}>Kênh: Thông báo đẩy</span>
-          </span>
-          <input
-            type="checkbox"
+      {/* Bật/tắt 2 kênh nhận nhắc */}
+      <InsetRow
+        title="Kênh: Thông báo đẩy"
+        subtitle="Kênh nhắc chính trên điện thoại"
+        trailing={
+          <Switch
             checked={push}
-            onChange={(e) => {
-              setPush(e.target.checked);
-              setPref({ push: e.target.checked });
+            onChange={(next) => {
+              setPush(next);
+              void setPref({ push: next });
             }}
+            aria-label="Kênh thông báo đẩy"
           />
-          <Switch on={push} />
-        </label>
-        <label className={`${styles.setRow} ${styles.setRowTight}`}>
-          <span className={styles.setLead}>
-            <span className={styles.setT}>Kênh: Telegram</span>
-          </span>
-          <input
-            type="checkbox"
+        }
+      />
+      <InsetRow
+        title="Kênh: Telegram"
+        subtitle="Kênh nhắc phụ khi cần dự phòng"
+        trailing={
+          <Switch
             checked={telegram}
-            onChange={(e) => {
-              setTelegram(e.target.checked);
-              setPref({ telegram: e.target.checked });
+            onChange={(next) => {
+              setTelegram(next);
+              void setPref({ telegram: next });
             }}
+            aria-label="Kênh Telegram"
           />
-          <Switch on={telegram} />
-        </label>
+        }
+      />
 
-        {/* Kết nối Telegram */}
-        {tgConnected ? (
-          <div className={`${styles.setRow} ${styles.setRowTight}`}>
-            <span className={styles.setLead}>
-              <span className={styles.setT}>Kết nối Telegram</span>
-              <span className={styles.setS}>Đã kết nối</span>
-            </span>
-            <span className={`${styles.badge} ${styles.ok}`}>Đã kết nối</span>
+      {/* Kết nối Telegram */}
+      {tgConnected ? (
+        <InsetRow
+          title="Kết nối Telegram"
+          subtitle="Đã liên kết tài khoản nhận tin"
+          trailing={<Badge tone="ok">Đã kết nối</Badge>}
+        />
+      ) : linkCode ? (
+        <div className={s.tgCodeBox} data-selectable="true">
+          <div className={s.tgCodeHead}>Mã kết nối: {linkCode.code}</div>
+          <div className={s.tgCodeText}>
+            Mở Telegram, tìm{" "}
+            <strong>{linkCode.bot ? `@${linkCode.bot}` : "bot của gia đình"}</strong>
+            , gửi tin: <strong>/start {linkCode.code}</strong>
           </div>
-        ) : linkCode ? (
-          <div
-            className={`${styles.setRow} ${styles.setRowTight}`}
-            style={{ flexDirection: "column", alignItems: "flex-start", gap: "0.25rem" }}
-          >
-            <span className={styles.setT}>Mã kết nối: {linkCode.code}</span>
-            <span className={styles.setS}>
-              Mở Telegram, tìm {linkCode.bot ? `@${linkCode.bot}` : "bot của gia đình"}, gửi tin:{" "}
-              <strong>/start {linkCode.code}</strong>
-            </span>
-            <span className={styles.setS}>Mã dùng một lần, hết hạn sau 15 phút.</span>
+          <div className={s.tgCodeHint}>
+            Mã dùng một lần, hết hạn sau 15 phút.
           </div>
-        ) : (
-          <div className={`${styles.setRow} ${styles.setRowTight}`}>
-            <span className={styles.setLead}>
-              <span className={styles.setT}>Kết nối Telegram</span>
-              <span className={styles.setS}>Chưa kết nối</span>
-            </span>
-            <button type="button" className={styles.pillBtn} onClick={createLinkCode} disabled={busy}>
+        </div>
+      ) : (
+        <InsetRow
+          title="Kết nối Telegram"
+          subtitle="Chưa kết nối"
+          trailing={
+            <button
+              type="button"
+              className={s.pillAction}
+              onClick={createLinkCode}
+              disabled={busy}
+            >
               Tạo mã
             </button>
-          </div>
-        )}
-      </div>
-
-      {msg ? <div className={styles.footNote} style={{ margin: "0.375rem 0.375rem 0" }}>{msg}</div> : null}
-    </>
+          }
+        />
+      )}
+    </InsetGroup>
   );
 }

@@ -1,57 +1,97 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { formatNumber } from "@/lib/format";
 import { updateSettings, type SettingsState } from "./settings-actions";
 import type { Settings } from "@/lib/types";
 import Icon from "../Icon";
-import styles from "../ui.module.css";
+import { Button, InsetGroup, InsetRow, useToast } from "../ui";
+import s from "./account.module.css";
 
-const FIELDS: { key: keyof Settings; label: string }[] = [
-  { key: "repeat_minutes", label: "Nhắc lại sau (phút)" },
-  { key: "max_repeats", label: "Số lần nhắc lại tối đa" },
-  { key: "alert_after_minutes", label: "Báo người theo dõi sau (phút)" },
-  { key: "critical_alert_after_minutes", label: "Báo sớm thuốc quan trọng (phút)" },
-  { key: "missed_after_minutes", label: "Đánh dấu bỏ lỡ sau (phút)" },
+const FIELDS: {
+  key: keyof Settings;
+  label: string;
+  step: number;
+  min: number;
+  max: number;
+}[] = [
+  { key: "repeat_minutes", label: "Nhắc lại sau (phút)", step: 5, min: 5, max: 60 },
+  { key: "max_repeats", label: "Số lần nhắc lại tối đa", step: 1, min: 0, max: 5 },
+  { key: "alert_after_minutes", label: "Báo người theo dõi sau (phút)", step: 5, min: 5, max: 180 },
+  { key: "critical_alert_after_minutes", label: "Thuốc quan trọng báo sớm (phút)", step: 5, min: 5, max: 60 },
+  { key: "missed_after_minutes", label: "Đánh dấu bỏ lỡ sau (phút)", step: 15, min: 30, max: 360 },
 ];
 
 export default function ReminderSettings({ settings }: { settings: Settings }) {
+  const [vals, setVals] = useState<Record<keyof Settings, number>>(() => ({
+    ...settings,
+  }));
   const [state, formAction, pending] = useActionState<SettingsState, FormData>(
     updateSettings,
     { error: null, ok: false },
   );
+  const { showToast } = useToast();
+
+  useEffect(() => {
+    if (state.ok) {
+      showToast("Đã lưu cài đặt nhắc.");
+    }
+  }, [state.ok, showToast]);
+
+  function adjust(key: keyof Settings, delta: number, min: number, max: number) {
+    setVals((cur) => ({
+      ...cur,
+      [key]: Math.max(min, Math.min(max, cur[key] + delta)),
+    }));
+  }
 
   return (
-    <form action={formAction} className={styles.cardGroup}>
-      {FIELDS.map((f) => (
-        <label key={f.key} className={`${styles.setRow} ${styles.setRowTight}`}>
-          <span className={styles.setLead}>
-            <span className={styles.setT}>{f.label}</span>
-          </span>
-          <input
-            className={styles.numField}
-            type="number"
-            name={f.key}
-            min={0}
-            defaultValue={settings[f.key]}
+    <form action={formAction}>
+      <InsetGroup>
+        {FIELDS.map((f) => (
+          <InsetRow
+            key={f.key}
+            title={f.label}
+            trailing={
+              <>
+                <input type="hidden" name={f.key} value={vals[f.key]} />
+                <div className={s.stepper}>
+                  <button
+                    type="button"
+                    aria-label={`Giảm ${f.label}`}
+                    onClick={() => adjust(f.key, -f.step, f.min, f.max)}
+                  >
+                    −
+                  </button>
+                  <span>{formatNumber(vals[f.key])}</span>
+                  <button
+                    type="button"
+                    aria-label={`Tăng ${f.label}`}
+                    onClick={() => adjust(f.key, f.step, f.min, f.max)}
+                  >
+                    +
+                  </button>
+                </div>
+              </>
+            }
           />
-        </label>
-      ))}
-      <div className={styles.saveRow}>
-        {state.error ? (
-          <span className={styles.errRow} style={{ marginRight: "auto", alignSelf: "center" }}>
-            {state.error}
-          </span>
-        ) : null}
-        {state.ok ? (
-          <span className={styles.okRow} style={{ marginRight: "auto", alignSelf: "center" }}>
-            Đã lưu.
-          </span>
-        ) : null}
-        <button type="submit" className={styles.saveBtn} disabled={pending}>
-          <Icon name="check" />
-          {pending ? "Đang lưu…" : "Lưu cài đặt"}
-        </button>
-      </div>
+        ))}
+        <div className={s.saveBar}>
+          {state.error ? (
+            <span className={s.errText} role="alert">
+              {state.error}
+            </span>
+          ) : null}
+          <Button
+            type="submit"
+            variant="primary"
+            icon={<Icon name="check" />}
+            disabled={pending}
+          >
+            {pending ? "Đang lưu…" : "Lưu cài đặt"}
+          </Button>
+        </div>
+      </InsetGroup>
     </form>
   );
 }

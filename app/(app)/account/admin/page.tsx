@@ -4,10 +4,11 @@ import { getMyProfile } from "@/lib/data/profile";
 import { listAccounts, listAllPeople } from "@/lib/data/accounts";
 import { getSettings, getSchemaStatus } from "@/lib/data/settings";
 import { appVersion } from "@/lib/version";
+import Icon from "../../Icon";
 import AdminAccounts from "../AdminAccounts";
 import ReminderSettings from "../ReminderSettings";
 import LogoutButton from "../../LogoutButton";
-import styles from "../../ui.module.css";
+import s from "../account.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -27,35 +28,42 @@ export default async function AdminPage() {
   ]);
 
   return (
-    <>
+    <div className={s.stack}>
       {schema?.behind ? (
-        <div className={styles.ro}>
-          Cơ sở dữ liệu đang ở phiên bản {schema.applied ?? "chưa có"}, cũ hơn app (cần{" "}
-          {schema.expected}). Hãy chạy các migration mới trên Supabase trước khi dùng tính năng mới.
+        <div className={s.warnBanner} role="alert">
+          <Icon name="alertTri" />
+          <span>
+            Cơ sở dữ liệu đang ở phiên bản{" "}
+            <strong>{schema.applied ?? "chưa có"}</strong>, cũ hơn app (cần{" "}
+            <strong>{schema.expected}</strong>). Hãy chạy các migration mới trên
+            Supabase trước khi dùng tính năng mới.
+          </span>
         </div>
       ) : null}
 
       {settings ? (
         <>
-          <div className={styles.grpTitle}>Cài đặt nhắc</div>
+          <div className={s.secTitle}>Cài đặt nhắc</div>
           <ReminderSettings settings={settings} />
         </>
       ) : null}
 
       {accounts && people ? (
         <>
-          <div className={styles.grpTitle}>Tài khoản gia đình</div>
-          <AdminAccounts accounts={accounts} people={people} callerId={profile.id} />
+          <div className={s.secTitle}>Tài khoản gia đình</div>
+          <AdminAccounts
+            accounts={accounts}
+            people={people}
+            callerId={profile.id}
+          />
         </>
       ) : null}
 
-      <div style={{ marginTop: "1rem" }}>
+      <div style={{ marginTop: "4px" }}>
         <LogoutButton />
       </div>
 
-      <p className={styles.footNote} style={{ marginTop: "0.875rem" }}>
-        Phiên bản app: {version}
-      </p>
-    </>
+      <p className={s.verNote}>Phiên bản app: {version}</p>
+    </div>
   );
 }

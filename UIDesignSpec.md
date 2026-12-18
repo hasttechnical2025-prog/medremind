@@ -57,9 +57,9 @@ Nguồn duy nhất: **`design/tokens.css`** (bảng sáng + tối). KHÔNG viế
 - **Tab gốc (`/`, `/history`, `/meds` hub, `/account`):**
   - **Large Title** bên trái (ngày/phụ đề nhỏ + tên màn lớn) + **Avatar tròn** góc phải (bấm nhảy nhanh sang `/account`).
   - Khi cuộn quá 28px, **thanh tiêu đề kính mờ dính đỉnh** (`sticky` + `backdrop-filter: blur`) hiện tiêu đề gọn.
-- **Màn con & Form (`/meds?p=...`, `/meds/stock`, `/meds/new`, `/meds/[id]`, `/meds/rx/new`, `/meds/rx/[id]`, `/account/admin`):**
+- **Màn con & Form (`/meds?p=...`, `/meds/stock`, `/meds/new`, `/meds/[id]`, `/meds/rx/new`, `/meds/rx/[id]`, `/account/admin`, cùng `SlideView` ở Hôm nay & Lịch sử):**
   - **Top Nav Bar 1 tầng duy nhất** (`SubNavBar`: `‹ Quay lại` góc trên trái + tiêu đề ở giữa + hành động góc phải nếu có). **Không chồng 2 tầng header**, không lặp lại nút quay lại trong thân trang.
-  - **BottomNav tự ẩn** ở các màn Form (`/meds/new`, `/meds/[id]`, `/meds/rx/new`) để thanh nút `Hủy / Lưu` ghim cố định sát đáy (`safe-area-inset-bottom`).
+  - **BottomNav tự ẩn ở TẤT CẢ màn con** (Phương án B, chốt 18/12/2026) — chỉ hiện ở đúng 4 tab gốc; các màn Form có thanh nút `Hủy / Lưu` ghim cố định sát đáy (`StickyFooter`).
 - **BottomNav:** `position: fixed` sát đáy, nền kính mờ `--card-glass`, **4 tab** cho admin (`Hôm nay · Lịch sử · Người uống · Tài khoản`) hoặc **3 tab** cho user/follower, có viên pill trượt theo tab active, **không** thanh progress kiểu web trên đỉnh.
 - Icon khắp app: **SVG inline qua `app/(app)/Icon.tsx`**, không emoji.
 
@@ -134,4 +134,4 @@ Không viết cứng tên người / màu riêng / tên bot trong UI; khác bi�
 - **Bước 2:** ✅ Dời tab **Hôm nay** (bấm người trượt ngang 0ms qua `SlideView`, 1 người vào thẳng, Floating Undo Toast 5s, Sheet uống sớm/muộn).
 - **Bước 3:** ✅ Dời tab **Lịch sử** (danh sách người dạng thẻ → trượt ngang sang chi tiết lịch sử với sticky date header + Inset List + Bottom Sheet sửa/hủy xác nhận).
 - **Bước 4:** ✅ Dời tab **Người uống**, **Theo dõi thuốc** & các màn **Form** (Thêm/sửa thuốc dùng `MultiTimeSheet` nhiều khung giờ, Tạo đơn — thanh Hủy/Lưu cố định đáy).
-- **Bước 5:** ◻ Dời tab **Tài khoản**, **Quản trị gia đình**, rà soát **Đăng nhập** & dọn gọn các class thừa trong `ui.module.css`.
+- **Bước 5:** ✅ Dời tab **Tài khoản**, **Quản trị gia đình**, đồng bộ **Phương án B** (ẩn menu đáy ở mọi màn con), rà soát **Đăng nhập** & dọn file thừa.

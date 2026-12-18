@@ -55,9 +55,15 @@
   min-height: 3.25rem;
   padding: 0 0.875rem;
   border-radius: 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   background: var(--card);
   font-size: 1.0625rem;
+  outline: none;
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+.fld input:focus {
+  border-color: var(--acc);
+  box-shadow: 0 0 0 3px var(--accbg);
 }
 .keep {
   display: flex;
@@ -78,8 +84,13 @@
   background: var(--acc);
   color: var(--onacc);
   font-size: 1.0625rem;
-  font-weight: 600;
+  font-weight: 700;
   width: 100%;
+  transition: transform var(--dur-fast) var(--ease), filter var(--dur-fast);
+}
+.go:active:not([disabled]) {
+  transform: scale(0.975);
+  filter: brightness(0.95);
 }
 .go[disabled] {
   opacity: 0.45;

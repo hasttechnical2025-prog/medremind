@@ -404,6 +404,9 @@
 .mainNoNav {
   padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
 }
+.mainSub {
+  padding-bottom: calc(2rem + env(safe-area-inset-bottom));
+}
 /* Chuyển tab tức thì: fade cực nhẹ (110ms), không trượt lên như web. */
 .pageTrans {
   display: flex;
