@@ -100,6 +100,9 @@ type SubNavConfig = {
 };
 
 function resolveSubNav(pathname: string, personParam: string | null): SubNavConfig {
+  if (pathname === "/history/report") {
+    return { backLabel: "Lịch sử", backHref: "/history", title: "Báo cáo tuân thủ" };
+  }
   if (pathname === "/account/admin") {
     return { backLabel: "Tài khoản", backHref: "/account", title: "Quản trị gia đình" };
   }

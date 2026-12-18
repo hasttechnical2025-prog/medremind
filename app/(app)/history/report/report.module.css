@@ -1,0 +1,291 @@
+/* Màn Báo cáo tuân thủ (PDF) — M4. Dùng token từ design/tokens.css, hỗ trợ Dark Mode & Chữ lớn. */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.secTitle {
+  font-size: 0.74rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mute);
+  margin: 4px 4px -4px;
+}
+
+/* Hàng chip chọn người (cuộn ngang mượt khi có nhiều người) */
+.chipRow {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.chipRow::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  flex: none;
+  min-height: 40px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 0.88rem;
+  font-weight: 650;
+  white-space: nowrap;
+  transition:
+    background var(--dur-fast),
+    color var(--dur-fast),
+    border-color var(--dur-fast);
+}
+
+.chipOn {
+  background: var(--acc);
+  color: var(--onacc);
+  border-color: var(--acc);
+}
+
+/* Thanh chuyển Theo tháng / Theo tuần */
+.seg {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 13px;
+  background: var(--sec-bg);
+  border: 1px solid var(--line);
+}
+
+.segBtn {
+  min-height: 40px;
+  min-width: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--mute);
+  font-size: 0.86rem;
+  font-weight: 700;
+  padding: 6px 8px;
+  transition:
+    background var(--dur-fast),
+    color var(--dur-fast),
+    box-shadow var(--dur-fast);
+}
+
+.segBtnOn {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+/* Thẻ tổng quan tuân thủ */
+.summaryCard {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.summaryHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.personName {
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.rangeSub {
+  font-size: 0.8rem;
+  color: var(--mute);
+  margin-top: 2px;
+}
+
+.bigPct {
+  font-size: 1.55rem;
+  font-weight: 850;
+  color: var(--acc);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.statGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.statCell {
+  min-width: 0;
+  background: var(--sec-bg);
+  border-radius: 11px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.statAccent {
+  background: var(--accbg);
+}
+
+.statLbl {
+  font-size: 0.74rem;
+  font-weight: 650;
+  color: var(--mute);
+}
+
+.statVal {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.cOk {
+  color: var(--acc);
+}
+
+.cWarn {
+  color: var(--warn);
+}
+
+.cBad {
+  color: var(--bad);
+}
+
+/* Thanh phân bố ngang */
+.barTrack {
+  height: 9px;
+  border-radius: 999px;
+  background: var(--sec-bg);
+  overflow: hidden;
+  display: flex;
+}
+
+.barOk {
+  background: var(--acc);
+  height: 100%;
+}
+
+.barWarn {
+  background: var(--warn);
+  height: 100%;
+}
+
+.barBad {
+  background: var(--bad);
+  height: 100%;
+}
+
+.barLegend {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--mute);
+  margin-top: -5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+/* Dòng thuốc & ngày */
+.medTitle {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex: none;
+}
+
+.dotOk {
+  background: var(--acc);
+}
+
+.dotWarn {
+  background: var(--warn);
+}
+
+.dotBad {
+  background: var(--bad);
+}
+
+.dayRatio {
+  font-size: 0.88rem;
+  font-weight: 750;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.emptyNote {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 18px 16px;
+  text-align: center;
+  color: var(--mute);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.moreNote {
+  margin: -2px 4px 0;
+  font-size: 0.8rem;
+  color: var(--mute);
+  text-align: center;
+}
+
+.disclaimer {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 4px 2px 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--sec-bg);
+  color: var(--mute);
+  font-size: 0.8rem;
+  line-height: 1.48;
+}
+
+.disclaimer svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-top: 2px;
+  color: var(--acc);
+}
+
+.disclaimer strong {
+  color: var(--ink);
+}

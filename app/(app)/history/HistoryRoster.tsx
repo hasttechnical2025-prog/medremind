@@ -99,6 +99,7 @@ function dayMini(rows: DoseEvent[]): string {
 }
 
 function PersonHistoryBody({
+  personId,
   doses,
   recent,
   hasOlder,
@@ -110,6 +111,7 @@ function PersonHistoryBody({
   onToggleAll,
   onSelectDose,
 }: {
+  personId: string;
   doses: DoseEvent[];
   recent: DoseEvent[];
   hasOlder: boolean;
@@ -135,6 +137,18 @@ function PersonHistoryBody({
         </div>
         <span className={s.sumCount}>{formatNumber(summary.total)} lần</span>
       </div>
+
+      <InsetGroup>
+        <InsetRow
+          href={`/history/report?p=${personId}`}
+          prefetch
+          icon={<Icon name="rx" />}
+          iconTone="acc"
+          title="Báo cáo tuân thủ (PDF)"
+          subtitle="Xem tỉ lệ tuần / tháng và tải PDF tái khám"
+          chevron
+        />
+      </InsetGroup>
 
       {groups.length === 0 ? (
         <p className={s.emptyNote}>
@@ -293,6 +307,7 @@ export default function HistoryRoster({
     return (
       <>
         <PersonHistoryBody
+          personId={only.id}
           doses={only.doses}
           recent={only.recent}
           hasOlder={only.hasOlder}
@@ -321,6 +336,18 @@ export default function HistoryRoster({
 
   return (
     <div className={s.stack}>
+      <InsetGroup>
+        <InsetRow
+          href="/history/report"
+          prefetch
+          icon={<Icon name="rx" />}
+          iconTone="acc"
+          title="Báo cáo tuân thủ (PDF)"
+          subtitle="Tóm tắt tuần / tháng mang đi tái khám"
+          chevron
+        />
+      </InsetGroup>
+
       <div className={s.secTitle}>Theo từng người</div>
 
       <InsetGroup>
@@ -357,6 +384,7 @@ export default function HistoryRoster({
       >
         {activeRow ? (
           <PersonHistoryBody
+            personId={activeRow.id}
             doses={activeRow.doses}
             recent={activeRow.recent}
             hasOlder={activeRow.hasOlder}

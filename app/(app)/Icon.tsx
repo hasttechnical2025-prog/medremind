@@ -181,6 +181,20 @@ const PATHS: Record<string, ReactNode> = {
       <circle cx="18" cy="18" r="1.6" />
     </>
   ),
+  download: (
+    <>
+      <path d="M12 4v11" />
+      <path d="m7.5 11.5 4.5 4.5 4.5-4.5" />
+      <path d="M4 19h16" />
+    </>
+  ),
+  share: (
+    <>
+      <path d="M12 15V4" />
+      <path d="m8 8 4-4 4 4" />
+      <path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" />
+    </>
+  ),
 };
 
 export default function Icon({ name, className }: { name: keyof typeof PATHS | string; className?: string }) {

@@ -1,10 +1,15 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { DoseEvent } from "@/lib/types";
+import type { ReportDoseInput } from "@/lib/report";
 import { vnTodayRangeUTC } from "@/lib/time";
 
 const DOSE_SELECT =
   "id, schedule_id, scheduled_at, status, taken_at, confirmed_by, confirmed_at, override_reason, " +
   "medication:mr_medications(id, name, dose_text, appearance, is_critical, missed_dose_note, as_needed, min_interval_minutes)";
+
+const REPORT_DOSE_SELECT =
+  "id, scheduled_at, status, taken_at, override_reason, " +
+  "medication:mr_medications(id, name, dose_text, instructions, is_critical, as_needed)";
 
 /** Các liều trong ngày hôm nay (giờ VN) của một người. */
 export async function getTodayDoses(
@@ -113,4 +118,23 @@ export async function getRecentTakenByPeople(
     (map[row.medication_id] ??= []).push(ts);
   }
   return map;
+}
+
+/** Sự kiện uống thuốc trong một khoảng [startISO, endISO) để dựng Báo cáo tuân thủ (M4). */
+export async function getReportDoses(
+  supabase: SupabaseClient,
+  personId: string,
+  startISO: string,
+  endISO: string,
+): Promise<ReportDoseInput[]> {
+  const { data } = await supabase
+    .from("mr_dose_events")
+    .select(REPORT_DOSE_SELECT)
+    .eq("person_id", personId)
+    .in("status", ["taken", "missed"])
+    .gte("scheduled_at", startISO)
+    .lt("scheduled_at", endISO)
+    .order("scheduled_at", { ascending: false })
+    .limit(2000);
+  return (data as unknown as ReportDoseInput[] | null) ?? [];
 }
