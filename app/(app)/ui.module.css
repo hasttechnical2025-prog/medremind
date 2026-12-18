@@ -2633,7 +2633,7 @@ textarea.inp {
   cursor: pointer;
 }
 .dngGo {
-  min-height: 44px;
+  min-height: 3rem;
   border: 0;
   border-radius: var(--radius-btn);
   background: var(--bad);
@@ -2641,6 +2641,10 @@ textarea.inp {
   font-size: 0.9375rem;
   font-weight: 700;
   padding: 0 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
   cursor: pointer;
 }
 .dngGo[disabled] {
@@ -2663,7 +2667,17 @@ textarea.inp {
 .dngRow {
   display: flex;
   gap: 0.5rem;
-  align-items: center;
+  align-items: stretch;
+}
+.dngRow > .dngGo {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.dngRow > .sec {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 5.5rem;
+  padding: 0 1rem;
 }
 
 /* màn khóa tài khoản */
