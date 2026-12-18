@@ -288,6 +288,7 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
+  min-width: 0;
 }
 
 .fieldLabel {
@@ -323,6 +324,7 @@ textarea.inp {
 
 .pickerBtn {
   width: 100%;
+  min-width: 0;
   min-height: 46px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-field);
@@ -343,6 +345,8 @@ textarea.inp {
 }
 
 .pickerVal {
+  flex: 1;
+  min-width: 0;
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -358,13 +362,13 @@ textarea.inp {
 
 .field2 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
 .field3 {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -610,21 +614,25 @@ textarea.inp {
   height: 8px;
 }
 
-/* Chọn thứ trong tuần bên trong Sheet */
+/* Chọn thứ trong tuần bên trong Sheet (khóa minmax(0,1fr) chống tràn nút CN). */
 .dayGrid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
   margin: 8px 0 4px;
+  width: 100%;
 }
 
 .dayBtn {
+  width: 100%;
+  min-width: 0;
   min-height: 42px;
-  border-radius: 11px;
+  padding: 0;
+  border-radius: 10px;
   border: 1px solid var(--line-strong);
   background: var(--bg);
   color: var(--ink);
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   font-weight: 700;
 }
 
