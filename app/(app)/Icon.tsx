@@ -222,6 +222,13 @@ const PATHS: Record<string, ReactNode> = {
       <circle cx="12" cy="13" r="3.2" />
     </>
   ),
+  image: (
+    <>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+      <circle cx="9" cy="9.5" r="1.4" />
+      <path d="m20.5 15.5-4.5-4.5-6.5 6.5" />
+    </>
+  ),
 };
 
 export default function Icon({ name, className }: { name: keyof typeof PATHS | string; className?: string }) {

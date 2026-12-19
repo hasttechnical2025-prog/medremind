@@ -7,7 +7,8 @@ import {
   type MedSuggestionSource,
 } from "@/lib/medCatalog";
 import Icon from "../Icon";
-import { useToast } from "../ui";
+import Sheet from "../Sheet";
+import { InsetGroup, InsetRow, useToast } from "../ui";
 import s from "./meds.module.css";
 
 const SOURCE_LABEL: Record<MedSuggestionSource, string> = {
@@ -113,8 +114,10 @@ export default function MedNameInput({
   const [remoteItems, setRemoteItems] = useState<MedSuggestion[]>([]);
   const [loadingRemote, setLoadingRemote] = useState(false);
   const [scanning, setScanning] = useState(false);
+  const [scanMenuOpen, setScanMenuOpen] = useState(false);
 
-  const fileRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
+  const galleryRef = useRef<HTMLInputElement>(null);
   const blurTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { showToast } = useToast();
 
@@ -279,15 +282,28 @@ export default function MedNameInput({
         <button
           type="button"
           className={s.scanBtn}
-          onClick={() => fileRef.current?.click()}
+          onClick={() => {
+            setFocused(false);
+            setScanMenuOpen(true);
+          }}
           disabled={scanning}
-          aria-label="Chụp vỏ hộp thuốc để điền tên"
-          title="Chụp vỏ hộp thuốc"
+          aria-label="Quét vỏ hộp thuốc để điền tên"
+          title="Quét vỏ hộp thuốc"
         >
           {scanning ? <span className={s.scanSpin} aria-hidden="true" /> : <Icon name="camera" />}
         </button>
         <input
-          ref={fileRef}
+          ref={cameraRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          className={s.hiddenFile}
+          onChange={handleFileChange}
+          tabIndex={-1}
+          aria-hidden="true"
+        />
+        <input
+          ref={galleryRef}
           type="file"
           accept="image/*"
           className={s.hiddenFile}
@@ -296,6 +312,37 @@ export default function MedNameInput({
           aria-hidden="true"
         />
       </div>
+
+      <Sheet
+        open={scanMenuOpen}
+        onClose={() => setScanMenuOpen(false)}
+        title="Quét tên thuốc từ vỏ hộp"
+      >
+        <InsetGroup>
+          <InsetRow
+            icon={<Icon name="camera" />}
+            iconTone="acc"
+            title="Chụp ảnh trực tiếp"
+            subtitle="Mở máy ảnh chụp mặt chính vỏ hộp thuốc"
+            chevron
+            onClick={() => {
+              setScanMenuOpen(false);
+              cameraRef.current?.click();
+            }}
+          />
+          <InsetRow
+            icon={<Icon name="image" />}
+            iconTone="mute"
+            title="Chọn ảnh từ thư viện"
+            subtitle="Dùng ảnh hộp thuốc đã chụp sẵn trên máy"
+            chevron
+            onClick={() => {
+              setScanMenuOpen(false);
+              galleryRef.current?.click();
+            }}
+          />
+        </InsetGroup>
+      </Sheet>
 
       {scanning ? (
         <span className={s.scanStatus}>Đang đọc tên thuốc trên vỏ hộp…</span>
