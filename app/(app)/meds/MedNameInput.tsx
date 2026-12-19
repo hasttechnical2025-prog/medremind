@@ -16,39 +16,85 @@ const SOURCE_LABEL: Record<MedSuggestionSource, string> = {
   rxnorm: "Quốc tế",
 };
 
-/** Nén ảnh từ điện thoại về cạnh dài tối đa 1280px (JPEG 0.82) trước khi gửi đọc chữ (không lưu file). */
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () =>
+      typeof reader.result === "string"
+        ? resolve(reader.result)
+        : reject(new Error("read_empty"));
+    reader.onerror = () => reject(new Error("read_err"));
+    reader.readAsDataURL(file);
+  });
+}
+
+function drawResizedToJpeg(
+  source: CanvasImageSource,
+  srcW: number,
+  srcH: number,
+): { imageBase64: string; mimeType: string } {
+  const maxSide = 1024;
+  const scale = Math.min(1, maxSide / Math.max(srcW, srcH));
+  const w = Math.max(1, Math.round(srcW * scale));
+  const h = Math.max(1, Math.round(srcH * scale));
+
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("canvas_ctx");
+  ctx.drawImage(source, 0, 0, w, h);
+
+  const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+  const comma = dataUrl.indexOf(",");
+  return {
+    imageBase64: comma >= 0 ? dataUrl.slice(comma + 1) : dataUrl,
+    mimeType: "image/jpeg",
+  };
+}
+
+/** Nén ảnh từ điện thoại về cạnh dài tối đa 1024px (JPEG ~100KB) với 3 lớp dự phòng cho Android/iOS. */
 async function compressImageToBase64(
   file: File,
 ): Promise<{ imageBase64: string; mimeType: string }> {
-  const bitmapUrl = URL.createObjectURL(file);
+  // Lớp 1: createImageBitmap (nhanh, ít tốn RAM, tự xử lý xoay EXIF trên điện thoại)
+  if (typeof createImageBitmap === "function") {
+    try {
+      const bmp = await createImageBitmap(file);
+      try {
+        return drawResizedToJpeg(bmp, bmp.width, bmp.height);
+      } finally {
+        bmp.close();
+      }
+    } catch {
+      // Thử lớp 2 bên dưới
+    }
+  }
+
+  // Lớp 2: FileReader -> HTMLImageElement -> Canvas
+  const dataUrl = await readFileAsDataUrl(file);
   try {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
       const el = new Image();
       el.onload = () => resolve(el);
       el.onerror = () => reject(new Error("img_load"));
-      el.src = bitmapUrl;
+      el.src = dataUrl;
     });
-
-    const maxSide = 1280;
-    const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-    const w = Math.max(1, Math.round(img.width * scale));
-    const h = Math.max(1, Math.round(img.height * scale));
-
-    const canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error("canvas_ctx");
-    ctx.drawImage(img, 0, 0, w, h);
-
-    const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
-    const comma = dataUrl.indexOf(",");
-    return {
-      imageBase64: comma >= 0 ? dataUrl.slice(comma + 1) : dataUrl,
-      mimeType: "image/jpeg",
-    };
-  } finally {
-    URL.revokeObjectURL(bitmapUrl);
+    return drawResizedToJpeg(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
+  } catch {
+    // Lớp 3: Nếu trình duyệt không vẽ được canvas nhưng file gốc đã là JPEG/PNG/WebP nhỏ <= 2.4MB thì gửi thẳng
+    const mime = file.type.toLowerCase();
+    if (
+      (mime === "image/jpeg" || mime === "image/png" || mime === "image/webp") &&
+      file.size <= 2_400_000
+    ) {
+      const comma = dataUrl.indexOf(",");
+      return {
+        imageBase64: comma >= 0 ? dataUrl.slice(comma + 1) : dataUrl,
+        mimeType: mime,
+      };
+    }
+    throw new Error("unsupported_image");
   }
 }
 
@@ -142,31 +188,56 @@ export default function MedNameInput({
     setScanning(true);
     setFocused(false);
     try {
-      const payload = await compressImageToBase64(file);
-      const res = await fetch("/api/meds/scan-name", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = (await res.json()) as {
+      let payload: { imageBase64: string; mimeType: string };
+      try {
+        payload = await compressImageToBase64(file);
+      } catch {
+        showToast("Định dạng ảnh chưa hỗ trợ. Thử chụp lại hoặc chọn ảnh JPG/PNG.");
+        return;
+      }
+
+      let res: Response;
+      try {
+        res = await fetch("/api/meds/scan-name", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+      } catch {
+        showToast("Lỗi mạng khi gửi ảnh. Kiểm tra kết nối và thử lại.");
+        return;
+      }
+
+      const rawText = await res.text();
+      let data: {
         name?: string;
         appearance?: string;
         unit?: string;
         error?: string;
-      };
+        detail?: string;
+      } = {};
+      try {
+        data = JSON.parse(rawText) as typeof data;
+      } catch {
+        // Phản hồi không phải JSON (ví dụ 413/500/504 từ máy chủ).
+      }
+
       if (!res.ok) {
         if (data.error === "not_configured") {
           showToast("Chưa bật quét hộp thuốc (thiếu khóa AI trên máy chủ).");
         } else if (data.error === "invalid_key") {
-          showToast("Khóa AI không hợp lệ hoặc chưa bật quyền. Kiểm tra lại trên Vercel.");
+          showToast("Khóa AI không hợp lệ hoặc chưa bật quyền trên Vercel.");
         } else if (data.error === "quota_exceeded") {
           showToast("Khóa AI đang hết hạn mức miễn phí, thử lại sau ít phút.");
-        } else if (data.error === "timeout") {
-          showToast("Đọc ảnh quá lâu. Kiểm tra mạng và thử lại.");
+        } else if (data.error === "timeout" || res.status === 504) {
+          showToast("Đọc ảnh quá lâu (504). Thử lại nhé.");
+        } else if (res.status === 413) {
+          showToast("Ảnh quá lớn. Thử chụp lại gần hơn.");
         } else if (data.error === "not_found" || data.error === "unreadable") {
           showToast("Chưa đọc được tên thuốc. Chụp rõ mặt chính vỏ hộp hơn nhé.");
         } else {
-          showToast("Quét vỏ hộp thất bại. Thử lại hoặc gõ tay.");
+          const hint = data.detail ? ` (${data.detail})` : ` (HTTP ${res.status})`;
+          showToast(`Quét hộp thuốc lỗi${hint}. Thử lại hoặc gõ tay.`);
         }
         return;
       }
@@ -179,8 +250,6 @@ export default function MedNameInput({
         });
         showToast("Đã điền tên thuốc từ vỏ hộp — kiểm tra lại trước khi lưu.");
       }
-    } catch {
-      showToast("Không đọc được ảnh. Thử chụp lại hoặc chọn ảnh khác.");
     } finally {
       setScanning(false);
     }
@@ -221,7 +290,6 @@ export default function MedNameInput({
           ref={fileRef}
           type="file"
           accept="image/*"
-          capture="environment"
           className={s.hiddenFile}
           onChange={handleFileChange}
           tabIndex={-1}

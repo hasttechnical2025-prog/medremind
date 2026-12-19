@@ -106,17 +106,25 @@ export async function POST(req: Request) {
   }
 
   let lastStatus = 0;
+  let lastDetail = "";
   let sawQuota = false;
   let sawAuth = false;
   let sawTimeout = false;
 
-  for (const model of models) {
+  // Tối đa 2 model Flash đầu tiên, mỗi model tối đa 12s để luôn nằm gọn trong maxDuration = 30s.
+  for (const model of models.slice(0, 2)) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
     try {
-      // Không gửi temperature (đã deprecated trên Gemini 3+ Flash và có thể gây HTTP 400).
+      const generationConfig: Record<string, unknown> = {
+        responseMimeType: "application/json",
+      };
+      if (/^gemini-2\.5/i.test(model)) {
+        generationConfig.thinkingConfig = { thinkingBudget: 0 };
+      }
+
       const res = await fetch(url, {
         method: "POST",
-        signal: AbortSignal.timeout(22_000),
+        signal: AbortSignal.timeout(12_000),
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           systemInstruction: {
@@ -131,19 +139,25 @@ export async function POST(req: Request) {
               ],
             },
           ],
-          generationConfig: {
-            responseMimeType: "application/json",
-          },
+          generationConfig,
         }),
       });
 
       if (!res.ok) {
         lastStatus = res.status;
         const errText = await res.text().catch(() => "");
-        console.error("scan_gemini_error", model, res.status, errText.slice(0, 240));
+        let errCode = "";
+        try {
+          const parsedErr = JSON.parse(errText) as { error?: { status?: string } };
+          errCode = parsedErr.error?.status ?? "";
+        } catch {
+          errCode = "";
+        }
+        lastDetail = `${model}:${res.status}${errCode ? `:${errCode}` : ""}`;
+        console.error("scan_gemini_error", lastDetail, errText.slice(0, 240));
         if (res.status === 429) {
           sawQuota = true;
-          continue; // Thử model Flash khác trong danh sách
+          continue;
         }
         if (
           res.status === 401 ||
@@ -153,9 +167,6 @@ export async function POST(req: Request) {
           sawAuth = true;
           break;
         }
-        if (res.status === 404 || res.status === 400 || res.status >= 500) {
-          continue; // Thử model kế tiếp
-        }
         continue;
       }
 
@@ -163,14 +174,15 @@ export async function POST(req: Request) {
       const extracted = extractScannedMed(json);
       if (!extracted) {
         console.error("scan_parse_failed", model);
-        return NextResponse.json({ error: "unreadable" }, { status: 422 });
+        return NextResponse.json({ error: "unreadable", detail: model }, { status: 422 });
       }
       if (!extracted.name) {
-        return NextResponse.json({ error: "not_found" }, { status: 422 });
+        return NextResponse.json({ error: "not_found", detail: model }, { status: 422 });
       }
       return NextResponse.json(extracted);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "unknown";
+      lastDetail = `${model}:${err instanceof Error ? err.name : "err"}`;
       console.error("scan_fetch_error", model, msg);
       if (err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError")) {
         sawTimeout = true;
@@ -179,16 +191,16 @@ export async function POST(req: Request) {
   }
 
   if (sawAuth) {
-    return NextResponse.json({ error: "invalid_key" }, { status: 502 });
+    return NextResponse.json({ error: "invalid_key", detail: lastDetail }, { status: 502 });
   }
   if (sawQuota) {
-    return NextResponse.json({ error: "quota_exceeded" }, { status: 429 });
+    return NextResponse.json({ error: "quota_exceeded", detail: lastDetail }, { status: 429 });
   }
   if (sawTimeout) {
-    return NextResponse.json({ error: "timeout" }, { status: 504 });
+    return NextResponse.json({ error: "timeout", detail: lastDetail }, { status: 504 });
   }
   return NextResponse.json(
-    { error: "scan_failed", code: lastStatus || undefined },
+    { error: "scan_failed", code: lastStatus || undefined, detail: lastDetail || undefined },
     { status: 502 },
   );
 }
