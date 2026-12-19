@@ -5,13 +5,19 @@
 //   TUYỆT ĐỐI không gợi ý liều uống, không chẩn đoán, không ghi tên bệnh.
 import { NextResponse } from "next/server";
 import { getMyProfile } from "@/lib/data/profile";
+import { extractScannedMed, pickFlashModels } from "@/lib/scanMed";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 const ALLOWED_MIMES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const MAX_B64_CHARS = 3_500_000; // ~2.5 MB ảnh nhị phân
-const ALLOWED_UNITS = new Set(["viên", "ống", "gói", "ml", "giọt", "chai", "lọ"]);
+const FALLBACK_MODELS = [
+  "gemini-2.5-flash",
+  "gemini-2.5-flash-lite",
+  "gemini-2.0-flash",
+];
 
 const SYSTEM_PROMPT = [
   "Bạn là công cụ OCR đọc chữ in trên vỏ hộp, vỉ hoặc nhãn thuốc tại Việt Nam.",
@@ -24,6 +30,46 @@ const SYSTEM_PROMPT = [
   "- TUYỆT ĐỐI không gợi ý liều dùng, không ghi tên bệnh/chẩn đoán, không bịa thông tin không có trên ảnh.",
   "- Nếu ảnh không phải hộp/vỉ/nhãn thuốc hoặc quá mờ không đọc được tên thuốc, trả về name là \"\".",
 ].join("\n");
+
+// Đệm danh sách model khả dụng trong 1 giờ để không tốn thêm 1 request mỗi lần chụp.
+let cachedModels: { at: number; list: string[] } | null = null;
+const CACHE_TTL_MS = 60 * 60 * 1000;
+
+async function getCandidateModels(apiKey: string): Promise<{
+  models: string[];
+  authFailed: boolean;
+}> {
+  const pinned = process.env.GEMINI_MODEL?.trim();
+  if (pinned) return { models: [pinned], authFailed: false };
+
+  if (cachedModels && Date.now() - cachedModels.at < CACHE_TTL_MS) {
+    return { models: cachedModels.list, authFailed: false };
+  }
+
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`,
+      { signal: AbortSignal.timeout(5000), cache: "no-store" },
+    );
+    if (res.status === 400 || res.status === 401 || res.status === 403) {
+      const txt = await res.text().catch(() => "");
+      console.error("scan_models_auth_error", res.status, txt.slice(0, 200));
+      return { models: [], authFailed: true };
+    }
+    if (res.ok) {
+      const json: unknown = await res.json();
+      const found = pickFlashModels(json);
+      if (found.length > 0) {
+        cachedModels = { at: Date.now(), list: found };
+        return { models: found, authFailed: false };
+      }
+    }
+  } catch (err) {
+    console.error("scan_models_list_error", err instanceof Error ? err.message : "unknown");
+  }
+
+  return { models: FALLBACK_MODELS, authFailed: false };
+}
 
 export async function POST(req: Request) {
   const profile = await getMyProfile();
@@ -54,72 +100,95 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "invalid_image" }, { status: 400 });
   }
 
-  const model = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-  try {
-    const res = await fetch(url, {
-      method: "POST",
-      signal: AbortSignal.timeout(20_000),
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [
-          {
-            role: "user",
-            parts: [
-              { text: SYSTEM_PROMPT },
-              {
-                inlineData: {
-                  mimeType,
-                  data: imageBase64,
-                },
-              },
-            ],
-          },
-        ],
-        generationConfig: {
-          temperature: 0.1,
-          responseMimeType: "application/json",
-        },
-      }),
-    });
-
-    if (!res.ok) {
-      return NextResponse.json({ error: "scan_failed" }, { status: 502 });
-    }
-
-    const json = (await res.json()) as {
-      candidates?: { content?: { parts?: { text?: string }[] } }[];
-    };
-    const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
-    if (!rawText) {
-      return NextResponse.json({ error: "unreadable" }, { status: 422 });
-    }
-
-    let parsed: { name?: unknown; appearance?: unknown; unit?: unknown };
-    try {
-      parsed = JSON.parse(rawText) as {
-        name?: unknown;
-        appearance?: unknown;
-        unit?: unknown;
-      };
-    } catch {
-      return NextResponse.json({ error: "unreadable" }, { status: 422 });
-    }
-
-    const name = typeof parsed.name === "string" ? parsed.name.trim().slice(0, 120) : "";
-    const appearance =
-      typeof parsed.appearance === "string" ? parsed.appearance.trim().slice(0, 100) : "";
-    const rawUnit =
-      typeof parsed.unit === "string" ? parsed.unit.trim().toLowerCase() : "";
-    const unit = ALLOWED_UNITS.has(rawUnit) ? rawUnit : "";
-
-    if (!name) {
-      return NextResponse.json({ error: "not_found" }, { status: 422 });
-    }
-
-    return NextResponse.json({ name, appearance, unit });
-  } catch {
-    return NextResponse.json({ error: "scan_failed" }, { status: 502 });
+  const { models, authFailed } = await getCandidateModels(apiKey);
+  if (authFailed) {
+    return NextResponse.json({ error: "invalid_key" }, { status: 502 });
   }
+
+  let lastStatus = 0;
+  let sawQuota = false;
+  let sawAuth = false;
+  let sawTimeout = false;
+
+  for (const model of models) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    try {
+      // Không gửi temperature (đã deprecated trên Gemini 3+ Flash và có thể gây HTTP 400).
+      const res = await fetch(url, {
+        method: "POST",
+        signal: AbortSignal.timeout(22_000),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: SYSTEM_PROMPT }],
+          },
+          contents: [
+            {
+              role: "user",
+              parts: [
+                { text: "Đọc tên thuốc, dạng bào chế và đơn vị in trên vỏ hộp trong ảnh này." },
+                { inlineData: { mimeType, data: imageBase64 } },
+              ],
+            },
+          ],
+          generationConfig: {
+            responseMimeType: "application/json",
+          },
+        }),
+      });
+
+      if (!res.ok) {
+        lastStatus = res.status;
+        const errText = await res.text().catch(() => "");
+        console.error("scan_gemini_error", model, res.status, errText.slice(0, 240));
+        if (res.status === 429) {
+          sawQuota = true;
+          continue; // Thử model Flash khác trong danh sách
+        }
+        if (
+          res.status === 401 ||
+          res.status === 403 ||
+          (res.status === 400 && /API_KEY_INVALID|API key not valid/i.test(errText))
+        ) {
+          sawAuth = true;
+          break;
+        }
+        if (res.status === 404 || res.status === 400 || res.status >= 500) {
+          continue; // Thử model kế tiếp
+        }
+        continue;
+      }
+
+      const json: unknown = await res.json();
+      const extracted = extractScannedMed(json);
+      if (!extracted) {
+        console.error("scan_parse_failed", model);
+        return NextResponse.json({ error: "unreadable" }, { status: 422 });
+      }
+      if (!extracted.name) {
+        return NextResponse.json({ error: "not_found" }, { status: 422 });
+      }
+      return NextResponse.json(extracted);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "unknown";
+      console.error("scan_fetch_error", model, msg);
+      if (err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError")) {
+        sawTimeout = true;
+      }
+    }
+  }
+
+  if (sawAuth) {
+    return NextResponse.json({ error: "invalid_key" }, { status: 502 });
+  }
+  if (sawQuota) {
+    return NextResponse.json({ error: "quota_exceeded" }, { status: 429 });
+  }
+  if (sawTimeout) {
+    return NextResponse.json({ error: "timeout" }, { status: 504 });
+  }
+  return NextResponse.json(
+    { error: "scan_failed", code: lastStatus || undefined },
+    { status: 502 },
+  );
 }

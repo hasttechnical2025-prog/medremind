@@ -157,6 +157,12 @@ export default function MedNameInput({
       if (!res.ok) {
         if (data.error === "not_configured") {
           showToast("Chưa bật quét hộp thuốc (thiếu khóa AI trên máy chủ).");
+        } else if (data.error === "invalid_key") {
+          showToast("Khóa AI không hợp lệ hoặc chưa bật quyền. Kiểm tra lại trên Vercel.");
+        } else if (data.error === "quota_exceeded") {
+          showToast("Khóa AI đang hết hạn mức miễn phí, thử lại sau ít phút.");
+        } else if (data.error === "timeout") {
+          showToast("Đọc ảnh quá lâu. Kiểm tra mạng và thử lại.");
         } else if (data.error === "not_found" || data.error === "unreadable") {
           showToast("Chưa đọc được tên thuốc. Chụp rõ mặt chính vỏ hộp hơn nhé.");
         } else {
