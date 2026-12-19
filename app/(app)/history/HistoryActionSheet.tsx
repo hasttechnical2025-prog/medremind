@@ -9,7 +9,12 @@ import { markStale } from "@/lib/clientCache";
 import Icon from "../Icon";
 import Sheet from "../Sheet";
 import { Button, InsetGroup, InsetRow, useToast } from "../ui";
-import { editTaken, cancelConfirm, resendReminder } from "./actions";
+import {
+  editTaken,
+  markMissedTaken,
+  cancelConfirm,
+  resendReminder,
+} from "./actions";
 import s from "./history.module.css";
 
 function pad2(n: number) {
@@ -29,7 +34,7 @@ const QUICK_MINS = [0, 15, 30, 45];
 /**
  * Bottom Sheet thao tác quản trị trên một liều trong Lịch sử (UIDesignSpec §4, §5):
  * - Liều đã uống: Sửa giờ uống (stepper 24h) hoặc Gỡ xác nhận (hoàn tồn kho).
- * - Liều bỏ lỡ: Gửi lại nhắc ngay.
+ * - Liều bỏ lỡ: Ghi đã uống (nhập giờ thực tế + trừ tồn kho) hoặc Gửi lại nhắc ngay.
  */
 export default function HistoryActionSheet({
   dose,
@@ -40,7 +45,9 @@ export default function HistoryActionSheet({
   personName: string;
   onClose: () => void;
 }) {
-  const [mode, setMode] = useState<"menu" | "edit" | "cancel">("menu");
+  const [mode, setMode] = useState<"menu" | "edit" | "markTaken" | "cancel">(
+    "menu",
+  );
   const [hour, setHour] = useState(8);
   const [minute, setMinute] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -65,9 +72,11 @@ export default function HistoryActionSheet({
     ? ""
     : mode === "edit"
       ? "Sửa giờ uống"
-      : mode === "cancel"
-        ? "Gỡ xác nhận liều này?"
-        : dose.medication.name;
+      : mode === "markTaken"
+        ? "Ghi đã uống (nhập giờ thực tế)"
+        : mode === "cancel"
+          ? "Gỡ xác nhận liều này?"
+          : dose.medication.name;
 
   async function handleSaveTime() {
     if (!dose || busy) return;
@@ -83,11 +92,20 @@ export default function HistoryActionSheet({
       const fd = new FormData();
       fd.set("event_id", dose.id);
       fd.set("hhmm", hhmm);
-      await editTaken(fd);
-      markStale("tab:today");
-      onClose();
-      router.refresh();
-      showToast(`Đã cập nhật giờ uống thành ${hhmm}`);
+      if (mode === "markTaken") {
+        await markMissedTaken(fd);
+        markStale("tab:today");
+        markStale("tab:stock");
+        onClose();
+        router.refresh();
+        showToast(`Đã ghi uống lúc ${hhmm} và trừ tồn kho`);
+      } else {
+        await editTaken(fd);
+        markStale("tab:today");
+        onClose();
+        router.refresh();
+        showToast(`Đã cập nhật giờ uống thành ${hhmm}`);
+      }
     } catch {
       setErr("Chưa lưu được. Kiểm tra mạng và thử lại.");
     } finally {
@@ -205,13 +223,26 @@ export default function HistoryActionSheet({
                     />
                   </>
                 ) : (
-                  <InsetRow
-                    icon={<Icon name="bell" />}
-                    iconTone="warn"
-                    title={busy ? "Đang gửi lại nhắc…" : "Gửi lại nhắc ngay"}
-                    subtitle="Gửi thông báo tới tài khoản nhận nhắc của người này"
-                    onClick={handleResend}
-                  />
+                  <>
+                    <InsetRow
+                      icon={<Icon name="check" />}
+                      iconTone="acc"
+                      title="Ghi đã uống (nhập giờ thực tế)"
+                      subtitle="Dùng khi đã uống nhưng quên bấm xác nhận"
+                      chevron
+                      onClick={() => {
+                        setErr(null);
+                        setMode("markTaken");
+                      }}
+                    />
+                    <InsetRow
+                      icon={<Icon name="bell" />}
+                      iconTone="warn"
+                      title={busy ? "Đang gửi lại nhắc…" : "Gửi lại nhắc ngay"}
+                      subtitle="Gửi thông báo tới tài khoản nhận nhắc của người này"
+                      onClick={handleResend}
+                    />
+                  </>
                 )}
               </InsetGroup>
               <div className={s.sheetActions}>
@@ -222,8 +253,14 @@ export default function HistoryActionSheet({
             </>
           ) : null}
 
-          {mode === "edit" ? (
+          {mode === "edit" || mode === "markTaken" ? (
             <>
+              {mode === "markTaken" ? (
+                <div className={s.sheetWarn}>
+                  Chỉ ghi lại giờ đã uống thực tế (hệ thống sẽ trừ tồn kho nếu có).
+                  Không tự ý uống bù gấp đôi khi đã bỏ qua liều.
+                </div>
+              ) : null}
               <div className={s.timePickerBox}>
                 <div className={s.timeRow}>
                   <div className={s.stepper}>

@@ -30,7 +30,43 @@ export async function editTaken(fd: FormData): Promise<void> {
   if (new Date(takenISO).getTime() > Date.now() + 5 * 60000) return; // không cho giờ tương lai
 
   await admin.from("mr_dose_events").update({ taken_at: takenISO }).eq("id", id);
+  revalidatePath("/");
   revalidatePath("/history");
+  revalidatePath("/history/report");
+}
+
+/**
+ * Admin GHI ĐÃ UỐNG (bổ sung lịch sử) cho liều đã bị đánh dấu bỏ lỡ:
+ * dùng khi người dùng đã uống thực tế nhưng quên bấm xác nhận trong app.
+ * Đi qua RPC mr_confirm_doses để cập nhật trạng thái và trừ tồn kho nguyên tử.
+ */
+export async function markMissedTaken(fd: FormData): Promise<void> {
+  const { supabase, admin } = await assertAdmin();
+  const id = String(fd.get("event_id") ?? "").trim();
+  const hhmm = String(fd.get("hhmm") ?? "").trim();
+  if (!id || !/^\d{2}:\d{2}$/.test(hhmm)) return;
+
+  const { data: ev } = await admin
+    .from("mr_dose_events")
+    .select("scheduled_at, status")
+    .eq("id", id)
+    .maybeSingle();
+  const row = ev as { scheduled_at: string; status: string } | null;
+  if (!row || row.status !== "missed") return;
+
+  const takenISO = vnTimeOnDateToISO(row.scheduled_at, hhmm);
+  if (new Date(takenISO).getTime() > Date.now() + 5 * 60000) return;
+
+  const { error } = await supabase.rpc("mr_confirm_doses", {
+    p_event_ids: [id],
+    p_taken_at: takenISO,
+  });
+  if (error) throw new Error(error.message);
+
+  revalidatePath("/");
+  revalidatePath("/history");
+  revalidatePath("/history/report");
+  revalidatePath("/meds/stock");
 }
 
 /** Admin HỦY XÁC NHẬN: liều trở lại chưa uống (bỏ lỡ nếu đã quá giờ) và HOÀN LẠI tồn kho. */
@@ -66,7 +102,10 @@ export async function cancelConfirm(fd: FormData): Promise<void> {
       .update({ stock_qty: med.stock_qty + med.dose_qty })
       .eq("id", row.medication_id);
   }
+  revalidatePath("/");
   revalidatePath("/history");
+  revalidatePath("/history/report");
+  revalidatePath("/meds/stock");
 }
 
 /** Admin GỬI LẠI NHẮC cho một khung giờ: gửi ngay tới chủ tài khoản (hoặc mọi admin nếu không có chủ). */
