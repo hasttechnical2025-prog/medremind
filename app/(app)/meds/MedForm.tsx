@@ -143,8 +143,11 @@ export default function MedForm({
       .sort() ?? [],
   );
   const [instr, setInstr] = useState<string>(med?.instructions ?? "");
-  const initDays = med?.schedules?.[0]?.days_of_week ?? [1, 2, 3, 4, 5, 6, 7];
-  const [everyDay, setEveryDay] = useState(initDays.length >= 7);
+  const initDays =
+    med?.schedules?.find((sc) => sc.active)?.days_of_week ??
+    med?.schedules?.[0]?.days_of_week ??
+    [1, 2, 3, 4, 5, 6, 7];
+  const [everyDay, setEveryDay] = useState(new Set(initDays).size >= 7);
   const [days, setDays] = useState<number[]>(initDays);
   const [asNeeded, setAsNeeded] = useState(med?.as_needed ?? false);
   const [maxPerDay, setMaxPerDay] = useState(
@@ -165,7 +168,8 @@ export default function MedForm({
   const [durOpen, setDurOpen] = useState(false);
   const [rxOpen, setRxOpen] = useState(false);
 
-  const effectiveDays = everyDay ? [1, 2, 3, 4, 5, 6, 7] : days;
+  const isEveryDay = everyDay || new Set(days).size >= 7;
+  const effectiveDays = isEveryDay ? [1, 2, 3, 4, 5, 6, 7] : days;
   const dur = toDuration(durKey, durN, durEnd);
 
   const preview = useMemo(
@@ -196,10 +200,10 @@ export default function MedForm({
 
   const instrLabel =
     INSTR_OPTS.find((o) => o.v === instr)?.label ?? "Không ghi";
-  const repSummary = everyDay
+  const repSummary = isEveryDay
     ? "Mỗi ngày"
     : days.length === 0
-      ? "Chưa chọn ngày"
+      ? "Chưa chọn"
       : days.map((d) => DOW.find((x) => x.d === d)?.label).join(", ");
   const durSummary =
     durKey === "long"
@@ -341,39 +345,45 @@ export default function MedForm({
                 Thuốc dùng khi cần không sinh giờ nhắc cố định. Mốc trên do quản trị nhập theo
                 lời dặn bác sĩ/dược sĩ để app chặn ghi quá liều — app không tự tính liều.
               </p>
+              <div className={s.field}>
+                <span className={s.fieldLabel}>Ngày bắt đầu</span>
+                <DatePicker
+                  value={startDate}
+                  onChange={setStartDate}
+                  title="Chọn ngày bắt đầu"
+                />
+              </div>
             </>
           ) : (
             <>
-              <div className={s.field}>
-                <span className={s.fieldLabel}>Giờ uống trong ngày</span>
-                <button
-                  type="button"
-                  className={s.timeField}
-                  onClick={() => setTimeOpen(true)}
-                  aria-label={
-                    times.length
-                      ? `Sửa giờ uống trong ngày: ${times.join(", ")}`
-                      : "Chọn giờ uống trong ngày"
-                  }
-                >
-                  <span className={s.timeFieldVal}>
-                    {times.length ? (
-                      times.map((t) => (
-                        <span key={t} className={s.timePill}>
-                          {t}
-                        </span>
-                      ))
-                    ) : (
-                      <span className={s.timePlaceholder}>
-                        Chọn một hoặc nhiều khung giờ
-                      </span>
-                    )}
-                  </span>
-                  <PickerChev />
-                </button>
-              </div>
-
               <div className={s.field2}>
+                <div className={s.field}>
+                  <span className={s.fieldLabel}>Giờ uống</span>
+                  <button
+                    type="button"
+                    className={s.timeField}
+                    onClick={() => setTimeOpen(true)}
+                    aria-label={
+                      times.length
+                        ? `Sửa giờ uống: ${times.join(", ")}`
+                        : "Chọn giờ uống"
+                    }
+                  >
+                    <span className={s.timeFieldVal}>
+                      {times.length ? (
+                        <>
+                          <span className={s.timePill}>{times[0]}</span>
+                          {times.length > 1 ? (
+                            <span className={s.timeMore}>+{times.length - 1}</span>
+                          ) : null}
+                        </>
+                      ) : (
+                        <span className={s.timePlaceholder}>Chọn giờ</span>
+                      )}
+                    </span>
+                    <PickerChev />
+                  </button>
+                </div>
                 <div className={s.field}>
                   <span className={s.fieldLabel}>Lặp lại</span>
                   <button
@@ -385,6 +395,9 @@ export default function MedForm({
                     <PickerChev />
                   </button>
                 </div>
+              </div>
+
+              <div className={s.field2}>
                 <div className={s.field}>
                   <span className={s.fieldLabel}>Thời gian dùng</span>
                   <button
@@ -396,18 +409,17 @@ export default function MedForm({
                     <PickerChev />
                   </button>
                 </div>
+                <div className={s.field}>
+                  <span className={s.fieldLabel}>Ngày bắt đầu</span>
+                  <DatePicker
+                    value={startDate}
+                    onChange={setStartDate}
+                    title="Chọn ngày bắt đầu"
+                  />
+                </div>
               </div>
             </>
           )}
-
-          <div className={s.field}>
-            <span className={s.fieldLabel}>Ngày bắt đầu</span>
-            <DatePicker
-              value={startDate}
-              onChange={setStartDate}
-              title="Chọn ngày bắt đầu"
-            />
-          </div>
 
           {!asNeeded && times.length > 0 ? (
             <div className={s.previewBox}>
@@ -415,14 +427,14 @@ export default function MedForm({
                 <p>
                   Uống <strong>{formatNumber(preview.kPerDay)} lần/ngày</strong> (
                   {times.join(", ")})
-                  {everyDay ? "" : ` ${daysText(effectiveDays)}`}, dùng lâu dài từ{" "}
+                  {isEveryDay ? "" : ` ${daysText(effectiveDays)}`}, dùng lâu dài từ{" "}
                   {formatDate(startDate)}.
                 </p>
               ) : (
                 <p>
                   Uống <strong>{formatNumber(preview.kPerDay)} lần/ngày</strong> (
                   {times.join(", ")})
-                  {everyDay ? "" : ` ${daysText(effectiveDays)}`}, từ{" "}
+                  {isEveryDay ? "" : ` ${daysText(effectiveDays)}`}, từ{" "}
                   {formatDate(startDate)} đến {formatDate(preview.endDate)}, tổng{" "}
                   <strong>{formatNumber(preview.count ?? 0)} lần</strong>.
                 </p>

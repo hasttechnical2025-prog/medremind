@@ -63,7 +63,18 @@ export default function DatePicker({
     <>
       <button type="button" className={styles.picker} onClick={openCal}>
         <span className={styles.pickerVal}>{value ? formatDate(value) : "Chọn ngày"}</span>
-        <span className={styles.pickerArw} aria-hidden>›</span>
+        <svg
+          className={styles.pickerArw}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2.2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M9 6l6 6-6 6" />
+        </svg>
       </button>
 
       <Sheet open={open} onClose={() => setOpen(false)} title={title}>

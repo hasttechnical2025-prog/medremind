@@ -1463,9 +1463,11 @@
   transition: transform 0.06s ease, background 0.1s ease;
 }
 .medCard:active,
-.groupHead:active,
-.picker:active {
+.groupHead:active {
   transform: scale(0.99);
+}
+.picker:active {
+  background: var(--press);
 }
 
 /* Icon SVG dùng chung (không tự thêm margin-right để không làm lệch tâm trong hộp iconBox/flex/grid) */
@@ -1729,26 +1731,34 @@ textarea.inp {
 /* ===== Ô chọn mở popup + lịch (bộ thống nhất) ===== */
 .picker {
   width: 100%;
-  min-height: 44px;
-  padding: 0 0.75rem;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 10px 0 12px;
   border-radius: var(--radius-field);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   background: var(--bg);
   color: var(--ink);
-  font-size: 1rem;
+  font-size: 0.94rem;
   font-family: inherit;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 6px;
   text-align: left;
+  transition: background var(--dur-fast);
 }
 .pickerVal {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .pickerArw {
+  width: 18px;
+  height: 18px;
   color: var(--mute);
   flex: none;
 }
