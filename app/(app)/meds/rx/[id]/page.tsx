@@ -4,6 +4,7 @@ import { getMyProfile } from "@/lib/data/profile";
 import { getPrescription, getMedsForPerson } from "@/lib/data/meds";
 import Icon from "../../../Icon";
 import { formatDate, formatNumber } from "@/lib/format";
+import { buildMedEditHref } from "@/lib/nav";
 import { timeToHHmm } from "@/lib/schedule";
 import { vnToday } from "@/lib/time";
 import { Button, InsetGroup, InsetRow } from "../../../ui";
@@ -61,7 +62,7 @@ export default async function EditRxPage({
             return (
               <InsetRow
                 key={m.id}
-                href={`/meds/${m.id}`}
+                href={buildMedEditHref(m.id, { rx: rx.id, p: rx.person_id })}
                 prefetch
                 icon={<Icon name="pill" />}
                 title={m.name}

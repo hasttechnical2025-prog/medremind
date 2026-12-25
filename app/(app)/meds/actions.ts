@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { assertAdmin } from "@/lib/auth";
 import { parseViNumber } from "@/lib/parse";
+import { buildRxHref, safeReturnTo } from "@/lib/nav";
 import { endDateFor, hhmmToTime } from "@/lib/schedule";
 import { generateTempPassword } from "@/lib/password";
 import { normalizeUsername, usernameToEmail } from "@/lib/username";
@@ -227,8 +228,9 @@ export async function saveMed(_prev: FormState, fd: FormData): Promise<FormState
   if (sErr) return { error: sErr };
 
   await regenerate(admin);
-  // Thuốc thuộc đơn: ở lại trang đơn để thêm thuốc kế tiếp liền mạch.
-  finishTo(rxId ? `/meds/rx/${rxId}` : `/meds?p=${personId}`);
+  const returnTo = safeReturnTo(fd.get("return_to"));
+  // Ưu tiên quay về đúng trang nguồn đã mở form (Theo dõi thuốc / Chi tiết đơn / Hồ sơ).
+  finishTo(returnTo ?? (rxId ? buildRxHref(rxId, personId) : `/meds?p=${personId}`));
 }
 
 /** Ngừng thuốc (active=false), giữ lịch sử. Sinh lại để bỏ liều tương lai chưa nhắc. */
@@ -236,11 +238,12 @@ export async function stopMed(fd: FormData): Promise<void> {
   const { admin } = await assertAdmin();
   const id = String(fd.get("id") ?? "").trim();
   const personId = String(fd.get("person_id") ?? "").trim();
+  const returnTo = safeReturnTo(fd.get("return_to"));
   if (id) {
     await admin.from("mr_medications").update({ active: false }).eq("id", id);
     await regenerate(admin);
   }
-  finishTo(`/meds?p=${personId}`);
+  finishTo(returnTo ?? `/meds?p=${personId}`);
 }
 
 /** Xóa HẲN thuốc — chỉ khi chưa có liều ĐÃ UỐNG. Nếu đã có lịch sử uống, chuyển sang Ngừng
@@ -249,6 +252,7 @@ export async function deleteMed(fd: FormData): Promise<void> {
   const { admin } = await assertAdmin();
   const id = String(fd.get("id") ?? "").trim();
   const personId = String(fd.get("person_id") ?? "").trim();
+  const returnTo = safeReturnTo(fd.get("return_to"));
   if (id) {
     const { count } = await admin
       .from("mr_dose_events")
@@ -263,7 +267,7 @@ export async function deleteMed(fd: FormData): Promise<void> {
     }
     await regenerate(admin);
   }
-  finishTo(personId ? `/meds?p=${personId}` : "/meds");
+  finishTo(returnTo ?? (personId ? `/meds?p=${personId}` : "/meds"));
 }
 
 /** Xóa đơn thuốc. Thuốc trong đơn KHÔNG mất — FK đặt prescription_id = NULL (chuyển "Không thuộc đơn"). */
@@ -461,5 +465,5 @@ export async function savePrescription(_prev: FormState, fd: FormData): Promise<
     if (error || !data) return { error: "Lưu đơn thất bại." };
     rxId = data.id as string;
   }
-  finishTo(`/meds/rx/${rxId}`);
+  finishTo(buildRxHref(rxId as string, personId));
 }

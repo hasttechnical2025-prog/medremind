@@ -19,6 +19,7 @@ export function bindOverlayBack(onBackClose: () => void): () => void {
 
   const id = ++seq;
   activeStack.push(id);
+  const openedLocation = window.location.pathname + window.location.search;
 
   const curState =
     window.history.state && typeof window.history.state === "object"
@@ -55,9 +56,12 @@ export function bindOverlayBack(onBackClose: () => void): () => void {
     const idx = activeStack.lastIndexOf(id);
     if (idx !== -1) activeStack.splice(idx, 1);
 
-    // Nếu người dùng đóng bằng nút trong app (không phải nút Back hệ thống),
-    // dọn mốc __mrOverlay vừa push để nút Back tiếp theo hoạt động đúng.
-    if (!poppedByBrowser) {
+    // Chỉ dọn mốc __mrOverlay nếu overlay đóng bằng nút trong app VÀ vẫn đang ở đúng route
+    // lúc mở overlay (nếu user bấm Link sang trang khác khi SlideView/Sheet đang mở, tuyệt đối
+    // KHÔNG gọi history.back() kéo ngược lại trang cũ).
+    const sameRoute =
+      window.location.pathname + window.location.search === openedLocation;
+    if (!poppedByBrowser && sameRoute) {
       const state = window.history.state as OverlayHistoryState | null;
       if (state?.__mrOverlay === id) {
         window.history.back();

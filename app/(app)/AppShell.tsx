@@ -2,8 +2,9 @@
 
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { formatLongDate } from "@/lib/format";
+import { resolveSubNav } from "@/lib/nav";
 import type { Role } from "@/lib/types";
 import SubNavBar from "./ui/SubNavBar";
 import { ToastProvider } from "./ui/ToastProvider";
@@ -93,48 +94,6 @@ function NavIcon({ href }: { href: string }) {
   );
 }
 
-type SubNavConfig = {
-  backLabel: string;
-  backHref?: string;
-  title: string;
-};
-
-function resolveSubNav(pathname: string, personParam: string | null): SubNavConfig {
-  if (pathname === "/history/report") {
-    return { backLabel: "Lịch sử", backHref: "/history", title: "Báo cáo tuân thủ" };
-  }
-  if (pathname === "/account/admin") {
-    return { backLabel: "Tài khoản", backHref: "/account", title: "Quản trị gia đình" };
-  }
-  if (pathname === "/meds" && personParam) {
-    return { backLabel: "Người uống", backHref: "/meds", title: "Hồ sơ thuốc" };
-  }
-  if (pathname === "/meds/stock") {
-    return { backLabel: "Người uống", backHref: "/meds", title: "Theo dõi thuốc" };
-  }
-  if (pathname === "/meds/new") {
-    return {
-      backLabel: "Hủy",
-      backHref: personParam ? `/meds?p=${personParam}` : "/meds",
-      title: "Thêm thuốc",
-    };
-  }
-  if (pathname === "/meds/rx/new") {
-    return {
-      backLabel: "Hủy",
-      backHref: personParam ? `/meds?p=${personParam}` : "/meds",
-      title: "Tạo đơn thuốc",
-    };
-  }
-  if (pathname.startsWith("/meds/rx/")) {
-    return { backLabel: "Người uống", title: "Chi tiết đơn" };
-  }
-  if (pathname.startsWith("/meds/")) {
-    return { backLabel: "Quay lại", title: "Sửa thuốc" };
-  }
-  return { backLabel: "Quay lại", backHref: "/", title: "" };
-}
-
 function isFormPath(pathname: string): boolean {
   if (pathname === "/meds/new" || pathname === "/meds/rx/new") return true;
   if (/^\/meds\/[^/]+$/.test(pathname) && pathname !== "/meds/stock") return true;
@@ -150,10 +109,11 @@ function AppShellInner({
 }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
 
   const personParam = searchParams.get("p");
+  const rxParam = searchParams.get("rx");
+  const fromParam = searchParams.get("from");
   const isRootTab =
     pathname === "/" ||
     pathname === "/history" ||
@@ -196,7 +156,9 @@ function AppShellInner({
     rootSub = ROLE_LABEL[profile.role];
   }
 
-  const subNav = !isRootTab ? resolveSubNav(pathname, personParam) : null;
+  const subNav = !isRootTab
+    ? resolveSubNav(pathname, { p: personParam, rx: rxParam, from: fromParam })
+    : null;
   const initials = initialsOf(profile.display_name);
 
   return (
@@ -235,7 +197,6 @@ function AppShellInner({
           <SubNavBar
             backLabel={subNav.backLabel}
             backHref={subNav.backHref}
-            onBack={subNav.backHref ? undefined : () => router.back()}
             title={subNav.title}
           />
         ) : null}

@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getMyProfile } from "@/lib/data/profile";
 import { getStockOverview, type StockMed } from "@/lib/data/meds";
 import { stockStatus, type StockLevel } from "@/lib/stock";
+import { buildMedEditHref } from "@/lib/nav";
 import { formatNumber, formatDate } from "@/lib/format";
 import { vnToday } from "@/lib/time";
 import Icon from "../../Icon";
@@ -44,7 +45,15 @@ const EDGE_COLOR: Record<StockLevel, string> = {
   none: "var(--sec-bd)",
 };
 
-function StockInsetRow({ med, today }: { med: StockMed; today: string }) {
+function StockInsetRow({
+  med,
+  today,
+  activeP,
+}: {
+  med: StockMed;
+  today: string;
+  activeP: string | null;
+}) {
   const st = stockStatus(med, today);
   const qtyText =
     st.level === "none"
@@ -72,7 +81,7 @@ function StockInsetRow({ med, today }: { med: StockMed; today: string }) {
 
   return (
     <InsetRow
-      href={`/meds/${med.id}`}
+      href={buildMedEditHref(med.id, { from: "stock", p: activeP })}
       prefetch
       statusColor={EDGE_COLOR[st.level]}
       icon={<Icon name="box" />}
@@ -125,6 +134,7 @@ export default async function StockPage({
         <div className={s.filterRow}>
           <Link
             href="/meds/stock"
+            replace
             prefetch
             className={activeP ? s.filterChip : `${s.filterChip} ${s.filterChipOn}`}
           >
@@ -134,6 +144,7 @@ export default async function StockPage({
             <Link
               key={pp.id}
               href={`/meds/stock?p=${pp.id}`}
+              replace
               prefetch
               className={
                 activeP === pp.id
@@ -168,7 +179,7 @@ export default async function StockPage({
           {!activeP ? <div className={s.secTitle}>{list[0].person_name}</div> : null}
           <InsetGroup>
             {list.map((m) => (
-              <StockInsetRow key={m.id} med={m} today={today} />
+              <StockInsetRow key={m.id} med={m} today={today} activeP={activeP} />
             ))}
           </InsetGroup>
         </section>

@@ -2,21 +2,24 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getMyProfile } from "@/lib/data/profile";
 import { getFamilyMedNames, getMed, getPrescriptionsForPerson } from "@/lib/data/meds";
+import { resolveMedReturnTo } from "@/lib/nav";
 import MedForm from "../MedForm";
 
 export const dynamic = "force-dynamic";
 
 export default async function EditMedPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ p?: string; rx?: string; from?: string }>;
 }) {
   const supabase = await createClient();
   const profile = await getMyProfile();
   if (!profile) return null;
   if (profile.role !== "admin") redirect("/");
 
-  const { id } = await params;
+  const [{ id }, query] = await Promise.all([params, searchParams]);
   const med = await getMed(supabase, id);
   if (!med) redirect("/meds");
 
@@ -33,6 +36,10 @@ export default async function EditMedPage({
   const personName = (personRes.data as { display_name: string } | null)?.display_name;
   // Chỉ cho "Xóa hẳn" khi chưa có liều đã uống; còn lại dùng "Ngừng thuốc" để giữ lịch sử.
   const canHardDelete = (takenRes.count ?? 0) === 0;
+  const returnTo = resolveMedReturnTo(query, {
+    personId: med.person_id,
+    rxId: med.prescription_id,
+  });
 
   return (
     <MedForm
@@ -40,6 +47,7 @@ export default async function EditMedPage({
       personName={personName}
       med={med}
       prescriptions={prescriptions}
+      returnTo={returnTo}
       canHardDelete={canHardDelete}
       knownMedNames={knownMedNames}
     />

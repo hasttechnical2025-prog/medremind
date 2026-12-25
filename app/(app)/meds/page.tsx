@@ -14,6 +14,7 @@ import {
   getStockOverview,
 } from "@/lib/data/meds";
 import { stockStatus } from "@/lib/stock";
+import { buildMedEditHref, buildRxHref } from "@/lib/nav";
 import { formatNumber } from "@/lib/format";
 import { timeToHHmm } from "@/lib/schedule";
 import { vnToday } from "@/lib/time";
@@ -72,7 +73,7 @@ function MedInsetRow({ med }: { med: Medication }) {
 
   return (
     <InsetRow
-      href={`/meds/${med.id}`}
+      href={buildMedEditHref(med.id, { p: med.person_id })}
       prefetch
       icon={<Icon name="pill" />}
       iconTone={isLow ? "warn" : "acc"}
@@ -268,7 +269,7 @@ async function PersonView({
         const group = byRx.get(rx.id) ?? [];
         return (
           <section key={rx.id} className={s.stack} style={{ gap: "8px" }}>
-            <Link href={`/meds/rx/${rx.id}`} prefetch className={s.secLink}>
+            <Link href={buildRxHref(rx.id, personId)} prefetch className={s.secLink}>
               <span className={s.secLinkLeft}>
                 <Icon name="rx" />
                 {rx.title}

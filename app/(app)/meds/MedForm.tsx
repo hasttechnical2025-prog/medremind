@@ -2,6 +2,7 @@
 
 import { useActionState, useMemo, useState } from "react";
 import { formatDate, formatNumber } from "@/lib/format";
+import { buildRxHref } from "@/lib/nav";
 import {
   schedulePreview,
   daysText,
@@ -116,6 +117,7 @@ export default function MedForm({
   med,
   prescriptions,
   defaultRxId,
+  returnTo,
   canHardDelete,
   knownMedNames = [],
 }: {
@@ -124,6 +126,7 @@ export default function MedForm({
   med: Medication | null;
   prescriptions: Prescription[];
   defaultRxId?: string;
+  returnTo?: string;
   canHardDelete?: boolean;
   knownMedNames?: string[];
 }) {
@@ -231,7 +234,8 @@ export default function MedForm({
             : `${durKey} ngày`;
   const rxLabel =
     prescriptions.find((r) => r.id === rxId)?.title ?? "Không thuộc đơn";
-  const cancelHref = rxId ? `/meds/rx/${rxId}` : `/meds?p=${personId}`;
+  const cancelHref =
+    returnTo ?? (rxId ? buildRxHref(rxId, personId) : `/meds?p=${personId}`);
 
   return (
     <div className={s.stack}>
@@ -244,6 +248,7 @@ export default function MedForm({
       <form id="med-form" action={formAction} className={s.stack}>
         {med ? <input type="hidden" name="id" value={med.id} /> : null}
         <input type="hidden" name="person_id" value={personId} />
+        <input type="hidden" name="return_to" value={cancelHref} />
         <input type="hidden" name="start_date" value={startDate} />
         <input type="hidden" name="instructions" value={instr} />
         <input type="hidden" name="prescription_id" value={rxId} />
@@ -657,6 +662,7 @@ export default function MedForm({
           <form action={stopMed}>
             <input type="hidden" name="id" value={med.id} />
             <input type="hidden" name="person_id" value={personId} />
+            <input type="hidden" name="return_to" value={cancelHref} />
             <Button type="submit" variant="danger">
               Ngừng thuốc này
             </Button>
@@ -664,7 +670,7 @@ export default function MedForm({
           {canHardDelete ? (
             <DangerAction
               action={deleteMed}
-              fields={{ id: med.id, person_id: personId }}
+              fields={{ id: med.id, person_id: personId, return_to: cancelHref }}
               trigger="Xóa hẳn thuốc này"
               message="Thuốc này chưa có lần uống nào. Xóa hẳn sẽ gỡ bỏ thuốc và lịch nhắc khỏi hệ thống. Không thể hoàn tác. Nếu muốn giữ lịch sử, hãy chọn “Ngừng thuốc”."
               confirmLabel="Xóa hẳn"

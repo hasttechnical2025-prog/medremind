@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { savePrescription, type FormState } from "./actions";
 import type { Prescription } from "@/lib/types";
 import DatePicker from "../DatePicker";
@@ -19,6 +19,7 @@ export default function RxForm({
   defaultTitle: string;
   defaultIssued: string;
 }) {
+  const formRef = useRef<HTMLFormElement>(null);
   const [issued, setIssued] = useState(rx?.issued_on ?? defaultIssued);
   const [state, formAction, pending] = useActionState<FormState, FormData>(
     savePrescription,
@@ -31,7 +32,7 @@ export default function RxForm({
 
   return (
     <div className={s.stack}>
-      <form id="rx-form" action={formAction} className={s.formCard}>
+      <form ref={formRef} id="rx-form" action={formAction} className={s.formCard}>
         {rx ? <input type="hidden" name="id" value={rx.id} /> : null}
         <input type="hidden" name="person_id" value={personId} />
         <input type="hidden" name="issued_on" value={issued} />
@@ -85,8 +86,14 @@ export default function RxForm({
 
         {!isStandalone ? (
           <div className={s.inlineBtnRow}>
-            <Button variant="secondary" href={`/meds?p=${personId}`} prefetch>
-              Hủy
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                formRef.current?.closest("details")?.removeAttribute("open");
+              }}
+            >
+              Đóng
             </Button>
             <Button
               type="submit"

@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getMyProfile } from "@/lib/data/profile";
 import { getViewablePeople } from "@/lib/data/people";
 import { getFamilyMedNames, getPrescriptionsForPerson } from "@/lib/data/meds";
+import { resolveMedReturnTo } from "@/lib/nav";
 import MedForm from "../MedForm";
 import styles from "../../ui.module.css";
 
@@ -28,6 +29,7 @@ export default async function NewMedPage({
     getFamilyMedNames(supabase),
   ]);
   const personName = people.find((x) => x.id === personId)?.display_name;
+  const returnTo = resolveMedReturnTo({ p: personId, rx }, { personId });
   return (
     <MedForm
       personId={personId}
@@ -35,6 +37,7 @@ export default async function NewMedPage({
       med={null}
       prescriptions={prescriptions}
       defaultRxId={rx}
+      returnTo={returnTo}
       knownMedNames={knownMedNames}
     />
   );
