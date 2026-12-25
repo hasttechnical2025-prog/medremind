@@ -82,4 +82,66 @@ describe("stockStatus", () => {
     expect(s.daysLeft).toBe(23);
     expect(s.level).toBe("ok");
   });
+
+  it("chế độ Đến khi hết: còn 2 viên vẫn không báo sắp hết, giữ dự kiến hết", () => {
+    const s = stockStatus(
+      {
+        dose_qty: 1,
+        stock_qty: 2,
+        low_stock_days: 5,
+        until_empty: true,
+        schedules: [sched(EVERYDAY)],
+      },
+      today,
+    );
+    expect(s.level).toBe("until_empty");
+    expect(s.daysLeft).toBe(2);
+    expect(s.untilISO).toBe("2026-12-18");
+  });
+
+  it("chế độ Đến khi hết: tồn kho về 0 -> empty (trung tính, không báo mua thêm)", () => {
+    const s = stockStatus(
+      {
+        dose_qty: 1,
+        stock_qty: 0,
+        low_stock_days: 5,
+        until_empty: true,
+        schedules: [sched(EVERYDAY)],
+      },
+      today,
+    );
+    expect(s.level).toBe("empty");
+    expect(s.daysLeft).toBe(0);
+  });
+
+  it("thuốc ngắn ngày có end_date: đủ dùng đến hết đợt -> không báo sắp hết", () => {
+    const s = stockStatus(
+      {
+        dose_qty: 1,
+        stock_qty: 3,
+        low_stock_days: 5,
+        end_date: "2026-12-18",
+        schedules: [sched(EVERYDAY)],
+      },
+      today,
+    );
+    expect(s.daysLeft).toBe(3);
+    expect(s.untilISO).toBe("2026-12-19");
+    expect(s.level).toBe("ok");
+  });
+
+  it("thuốc ngắn ngày có end_date: thiếu thuốc so với phần còn lại của đợt -> vẫn báo sắp hết", () => {
+    const s = stockStatus(
+      {
+        dose_qty: 1,
+        stock_qty: 2,
+        low_stock_days: 5,
+        end_date: "2026-12-25",
+        schedules: [sched(EVERYDAY)],
+      },
+      today,
+    );
+    expect(s.daysLeft).toBe(2);
+    expect(s.level).toBe("low");
+  });
 });

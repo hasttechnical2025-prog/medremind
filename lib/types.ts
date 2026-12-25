@@ -91,6 +91,7 @@ export interface Medication {
   low_stock_days: number; // ngưỡng "sắp hết" theo số ngày đủ dùng
   start_date: string; // YYYY-MM-DD
   end_date: string | null;
+  until_empty: boolean; // true = uống đến khi hết hộp/đơn, không nhắc mua thêm
   active: boolean;
   schedules?: Schedule[];
 }

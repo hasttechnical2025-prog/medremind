@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AsNeededMed, Medication, Prescription } from "@/lib/types";
 
 const MED_SELECT =
-  "id, person_id, prescription_id, name, dose_text, dose_qty, instructions, appearance, missed_dose_note, is_critical, as_needed, max_per_day, min_interval_minutes, notes, stock_qty, unit, low_stock_days, start_date, end_date, active, " +
+  "id, person_id, prescription_id, name, dose_text, dose_qty, instructions, appearance, missed_dose_note, is_critical, as_needed, max_per_day, min_interval_minutes, notes, stock_qty, unit, low_stock_days, start_date, end_date, until_empty, active, " +
   "schedules:mr_schedules(id, time_of_day, days_of_week, active)";
 
 /** Thuốc đang dùng của một người (admin/chủ/follower xem được theo RLS), kèm lịch. */

@@ -15,24 +15,32 @@ export const dynamic = "force-dynamic";
 const BADGE_LABEL: Record<StockLevel, string> = {
   ok: "Đủ dùng",
   low: "Sắp hết",
+  until_empty: "Đến khi hết",
+  empty: "Đã hết",
   none: "Chưa theo dõi",
 };
 
 const BADGE_TONE: Record<StockLevel, BadgeTone> = {
   ok: "ok",
   low: "due",
+  until_empty: "mute",
+  empty: "mute",
   none: "mute",
 };
 
 const ICON_TONE: Record<StockLevel, IconBoxTone> = {
   ok: "acc",
   low: "warn",
+  until_empty: "acc",
+  empty: "mute",
   none: "mute",
 };
 
 const EDGE_COLOR: Record<StockLevel, string> = {
   ok: "var(--acc)",
   low: "var(--warn)",
+  until_empty: "var(--acc)",
+  empty: "var(--sec-bd)",
   none: "var(--sec-bd)",
 };
 
@@ -43,7 +51,13 @@ function StockInsetRow({ med, today }: { med: StockMed; today: string }) {
       ? "Chưa nhập số còn lại"
       : `Còn ${formatNumber(med.stock_qty as number)} ${med.unit}`;
   let etaText = "";
-  if (st.level !== "none") {
+  if (st.level === "empty") {
+    etaText = "vào thuốc để ngừng nếu đã xong";
+  } else if (st.level === "until_empty") {
+    if (st.untilISO) {
+      etaText = `dự kiến hết ~${formatDate(st.untilISO)}`;
+    }
+  } else if (st.level !== "none") {
     if (st.untilISO) {
       etaText = `đủ dùng đến ~${formatDate(st.untilISO)}${
         st.level === "low" && st.daysLeft != null

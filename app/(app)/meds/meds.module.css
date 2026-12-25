@@ -841,3 +841,46 @@ textarea.inp {
 .sheetDone {
   margin-top: 12px;
 }
+
+.sheetSec {
+  margin: 12px 4px 6px;
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+/* Hàng chip chọn nhanh số ngày dùng trong Sheet Thời gian dùng (3/5/7/10/14 ngày). */
+.durChipGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.durChip {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 2px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
+}
+
+.durChip:active {
+  background: var(--press);
+}
+
+.durChipOn {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: var(--onacc);
+  font-weight: 600;
+}

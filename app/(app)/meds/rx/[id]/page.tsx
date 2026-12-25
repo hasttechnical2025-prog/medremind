@@ -66,7 +66,13 @@ export default async function EditRxPage({
                 icon={<Icon name="pill" />}
                 title={m.name}
                 subtitle={`${m.dose_text}${
-                  m.end_date ? ` · đến ${formatDate(m.end_date)}` : " · dùng lâu dài"
+                  m.as_needed
+                    ? " · dùng khi cần"
+                    : m.end_date
+                      ? ` · đến ${formatDate(m.end_date)}`
+                      : m.until_empty
+                        ? " · đến khi hết"
+                        : " · dùng lâu dài"
                 }`}
                 extra={
                   <div className={s.medTimeLine}>

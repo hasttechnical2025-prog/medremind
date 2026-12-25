@@ -45,39 +45,43 @@ const INSTR_OPTS = [
   { v: "empty_stomach", label: "Lúc đói" },
 ];
 
-type DurKey = "long" | "3" | "5" | "7" | "10" | "14" | "custom" | "until";
+type DurKey =
+  | "long"
+  | "until_empty"
+  | "3"
+  | "5"
+  | "7"
+  | "10"
+  | "14"
+  | "custom"
+  | "until";
 
-const DUR_OPTS: [DurKey, string][] = [
-  ["long", "Dùng lâu dài"],
-  ["3", "3 ngày"],
-  ["5", "5 ngày"],
-  ["7", "7 ngày"],
-  ["10", "10 ngày"],
-  ["14", "14 ngày"],
-  ["custom", "Số ngày khác"],
-  ["until", "Đến ngày cụ thể"],
-];
+const QUICK_DAYS = ["3", "5", "7", "10", "14"] as const;
 
 function durKeyFromMed(med: Medication | null): {
   key: DurKey;
   n: string;
   end: string;
 } {
-  if (!med || med.end_date === null) return { key: "long", n: "", end: "" };
+  if (!med) return { key: "long", n: "", end: "" };
+  if (med.end_date === null) {
+    return { key: med.until_empty ? "until_empty" : "long", n: "", end: "" };
+  }
   const start = new Date(`${med.start_date}T12:00:00Z`).getTime();
   const end = new Date(`${med.end_date}T12:00:00Z`).getTime();
   const n = Math.round((end - start) / 86400000) + 1;
-  const key = (["3", "5", "7", "10", "14"] as const).find(
-    (k) => Number(k) === n,
-  );
+  const key = QUICK_DAYS.find((k) => Number(k) === n);
   if (key) return { key, n: "", end: med.end_date };
-  return { key: "custom", n: String(n), end: med.end_date };
+  return { key: "custom", n: String(Math.max(1, n)), end: med.end_date };
 }
 
 function toDuration(key: DurKey, n: string, end: string): Duration {
-  if (key === "long") return { kind: "long" };
+  if (key === "long" || key === "until_empty") return { kind: "long" };
   if (key === "until") return { kind: "until", endDate: end };
-  if (key === "custom") return { kind: "days", n: Number(n) || 1 };
+  if (key === "custom") {
+    const parsed = Math.floor(Number(n));
+    return { kind: "days", n: Number.isFinite(parsed) && parsed > 0 ? parsed : 1 };
+  }
   return { kind: "days", n: Number(key) };
 }
 
@@ -166,8 +170,10 @@ export default function MedForm({
   const [instrOpen, setInstrOpen] = useState(false);
   const [repOpen, setRepOpen] = useState(false);
   const [durOpen, setDurOpen] = useState(false);
+  const [durErr, setDurErr] = useState<string | null>(null);
   const [rxOpen, setRxOpen] = useState(false);
 
+  const todayISO = vnToday().iso;
   const isEveryDay = everyDay || new Set(days).size >= 7;
   const effectiveDays = isEveryDay ? [1, 2, 3, 4, 5, 6, 7] : days;
   const dur = toDuration(durKey, durN, durEnd);
@@ -184,11 +190,15 @@ export default function MedForm({
     [startDate, durKey, durN, durEnd, times, effectiveDays],
   );
 
-  const isToday = startDate === vnToday().iso;
+  const isToday = startDate === todayISO;
   const partialToday =
     isToday &&
     preview.remainingToday != null &&
     preview.remainingToday < times.length;
+  const endBeforeStart =
+    preview.endDate != null && preview.endDate < startDate;
+  const endInPast =
+    preview.endDate != null && !endBeforeStart && preview.endDate < todayISO;
 
   function toggleDay(d: number) {
     setDays((cur) =>
@@ -208,15 +218,17 @@ export default function MedForm({
   const durSummary =
     durKey === "long"
       ? "Dùng lâu dài"
-      : durKey === "custom"
-        ? durN
-          ? `${formatNumber(Number(durN))} ngày`
-          : "Số ngày…"
-        : durKey === "until"
-          ? durEnd
-            ? `Đến ${formatDate(durEnd)}`
-            : "Chọn ngày…"
-          : `${durKey} ngày`;
+      : durKey === "until_empty"
+        ? "Đến khi hết"
+        : durKey === "custom"
+          ? durN && Number(durN) > 0
+            ? `${formatNumber(Number(durN))} ngày`
+            : "Số ngày…"
+          : durKey === "until"
+            ? durEnd
+              ? `Đến ${formatDate(durEnd)}`
+              : "Chọn ngày…"
+            : `${durKey} ngày`;
   const rxLabel =
     prescriptions.find((r) => r.id === rxId)?.title ?? "Không thuộc đơn";
   const cancelHref = rxId ? `/meds/rx/${rxId}` : `/meds?p=${personId}`;
@@ -239,12 +251,20 @@ export default function MedForm({
         <input type="hidden" name="max_per_day" value={asNeeded ? maxPerDay : ""} />
         <input type="hidden" name="min_interval_minutes" value={minInterval} />
         {critical ? <input type="hidden" name="is_critical" value="on" /> : null}
-        <input type="hidden" name="dur_kind" value={dur.kind} />
+        <input
+          type="hidden"
+          name="dur_kind"
+          value={durKey === "until_empty" ? "until_empty" : dur.kind}
+        />
         {dur.kind === "days" ? (
-          <input type="hidden" name="dur_n" value={dur.n} />
+          <input
+            type="hidden"
+            name="dur_n"
+            value={durKey === "custom" ? durN.trim() : durKey}
+          />
         ) : null}
         {dur.kind === "until" ? (
-          <input type="hidden" name="dur_end" value={dur.endDate} />
+          <input type="hidden" name="dur_end" value={durEnd} />
         ) : null}
         {times.map((t) => (
           <input key={t} type="hidden" name="times" value={t} />
@@ -423,7 +443,14 @@ export default function MedForm({
 
           {!asNeeded && times.length > 0 ? (
             <div className={s.previewBox}>
-              {preview.endDate === null ? (
+              {durKey === "until_empty" ? (
+                <p>
+                  Uống <strong>{formatNumber(preview.kPerDay)} lần/ngày</strong> (
+                  {times.join(", ")})
+                  {isEveryDay ? "" : ` ${daysText(effectiveDays)}`}, dùng đến khi hết
+                  từ {formatDate(startDate)}.
+                </p>
+              ) : preview.endDate === null ? (
                 <p>
                   Uống <strong>{formatNumber(preview.kPerDay)} lần/ngày</strong> (
                   {times.join(", ")})
@@ -439,14 +466,31 @@ export default function MedForm({
                   <strong>{formatNumber(preview.count ?? 0)} lần</strong>.
                 </p>
               )}
-              {partialToday ? (
+              {endBeforeStart && preview.endDate ? (
+                <p className={s.previewWarn}>
+                  Ngày kết thúc ({formatDate(preview.endDate)}) đang trước ngày bắt đầu.
+                  Hãy chỉnh lại Thời gian dùng hoặc Ngày bắt đầu.
+                </p>
+              ) : endInPast && preview.endDate ? (
+                <p className={s.previewWarn}>
+                  Ngày kết thúc ({formatDate(preview.endDate)}) đã qua — sẽ không sinh
+                  lịch nhắc mới.
+                  <button
+                    type="button"
+                    className={s.linkBtn}
+                    onClick={() => setStartDate(todayISO)}
+                  >
+                    Bắt đầu từ hôm nay
+                  </button>
+                </p>
+              ) : partialToday ? (
                 <p className={s.previewWarn}>
                   Hôm nay chỉ còn {formatNumber(preview.remainingToday ?? 0)} lần
                   (các giờ đã qua không tính).
                   <button
                     type="button"
                     className={s.linkBtn}
-                    onClick={() => setStartDate(addDaysISO(vnToday().iso, 1))}
+                    onClick={() => setStartDate(addDaysISO(todayISO, 1))}
                   >
                     Bắt đầu từ ngày mai
                   </button>
@@ -717,49 +761,146 @@ export default function MedForm({
 
       <Sheet
         open={durOpen}
-        onClose={() => setDurOpen(false)}
+        onClose={() => {
+          setDurErr(null);
+          setDurOpen(false);
+        }}
         title="Thời gian dùng"
       >
         <InsetGroup>
-          {DUR_OPTS.map(([k, label]) => (
-            <InsetRow
-              key={k}
-              title={label}
-              trailing={durKey === k ? <CheckMark /> : null}
-              onClick={() => {
-                setDurKey(k);
-                if (k === "until" && !durEnd) setDurEnd(addDaysISO(startDate, 7));
-              }}
-            />
-          ))}
+          <InsetRow
+            title="Dùng lâu dài"
+            subtitle="Nhắc mua thêm khi sắp hết"
+            trailing={durKey === "long" ? <CheckMark /> : null}
+            onClick={() => {
+              setDurKey("long");
+              setDurErr(null);
+              setDurOpen(false);
+            }}
+          />
+          <InsetRow
+            title="Đến khi hết"
+            subtitle="Uống hết hộp/đơn — không nhắc mua thêm"
+            trailing={durKey === "until_empty" ? <CheckMark /> : null}
+            onClick={() => {
+              setDurKey("until_empty");
+              setDurErr(null);
+              setDurOpen(false);
+            }}
+          />
         </InsetGroup>
+
+        <div className={s.sheetSec}>Đợt ngắn ngày</div>
+        <div className={s.durChipGrid}>
+          {QUICK_DAYS.map((k) => {
+            const on = durKey === k;
+            return (
+              <button
+                key={k}
+                type="button"
+                aria-pressed={on}
+                className={on ? `${s.durChip} ${s.durChipOn}` : s.durChip}
+                onClick={() => {
+                  setDurKey(k);
+                  setDurErr(null);
+                  setDurOpen(false);
+                }}
+              >
+                {k} ngày
+              </button>
+            );
+          })}
+        </div>
+
+        <InsetGroup>
+          <InsetRow
+            title="Số ngày khác"
+            trailing={durKey === "custom" ? <CheckMark /> : null}
+            onClick={() => {
+              setDurKey("custom");
+              setDurErr(null);
+            }}
+          />
+          <InsetRow
+            title="Đến ngày cụ thể"
+            trailing={durKey === "until" ? <CheckMark /> : null}
+            onClick={() => {
+              setDurKey("until");
+              setDurErr(null);
+              const base = startDate > todayISO ? startDate : todayISO;
+              if (!durEnd || durEnd < startDate) {
+                setDurEnd(addDaysISO(base, 7));
+              }
+            }}
+          />
+        </InsetGroup>
+
         {durKey === "custom" ? (
           <div style={{ marginTop: "10px" }}>
             <input
               className={s.inp}
               type="number"
+              inputMode="numeric"
               min={1}
-              placeholder="Nhập số ngày"
+              placeholder="Nhập số ngày (ví dụ: 20)"
               value={durN}
-              onChange={(e) => setDurN(e.target.value)}
+              onChange={(e) => {
+                setDurN(e.target.value);
+                setDurErr(null);
+              }}
             />
           </div>
         ) : null}
+
         {durKey === "until" ? (
           <div style={{ marginTop: "10px" }}>
             <DatePicker
               value={durEnd}
-              onChange={setDurEnd}
+              onChange={(v) => {
+                setDurEnd(v);
+                setDurErr(null);
+              }}
               title="Chọn ngày kết thúc"
               min={startDate}
             />
           </div>
         ) : null}
-        <div className={s.sheetDone}>
-          <Button variant="primary" onClick={() => setDurOpen(false)}>
-            Xong
-          </Button>
-        </div>
+
+        {durErr ? (
+          <p className={s.errBox} role="alert" style={{ marginTop: "8px" }}>
+            {durErr}
+          </p>
+        ) : null}
+
+        {durKey === "custom" || durKey === "until" ? (
+          <div className={s.sheetDone}>
+            <Button
+              variant="primary"
+              onClick={() => {
+                if (durKey === "custom") {
+                  const n = Number(durN.trim());
+                  if (!durN.trim() || !Number.isInteger(n) || n < 1) {
+                    setDurErr("Nhập số ngày dùng hợp lệ (từ 1 ngày trở lên).");
+                    return;
+                  }
+                } else if (durKey === "until") {
+                  if (!durEnd) {
+                    setDurErr("Chọn ngày kết thúc.");
+                    return;
+                  }
+                  if (durEnd < startDate) {
+                    setDurErr("Ngày kết thúc phải từ ngày bắt đầu trở đi.");
+                    return;
+                  }
+                }
+                setDurErr(null);
+                setDurOpen(false);
+              }}
+            >
+              Xong
+            </Button>
+          </div>
+        ) : null}
       </Sheet>
 
       {prescriptions.length > 0 ? (

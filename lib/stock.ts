@@ -5,7 +5,7 @@
 import { addDaysISO } from "./schedule";
 import type { Medication } from "./types";
 
-export type StockLevel = "ok" | "low" | "none";
+export type StockLevel = "ok" | "low" | "until_empty" | "empty" | "none";
 
 export interface StockInfo {
   level: StockLevel;
@@ -24,18 +24,41 @@ export function dosesPerDay(med: Pick<Medication, "dose_qty" | "schedules">): nu
 
 /** Trạng thái tồn kho của một thuốc so với hôm nay (ISO "YYYY-MM-DD"). */
 export function stockStatus(
-  med: Pick<Medication, "dose_qty" | "stock_qty" | "low_stock_days" | "schedules">,
+  med: Pick<Medication, "dose_qty" | "stock_qty" | "low_stock_days" | "schedules"> & {
+    until_empty?: boolean;
+    end_date?: string | null;
+    as_needed?: boolean;
+  },
   todayISO: string,
 ): StockInfo {
-  const perDay = dosesPerDay(med);
+  const perDay = med.as_needed ? 0 : dosesPerDay(med);
   if (med.stock_qty == null) {
     return { level: "none", perDay, daysLeft: null, untilISO: null };
   }
-  if (perDay <= 0) {
-    // Có kho nhưng không có lịch (không ước lượng được số ngày) — chỉ hiện số, coi là đủ.
+  const daysLeft = perDay > 0 ? Math.max(0, Math.floor(med.stock_qty / perDay)) : null;
+  const untilISO = daysLeft != null ? addDaysISO(todayISO, daysLeft) : null;
+
+  // Chế độ "Đến khi hết": không bao giờ báo "Sắp hết — mua thêm", chỉ hiện tiến độ trung tính.
+  if (med.until_empty) {
+    return {
+      level: med.stock_qty <= 0 ? "empty" : "until_empty",
+      perDay,
+      daysLeft,
+      untilISO,
+    };
+  }
+
+  if (perDay <= 0 || daysLeft == null) {
+    // Có kho nhưng không có lịch (hoặc thuốc dùng khi cần) — chỉ hiện số, coi là đủ.
     return { level: "ok", perDay, daysLeft: null, untilISO: null };
   }
-  const daysLeft = Math.floor(med.stock_qty / perDay);
+
+  // Thuốc ngắn ngày (có end_date): nếu đợt đã kết thúc hoặc số thuốc hiện tại đã đủ dùng đến hết
+  // end_date thì không báo mua thêm.
+  if (med.end_date != null && (med.end_date < todayISO || (untilISO != null && untilISO >= med.end_date))) {
+    return { level: "ok", perDay, daysLeft, untilISO };
+  }
+
   const level: StockLevel = daysLeft <= med.low_stock_days ? "low" : "ok";
-  return { level, perDay, daysLeft, untilISO: addDaysISO(todayISO, daysLeft) };
+  return { level, perDay, daysLeft, untilISO };
 }

@@ -36,7 +36,8 @@ const INSTR_LABEL: Record<string, string> = {
 };
 
 function groupDurationText(meds: Medication[]): string {
-  if (meds.some((m) => m.end_date === null)) return "Dùng lâu dài";
+  if (meds.some((m) => m.end_date === null && !m.until_empty)) return "Dùng lâu dài";
+  if (meds.some((m) => m.end_date === null && m.until_empty)) return "Đến khi hết";
   const ends = meds.map((m) => m.end_date as string).sort();
   const maxEnd = ends[ends.length - 1];
   const today = vnToday().iso;
@@ -97,7 +98,7 @@ function MedInsetRow({ med }: { med: Medication }) {
           {stock.level !== "none" ? (
             <span className={isLow ? `${s.stockTag} ${s.stockTagLow}` : s.stockTag}>
               · còn {formatNumber(med.stock_qty as number)} {med.unit}
-              {isLow ? " (Sắp hết)" : ""}
+              {isLow ? " (Sắp hết)" : stock.level === "empty" ? " (Đã hết)" : ""}
             </span>
           ) : null}
         </div>

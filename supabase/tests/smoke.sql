@@ -254,5 +254,33 @@ do $$ declare a int; b int; begin
   if (select notify_critical_admin from mr_profiles where id='00000000-0000-0000-0000-0000000000a1') is not false
     then raise exception 'notify_critical_admin phải tắt được qua mr_set_my_prefs'; end if;
 end $$;
+-- 15. chế độ "Đến khi hết" (until_empty) và thuốc ngắn ngày đủ kho không bị nhắc mua thêm
+do $$ declare a int; b int; c int; today_vn date := (now() at time zone 'Asia/Ho_Chi_Minh')::date; begin
+  -- until_empty = true với kho thấp (2 viên) -> không claim, đồng thời xóa cờ đã nhắc nếu có
+  update mr_medications set stock_qty=2, until_empty=true, end_date=null, low_stock_notified_at=now()
+   where id='20000000-0000-0000-0000-000000000001';
+  set local role service_role;
+  select count(*) into a from mr_claim_low_stock();
+  reset role;
+  if a <> 0 then raise exception 'thuốc until_empty=true không được claim nhắc mua, got %', a; end if;
+  if (select low_stock_notified_at from mr_medications where id='20000000-0000-0000-0000-000000000001') is not null
+    then raise exception 'low_stock_notified_at phải được reset khi bật until_empty'; end if;
+
+  -- thuốc ngắn ngày (còn 2 ngày nữa hết đợt) có 3 viên (đủ uống đến hết đợt) -> không claim
+  update mr_medications set stock_qty=3, until_empty=false, end_date=today_vn + 2, low_stock_notified_at=null
+   where id='20000000-0000-0000-0000-000000000001';
+  set local role service_role;
+  select count(*) into b from mr_claim_low_stock();
+  reset role;
+  if b <> 0 then raise exception 'thuốc ngắn ngày đủ kho đến end_date không được claim, got %', b; end if;
+
+  -- thuốc ngắn ngày (còn 10 ngày nữa hết đợt) nhưng chỉ còn 2 viên -> PHẢI claim
+  update mr_medications set stock_qty=2, until_empty=false, end_date=today_vn + 10, low_stock_notified_at=null
+   where id='20000000-0000-0000-0000-000000000001';
+  set local role service_role;
+  select count(*) into c from mr_claim_low_stock();
+  reset role;
+  if c <> 1 then raise exception 'thuốc ngắn ngày thiếu kho so với end_date phải claim 1, got %', c; end if;
+end $$;
 rollback;
 select 'SMOKE TEST PASSED' as result;

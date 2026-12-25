@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { assertAdmin } from "@/lib/auth";
 import { parseViNumber } from "@/lib/parse";
-import { endDateFor, hhmmToTime, type Duration } from "@/lib/schedule";
+import { endDateFor, hhmmToTime } from "@/lib/schedule";
 import { generateTempPassword } from "@/lib/password";
 import { normalizeUsername, usernameToEmail } from "@/lib/username";
 import type { Instructions, Role } from "@/lib/types";
@@ -19,16 +19,45 @@ export type CareState = {
 
 const INSTR: Instructions[] = ["before_meal", "after_meal", "with_meal", "empty_stomach"];
 
-function readDuration(fd: FormData): Duration {
+type ParsedDuration =
+  | { ok: true; endDate: string | null; untilEmpty: boolean }
+  | { ok: false; error: string };
+
+function resolveDuration(
+  fd: FormData,
+  startDate: string,
+  asNeeded: boolean,
+): ParsedDuration {
+  // Thuốc dùng khi cần không có lịch kết thúc cố định và không kích hoạt nhắc mua theo ngày.
+  if (asNeeded) return { ok: true, endDate: null, untilEmpty: false };
+
   const kind = String(fd.get("dur_kind") ?? "long");
+  if (kind === "until_empty") {
+    return { ok: true, endDate: null, untilEmpty: true };
+  }
   if (kind === "days") {
-    const n = Number(fd.get("dur_n") ?? 0);
-    return { kind: "days", n: Number.isFinite(n) && n > 0 ? Math.floor(n) : 1 };
+    const raw = String(fd.get("dur_n") ?? "").trim();
+    const n = parseViNumber(raw);
+    if (!raw || n == null || !Number.isInteger(n) || n < 1) {
+      return { ok: false, error: "Nhập số ngày dùng hợp lệ (từ 1 ngày trở lên)." };
+    }
+    return {
+      ok: true,
+      endDate: endDateFor(startDate, { kind: "days", n }),
+      untilEmpty: false,
+    };
   }
   if (kind === "until") {
-    return { kind: "until", endDate: String(fd.get("dur_end") ?? "") };
+    const endDate = String(fd.get("dur_end") ?? "").trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
+      return { ok: false, error: "Chọn ngày kết thúc hợp lệ." };
+    }
+    if (endDate < startDate) {
+      return { ok: false, error: "Ngày kết thúc phải từ ngày bắt đầu trở đi." };
+    }
+    return { ok: true, endDate, untilEmpty: false };
   }
-  return { kind: "long" };
+  return { ok: true, endDate: null, untilEmpty: false };
 }
 
 async function regenerate(admin: Awaited<ReturnType<typeof assertAdmin>>["admin"]) {
@@ -139,7 +168,9 @@ export async function saveMed(_prev: FormState, fd: FormData): Promise<FormState
 
   const startDate = String(fd.get("start_date") ?? "").trim();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate)) return { error: "Ngày bắt đầu không hợp lệ." };
-  const endDate = endDateFor(startDate, readDuration(fd));
+  const durRes = resolveDuration(fd, startDate, asNeeded);
+  if (!durRes.ok) return { error: durRes.error };
+  const { endDate, untilEmpty } = durRes;
 
   const instrRaw = String(fd.get("instructions") ?? "");
   const instructions = INSTR.includes(instrRaw as Instructions) ? (instrRaw as Instructions) : null;
@@ -167,6 +198,7 @@ export async function saveMed(_prev: FormState, fd: FormData): Promise<FormState
     unit,
     start_date: startDate,
     end_date: endDate,
+    until_empty: untilEmpty,
     active: true,
   };
 
